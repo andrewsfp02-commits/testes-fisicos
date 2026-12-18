@@ -84,7 +84,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (5) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (6) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -267,7 +267,7 @@ function JumpDet(stature){
     }else if(D.st==='air'){
       const A=D.air;
       if(low<yT){A.frames++;A.minHip=Math.min(A.minHip,hip);if([15,16,19,20].some(i=>lm[i].y<.03))A.clip=true;if(Number.isFinite(reach))A.maxReach=Math.max(A.maxReach,reach)}
-      else{const p=D.prev,a=(yT-p.low)/(low-p.low),tLd=p.t+a*(t-p.t),tf0=(tLd-A.tTo)/1000,thrM=D.thr/D.ppc/100,tf=tf0>0?tf0+4*thrM/(G*tf0):tf0;// corrige o limiar acima do chão (≈ thr/v0 em cada ponta)
+      else{const p=D.prev,a=(yT-p.low)/(low-p.low),tLd=p.t+a*(t-p.t),tf0=(tLd-A.tTo)/1000,thrM=D.thr/D.ppc/100,tf=tf0;// sem correção do limiar: em vídeo real ela inflava o voo em ~17 ms (comparado à contagem manual de quadros, 18/12)
         
         D.st='settle';D.sb=[];
         const hT=G*tf*tf/8*100,hD=(A.hipTo-A.minHip)/D.ppc+D.thr/D.ppc;
