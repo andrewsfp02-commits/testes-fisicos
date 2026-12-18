@@ -84,7 +84,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (11) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (12) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -283,7 +283,7 @@ function JumpDet(stature){
       else D.pend=null;
     }else if(D.st==='air'){
       const A=D.air;A.fr.push(f);
-      if(!A.land){A.minHip=Math.min(A.minHip,hip);if([15,16,19,20].some(i=>lm[i].y<.03))A.clip=true;if(Number.isFinite(reach))A.maxReach=Math.max(A.maxReach,reach);
+      if(!A.land){A.minHip=Math.min(A.minHip,hip);if(hs.some(h=>h.y<.005*H))A.clip=true;if(Number.isFinite(reach))A.maxReach=Math.max(A.maxReach,reach);
         if(low>=Math.min(A.gP,D.g)-2*D.thr)A.land=A.fr.length-1;else if(hip>A.hipTo+.05*D.body){D.st='ready';ev='descartado'}}// agachou sem pousar: não era voo// pé de volta perto do chão: espera mais 8 quadros para ver onde ele parou
       else if(A.fr.length-A.land>=8){
         const gL=med(A.fr.slice(A.land+2).map(b=>b.low)),yl=gL-KL*D.ppc;let k=A.land;while(k>1&&A.fr[k-1].low>=yl)k--;
