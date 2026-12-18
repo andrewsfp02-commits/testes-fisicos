@@ -84,15 +84,15 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (12) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (13) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
 <section id="salto">
-  <div class="seg" id="jMode" style="margin-bottom:10px"><button data-v="cam" aria-pressed="true">Câmera ao vivo</button><button data-v="vid">Vídeo gravado</button><button data-v="acc">Celular no quadril</button></div>
+  <div class="seg" id="jMode" style="margin-bottom:10px"><button data-v="cam" aria-pressed="true">Ao vivo</button><button data-v="vid">Vídeo</button><button data-v="acc">Quadril</button></div>
   <div id="jCamBox">
-    <div class="cam"><video id="jv" playsinline muted></video><canvas id="jc"></canvas><div class="msg" id="jMsg"></div><div class="fps" id="jFps" hidden></div><div class="empty" id="jEmpty">Celular de pé no chão, a 3 m do atleta, com o corpo inteiro e as mãos erguidas dentro da imagem.</div></div>
-    <div class="row seg camsel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
+    <div class="cam"><video id="jv" playsinline muted></video><canvas id="jc"></canvas><div class="msg" id="jMsg"></div><div class="fps" id="jFps" hidden></div><div class="empty" id="jEmpty">Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Antes de cada salto: fique parado com o braço esticado para cima até aparecer "Pronto". Faça 3 saltos.</div></div>
+    <div class="row seg camsel" id="jCamSel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
     <div class="row"><button class="go" id="jGo">Abrir câmera</button><button class="pri" id="jRe" hidden>Analisar de novo</button><label class="btn" id="jFileBtn" hidden>Escolher vídeo<input type="file" accept="video/*" id="jFile" hidden></label></div>
     <div class="row" id="jVidOpt" hidden><label class="f">Gravação<select id="jSlow"><option value="0">Automático</option><option value="1">Normal (tempo real)</option><option value="4">Câmera lenta 4× (120 q/s em 30)</option><option value="8">Câmera lenta 8× (240 q/s em 30)</option></select></label></div>
   </div>
@@ -201,7 +201,8 @@ function addResult(test,summary,values,aid=S.cur){S.results.push({id:uid(),aid,t
 /* ---------- navegação ---------- */
 const T={inicio:'Testes físicos',salto:'Salto e alcance',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',atletas:'Atletas'};
 function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';stopCam();scrollTo(0,0)}
-addEventListener('hashchange',route);$('#back').onclick=()=>{location.hash='inicio'};
+addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(location.hash.slice(1)))setTimeout(()=>loadPose().catch(()=>{}),300)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stopCam()});$('#back').onclick=()=>{location.hash='inicio'};
 
 /* ---------- câmera ---------- */
 let stream=null,loopStop=null;
@@ -246,7 +247,7 @@ function JumpDet(stature){
     const tip=(k,w)=>{const a=P(k),b=P(w);return{y:a.y+(a.y-b.y)*.9,v:Math.min(a.v,b.v)}};
     const hs=[tip(19,15),tip(20,16)].filter(h=>h.v>.3);const hand=hs.length?Math.min(...hs.map(h=>h.y)):NaN;
     const f={t,low,eye,hip,hand};let ev=null;
-    D.n++;if(D.t0==null)D.t0=t;if(D.lt!=null&&t>D.lt)D.dt=Math.min(D.dt||1e9,t-D.lt);D.lt=t;
+    D.lastLm=lm;D.W=W;D.H=H;D.n++;if(D.t0==null)D.t0=t;if(D.lt!=null&&t>D.lt)D.dt=Math.min(D.dt||1e9,t-D.lt);D.lt=t;
     if(D.st==='calib'){
       if(!ok){D.buf=[];D.prev=f;return 'corpo'}
       D.buf.push(f);if(D.buf.length>20)D.buf.shift();
@@ -285,7 +286,7 @@ function JumpDet(stature){
       const A=D.air;A.fr.push(f);
       if(!A.land){A.minHip=Math.min(A.minHip,hip);if(hs.some(h=>h.y<.005*H))A.clip=true;if(Number.isFinite(reach))A.maxReach=Math.max(A.maxReach,reach);
         if(low>=Math.min(A.gP,D.g)-2*D.thr)A.land=A.fr.length-1;else if(hip>A.hipTo+.05*D.body){D.st='ready';ev='descartado'}}// agachou sem pousar: não era voo// pé de volta perto do chão: espera mais 8 quadros para ver onde ele parou
-      else if(A.fr.length-A.land>=8){
+      else if(A.fr.length-A.land>=8||(D.eof&&A.fr.length-A.land>=3)){
         const gL=med(A.fr.slice(A.land+2).map(b=>b.low)),yl=gL-KL*D.ppc;let k=A.land;while(k>1&&A.fr[k-1].low>=yl)k--;
         const tLd=cross(A.fr[k-1],A.fr[k],yl),tf=(tLd-A.tTo)/1000;
         D.st='settle';D.sb=[];D.hb=[];
@@ -295,17 +296,19 @@ function JumpDet(stature){
       if(D.st==='air'&&!A.land&&t-A.tDet>1100){D.st='ready';ev='descartado'}
     }
     D.prev=f;return ev||D.st};
+  // fim do vídeo logo após o pouso: fecha o salto com os quadros que há
+  D.flush=()=>{if(D.st!=='air'||!D.air||D.air.land==null)return null;D.eof=true;const A=D.air,f=A.fr.pop();D.prev=A.fr.at(-1);return D.push(f.t,D.lastLm,D.W,D.H)};
   return D}
 JumpDet.KT=3.5;JumpDet.KL=12;
 
 /* ---------- SALTO: UI ---------- */
 const J={mode:'cam',det:null,last:null,att:[],run:0};
-const jv=$('#jv'),jc=$('#jc'),jx=jc.getContext('2d');
+const jv=$('#jv'),jc=$('#jc'),jx=jc.getContext('2d'),jMsgEl=$('#jMsg');
 $$('#jMode button').forEach(b=>b.onclick=()=>{J.mode=b.dataset.v;$$('#jMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));stopCam();
-  $('#jCamBox').hidden=J.mode==='acc';$('#jAccBox').hidden=J.mode!=='acc';$('#jGo').hidden=J.mode!=='cam';$('#jFileBtn').hidden=J.mode!=='vid';$('#jVidOpt').hidden=J.mode!=='vid';$('#jMsg').textContent='';$('#jEmpty').hidden=false});
+  $('#jCamBox').hidden=J.mode==='acc';$('#jAccBox').hidden=J.mode!=='acc';$('#jGo').hidden=J.mode!=='cam';$('#jFileBtn').hidden=J.mode!=='vid';$('#jVidOpt').hidden=J.mode!=='vid';$('#jCamSel').hidden=J.mode!=='cam';$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent=J.mode==='vid'?'Grave de lado, a uns 3 m, com o corpo inteiro e espaço acima da mão. Antes de cada salto fique 2 s parado com o braço erguido. Faça 3 saltos no mesmo vídeo.':'Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Antes de cada salto: fique parado com o braço esticado para cima até aparecer \u201cPronto\u201d. Faça 3 saltos.'});
 const stat=()=>+$('#jStat').value||175;
 $('#jStat').onchange=()=>{const a=curA();if(a){a.est=stat();save()}};
-function syncStat(){const a=curA();if(a&&a.est)$('#jStat').value=a.est}
+function syncStat(){const a=curA();$('#jStat').value=a&&a.est||175}
 const MSG={corpo:'Mostre o corpo inteiro: da cabeça aos pés',parado:'Fique parado…',calibrado:'Pronto! Pode saltar',ready:'Pronto! Pode saltar',voo:'No ar…',air:'No ar…',pouso:'',descartado:'Ignorado (passo ou pisada). Fique parado…',settle:'Fique parado…',pronto:'Pronto! Pode saltar'};
 function drawPose(lm,W,H,D){
   jx.drawImage(jv,0,0,W,H);
@@ -314,9 +317,9 @@ function drawPose(lm,W,H,D){
     if(D.res&&D.res.reach>0){const y=D.g-D.res.reach*D.ppc;jx.strokeStyle='#ffd400';jx.setLineDash([12,8]);jx.beginPath();jx.moveTo(0,y);jx.lineTo(W,y);jx.stroke();jx.setLineDash([]);
       jx.fillStyle='#ffd400';jx.font=`700 ${Math.round(W/28)}px "Red Hat Display",sans-serif`;jx.fillText(f1(D.res.reach,0)+' cm',10,y-8)}}}
 async function runJump(source){// source: 'cam' | 'vid'
-  $('#jMsg').textContent='Carregando detector de corpo…';$('#jEmpty').hidden=true;
+  const run=J.run;$('#jMsg').textContent='Carregando detector de corpo…';$('#jEmpty').hidden=true;
   try{await loadPose()}catch(e){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Não carregou o detector de corpo. Verifique a internet e tente de novo.';return}
-  J.det=JumpDet(stat());let shown=0,slow=source==='vid'?+$('#jSlow').value:1;const mts=[];
+  if(run!==J.run)return;J.det=JumpDet(stat());let shown=0,slow=source==='vid'?+$('#jSlow').value:1;const mts=[];
   $('#jMsg').textContent=MSG.corpo;
   loopStop=frameLoop(jv,(n,md)=>{
     const W=jv.videoWidth,H=jv.videoHeight;if(!W)return;fitCanvas(jc,jv);
@@ -327,33 +330,34 @@ async function runJump(source){// source: 'cam' | 'vid'
     const det=mpTs=Math.max(mpTs+1,performance.now());// relógio único e crescente para o MediaPipe
     let r;try{r=PL.detectForVideo(jv,det)}catch(e){drawPose(null,W,H,J.det);return}
     const lm=r&&r.landmarks&&r.landmarks[0];
-    if(lm){const ev=J.det.push(ts,lm,W,H);if(ev==='pouso'){jAdd(J.det.res);beepNow(880,.15)}if(MSG[ev]!==undefined&&(ev!=='pouso'))$('#jMsg').textContent=MSG[ev]}
-    else $('#jMsg').textContent=MSG.corpo;
+    if(lm){const ev=J.det.push(ts,lm,W,H);if(ev==='pouso'){jAdd(J.det.res);beepNow(880,.15)}if(MSG[ev]!==undefined&&ev!=='pouso'&&jMsgEl.textContent!==MSG[ev])jMsgEl.textContent=MSG[ev]}
+    else if(jMsgEl.textContent!==MSG.corpo)jMsgEl.textContent=MSG.corpo;
     drawPose(lm,W,H,J.det);
     if(++shown%15===0&&J.det.t0!=null&&source==='cam'){const fps=J.det.n/((ts-J.det.t0)/1000);$('#jFps').hidden=false;$('#jFps').textContent=f1(fps,0)+' q/s analisados'}
   });
   if(source==='vid'){jv.onended=()=>{$('#jMsg').textContent=J.det.res?'Fim do vídeo':'Fim do vídeo: nenhum salto encontrado. Confira se o corpo inteiro aparece parado antes do salto.';if(loopStop){loopStop();loopStop=null}$('#jRe').hidden=false}}
 }
-$('#jGo').onclick=async()=>{if(stream){stopCam();return}
+$('#jGo').onclick=async()=>{if(stream){stopCam();return}if(J.opening)return;J.opening=true;
   try{const fps=await openCam(jv,240);$('#jGo').textContent='Fechar câmera';$('#jFps').hidden=false;$('#jFps').textContent=f1(fps,0)+' q/s da câmera';runJump('cam')}
-  catch(e){$('#jEmpty').hidden=false;$('#jEmpty').textContent=camErr(e)}};
+  catch(e){$('#jEmpty').hidden=false;$('#jEmpty').textContent=camErr(e)}finally{J.opening=false}};
 const FPSL=[24,25,30,50,60,90,120,240];
 function vidFps(){return new Promise(res=>{if(!jv.requestVideoFrameCallback){res(null);return}const ts=[];let done=false;
   const fin=()=>{if(done)return;done=true;jv.pause();const d=[];for(let i=1;i<ts.length;i++)if(ts[i]>ts[i-1]+1e-4)d.push(ts[i]-ts[i-1]);if(d.length<5){res(null);return}d.sort((x,y)=>x-y);const f=1/d[Math.floor(d.length*.25)];res(FPSL.reduce((b,x)=>Math.abs(Math.log(x/f))<Math.abs(Math.log(b/f))?x:b,30))};
   const cb=(n,md)=>{ts.push(md.mediaTime);if(ts.length>=20)fin();else jv.requestVideoFrameCallback(cb)};jv.requestVideoFrameCallback(cb);jv.playbackRate=.25;jv.play().catch(fin);setTimeout(fin,6000)})}
 function seekTo(t){return new Promise(r=>{if(Math.abs(jv.currentTime-t)<1e-5){r();return}const to=setTimeout(r,1500);jv.addEventListener('seeked',()=>{clearTimeout(to);r()},{once:true});jv.currentTime=t})}
 async function playVid(){// analisa TODOS os quadros: pula de quadro em quadro em vez de tocar o vídeo
-  const run=++J.run;$('#jRe').hidden=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Carregando detector de corpo…';
+  const run=++J.run;J.att=J.att.filter(a=>a.saved||a.src!==jv.src);jList();$('#jRe').hidden=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Carregando detector de corpo…';
   try{await loadPose()}catch(e){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Não carregou o detector de corpo.';return}
   $('#jMsg').textContent='Medindo quadros por segundo…';await seekTo(0);const fps=(await vidFps())||30;jv.pause();if(run!==J.run)return;
   let slow=+$('#jSlow').value;if(fps>=90||!slow)slow=1;
   $('#jFps').hidden=false;$('#jFps').textContent=`arquivo: ${fps} q/s`+(fps<90&&slow===1?' — se for câmera lenta, escolha 4× ou 8×':'');
   const W=jv.videoWidth,H=jv.videoHeight,N=Math.floor(jv.duration*fps);fitCanvas(jc,jv);J.det=JumpDet(stat());let found=0;
-  for(let f=0;f<N;f++){if(run!==J.run)return;await seekTo(Math.min(jv.duration-1e-3,(f+.5)/fps));
+  for(let f=0;f<N;f++){if(run!==J.run)return;await seekTo(Math.min(jv.duration-1e-3,(f+.5)/fps));if(run!==J.run)return;
     const det=mpTs=Math.max(mpTs+1,performance.now());let r=null;try{r=PL.detectForVideo(jv,det)}catch(e){}
     const lm=r&&r.landmarks&&r.landmarks[0];
     if(lm){const ev=J.det.push(f/fps*1000/slow,lm,W,H);if(ev==='pouso'){jAdd(J.det.res);found++}}
     if(f%3===0||!lm){drawPose(lm,W,H,J.det);$('#jMsg').textContent=`Analisando ${Math.round(f/N*100)}% · ${found} salto(s)`}}
+  if(J.det.flush()==='pouso'){jAdd(J.det.res);found++}
   $('#jMsg').textContent=found?`Pronto: ${found} salto(s) encontrado(s)`:'Nenhum salto encontrado. O corpo inteiro precisa aparecer parado antes de cada salto.';$('#jRe').hidden=false}
 $('#jFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;stopCam();jv.srcObject=null;jv.src=URL.createObjectURL(f);jv.muted=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Abrindo vídeo…';
   try{await new Promise((ok,ko)=>{jv.onloadedmetadata=ok;jv.onerror=()=>ko(jv.error)})}catch(err){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Este vídeo não abriu no app. Grave de novo em H.264 (no Android: Configurações da câmera → formato "Mais compatível") e tente outra vez.';return}
@@ -362,9 +366,9 @@ $('#jRe').onclick=()=>{if(jv.src)playVid()};
 
 function jSA(r){return !r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?r.reach-r.reachStand:NaN}
 function jVal(r){return r.fps>=50?r.hT:(r.hT+r.hD)/2}
-function jAdd(r){r.h=jVal(r);r.mode=J.mode;r.saved=false;J.att.push(r);jShow(r);jList()}
-function jList(){const hs=J.att.map(a=>a.h);$('#jAllRow').hidden=!J.att.length;if(!J.att.length){$('#jAtt').innerHTML='';return}const best=Math.max(...hs),m=hs.reduce((a,b)=>a+b)/hs.length,cv=hs.length>1?sd(hs)/m*100:NaN;
-  $('#jAtt').innerHTML=`<table><tbody>${J.att.map((a,i)=>`<tr><td>#${i+1}</td><td><b${a.h===best?' style="color:var(--acc)"':''}>${f1(a.h)} cm</b></td><td class="note">${Number.isFinite(jSA(a))?'<b>parede '+f1(jSA(a),0)+' cm</b> · ':''}voo ${f1(a.tf*1000,0)} ms${Number.isFinite(a.reach)&&a.reach>0?' · alcance '+f1(a.reach,0)+' cm':''}</td><td>${a.saved?'salvo':`<button data-js="${i}">Salvar</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Melhor <b>${f1(best)} cm</b> · média ${f1(m)} cm${hs.length>1?` · CV ${f1(cv)}%`:''}</p>${jClass(hs,J.att)}`}
+function jAdd(r){r.h=jVal(r);r.mode=J.mode;r.aid=S.cur;r.src=J.mode==='vid'?jv.src:'';r.saved=false;J.att.push(r);jShow(r);jList()}
+function jList(){const AT=J.att.filter(a=>(a.aid||'')===(S.cur||'')),hs=AT.map(a=>a.h);$('#jAllRow').hidden=!AT.length;if(!AT.length){$('#jAtt').innerHTML='';return}const best=Math.max(...hs),m=hs.reduce((a,b)=>a+b)/hs.length,cv=hs.length>1?sd(hs)/m*100:NaN;
+  $('#jAtt').innerHTML=`<table><tbody>${AT.map((a,i)=>`<tr><td>#${i+1}</td><td><b${a.h===best?' style="color:var(--acc)"':''}>${f1(a.h)} cm</b></td><td class="note">${Number.isFinite(jSA(a))?'<b>parede '+f1(jSA(a),0)+' cm</b> · ':''}voo ${f1(a.tf*1000,0)} ms${Number.isFinite(a.reach)&&a.reach>0?' · alcance '+f1(a.reach,0)+' cm':''}</td><td>${a.saved?'salvo':`<button data-js="${J.att.indexOf(a)}">Salvar</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Melhor <b>${f1(best)} cm</b> · média ${f1(m)} cm${hs.length>1?` · CV ${f1(cv)}%`:''}</p>${jClass(hs,AT)}`}
 /* ---------- protocolo de 3 saltos + classificação por idade e sexo ---------- */
 // CMJ por tempo de voo, média (DP) em cm: Koivunen et al., 2026 (30.217 finlandeses). [idade mín, máx, H média, H DP, M média, M DP]
 const CMJ_REF=[[6,10,22.1,3.4,21.5,4.1],[11,15,27.3,5.3,24.5,4],[16,20,35.3,4.7,26.9,4],[21,25,34.6,10.3,27.9,8.8],[26,30,34.9,8.5,23.5,6.4],[31,35,32.4,7.8,22.8,7],[36,40,30.3,5.9,21.8,6],[41,45,28.6,5.3,19.5,5.3],[46,50,27.2,5.7,19.8,4.6],[51,55,26.2,4.1,18.7,3.9],[56,60,24.7,3.6,16.2,3.5],[61,65,23.7,4.4,13.3,3.2],[66,200,22.1,3,15,3.9]];
@@ -380,7 +384,7 @@ function jClass(hs,atts){
   const S=okA&&SARGENT.find(r=>age>=r[0]&&age<=r[1]),sa=(atts||[]).map(jSA).filter(Number.isFinite);
   const box=x=>`<div class="card" style="margin-top:10px">${x}</div>`;
   if(!okA)return box(`<b>Protocolo: 3 saltos.</b> <span class="note">Para classificar, cadastre o atleta com idade e sexo na aba Atletas.</span>`);
-  if(S){// classifica pelo SALTO E ALCANCE
+  if(S&&atts.some(a=>a.mode!=='acc')){// classifica pelo SALTO E ALCANCE (o modo quadril não mede alcance)
     if(sa.length<3)return box(`<b>Protocolo: 3 saltos com o braço esticado no topo.</b> <span class="note">${sa.length} de 3 com salto e alcance válido. Fique parado com o braço erguido antes e deixe espaço acima da mão na imagem.</span>`);
     const b=best3(sa);
     if(b.cv>CV_MAX)return box(`<b>Saltos muito diferentes entre si</b> <span class="note">(variação de ${f1(b.cv)}%, o limite é ${CV_MAX}%). Pode ter sido um salto mal feito ou erro de gravação. Faça mais um salto: o app usa os 3 mais parecidos.</span>`);
@@ -398,25 +402,26 @@ function jClass(hs,atts){
   if(!R)return box(`<p class="note">Sem referência para ${age} anos.</p>`);
   const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(b.m-mu)/sdv,c=CLS.find(c=>z>=c[1]&&z<c[2]),cm=z=>f1(mu+z*sdv);
   return box(`<p style="margin:0">Média dos 3 saltos (${b.v.map(x=>f1(x)).join(' · ')}): <b style="font-size:22px">${f1(b.m)} cm</b> <span class="note">variação ${f1(b.cv)}% (ok)</span></p>
-    <p style="margin:8px 0">Classificação: <b style="font-size:22px;color:var(--acc)">${c[0]}</b> <span class="note">${sx==='M'?'meninos':'meninas'} de ${R[0]} a ${R[1]} anos</span></p>
+    <p style="margin:8px 0">Classificação: <b style="font-size:22px;color:var(--acc)">${c[0]}</b> <span class="note">${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')}, ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}</span></p>
     <table><tbody>${CLS.map(k=>`<tr${k===c?' style="background:var(--acc);color:#fff"':''}><td>${k[0]}</td><td>${!Number.isFinite(k[1])?'abaixo de '+cm(k[2])+' cm':!Number.isFinite(k[2])?cm(k[1])+' cm ou mais':cm(k[1])+' a '+cm(k[2])+' cm'}</td></tr>`).join('')}</tbody></table>
-    <p class="note">Abaixo de 15 anos não há norma de salto e alcance; a classificação usa o salto pelo tempo de voo (CMJ, Koivunen et al., 2026).</p>`)}
-function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm (voo ${f1(r.tf*1000,0)} ms)${Number.isFinite(jSA(r))?' · salto e alcance '+f1(jSA(r),0)+' cm':''}${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach,0)+' cm':''}`,{altura_cm:+r.h.toFixed(1),alcance_cm:Math.round(r.reach)||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:!r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?Math.round(r.reach-r.reachStand):'',quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode})}
+    <p class="note">${S?'Celular no quadril não mede o alcance, então':'Abaixo de 15 anos não há norma de salto e alcance, então'} a classificação usa o salto pelo tempo de voo, com mãos no quadril (CMJ, Koivunen et al., 2026).</p>`)}
+function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm (voo ${f1(r.tf*1000,0)} ms)${Number.isFinite(jSA(r))?' · salto e alcance '+f1(jSA(r),0)+' cm':''}${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach,0)+' cm':''}`,{salto_cm:+r.h.toFixed(1),alcance_max_cm:Math.round(r.reach)||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:!r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?Math.round(r.reach-r.reachStand):'',quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode},r.aid??S.cur)}
 $('#jAtt').onclick=e=>{const i=e.target.dataset.js;if(i!=null){jSaveOne(J.att[i]);jList()}};
-$('#jAll').onclick=()=>{J.att.forEach(jSaveOne);jList()};
-$('#jClr').onclick=()=>{J.att=[];jList()};
+$('#jAll').onclick=()=>{J.att.filter(a=>(a.aid||'')===(S.cur||'')).forEach(jSaveOne);jList()};
+$('#jClr').onclick=()=>{J.att=J.att.filter(a=>(a.aid||'')!==(S.cur||''));J.last=null;$('#jSave').disabled=true;jList()};
 function jShow(r){J.last=r;const h=r.h??jVal(r);
   const sa=jSA(r);$('#jH').innerHTML=f1(h)+'<small>cm pelo tempo de voo</small>'+(Number.isFinite(sa)?'<br>'+f1(sa,0)+'<small>cm de salto e alcance (igual ao teste da parede)</small>':'');
   const a=curA(),P=a&&a.massa?60.7*h+45.3*a.massa-2055:NaN;
   $('#jKv').innerHTML=[['Alcance máximo',f1(r.reach,0)+' cm'],['Alcance em pé',r.reachStand>0?f1(r.reachStand,0)+' cm':'—'],['Salto e alcance (máx − em pé)',r.clip?'mão saiu da imagem: afaste o celular':r.reachStand>0&&r.reach>r.reachStand+5?f1(r.reach-r.reachStand,0)+' cm':'erga o braço parado antes'],['Tempo de voo',f1(r.tf*1000,0)+' ms'],['Subida do quadril',f1(r.hD)+' cm'],['Potência (Sayers)',Number.isFinite(P)?f1(P,0)+' W':'cadastre a massa'],['Qualidade',r.fps>=100?'alta ('+f1(r.fps,0)+' q/s)':r.fps>=50?'média ('+f1(r.fps,0)+' q/s)':'baixa ('+f1(r.fps,0)+' q/s): confira']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   $('#jSave').disabled=false}
-$('#jSave').onclick=()=>{if(J.last&&!J.att.includes(J.last)){J.last.mode=J.mode;J.att.push(J.last)}jSaveOne(J.last);jList();$('#jSave').disabled=true};
+$('#jSave').onclick=()=>{if(J.last&&!J.att.includes(J.last)){J.last.mode=J.mode;J.last.aid=S.cur;J.att.push(J.last)}jSaveOne(J.last);jList();$('#jSave').disabled=true};
 
 /* ---------- SALTO: acelerômetro no quadril (queda livre < 0,35 g) ---------- */
 let accOn=null,wl=null;
 function lockShow(n,t){$('#lock').hidden=false;$('#lockN').textContent=n;$('#lockT').textContent=t}
 {let hold=null;$('#lock').addEventListener('pointerdown',()=>{hold=setTimeout(()=>{if(accOn)accOn('Medição cancelada.')},2000)});['pointerup','pointercancel','pointerleave'].forEach(k=>$('#lock').addEventListener(k,()=>clearTimeout(hold)))}
-$('#aGo').onclick=async()=>{
+$('#aGo').onclick=async()=>{if(accOn||J.accBusy)return;J.accBusy=true;try{await accStart()}finally{J.accBusy=false}};
+async function accStart(){
   if(typeof DeviceMotionEvent==='undefined'){$('#aSt').textContent='Este celular não tem acelerômetro disponível.';return}
   try{if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted'){$('#aSt').textContent='Permissão do sensor negada.';return}}catch(e){}
   ac();try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
@@ -432,7 +437,7 @@ $('#aGo').onclick=async()=>{
       if(cand){cand.peak=Math.max(cand.peak,m);if(t-cand.tAt>150){// confirma pelo impacto da aterrissagem (> 2 g)
         if(cand.peak>2){const tf=cand.tf,h=G*tf*tf/8*100;J.last={h,tf,hT:h,hD:NaN,reach:NaN,reachStand:NaN,fps:NaN};
           $('#jH').innerHTML=f1(h)+'<small>cm pelo tempo de voo</small>';$('#jKv').innerHTML=`<div><b>${f1(tf*1000,0)} ms</b><span>Tempo de voo</span></div><div><b>${f1(lastHz||got/((performance.now()-t0)/1000),0)} Hz</b><span>Leitura do sensor${lastHz&&lastHz<50?' (baixa precisão)':''}</span></div>`;
-          J.last.mode='acc';J.last.saved=false;J.att.push(J.last);jList();$('#jSave').disabled=false;beepNow(880,.4);fin('Salto medido. Toque em Começar para o próximo.')}
+          J.last.mode='acc';J.last.aid=S.cur;J.last.saved=false;J.att.push(J.last);jList();$('#jSave').disabled=false;beepNow(880,.4);fin('Salto medido. Toque em Começar para o próximo.')}
         cand=null}}}
     prev={t,m}};
   addEventListener('devicemotion',on);
@@ -535,7 +540,7 @@ mInfo();
 /* ---------- atletas e histórico ---------- */
 function renderAth(){$('#athSel').innerHTML='<option value="">Sem atleta</option>'+S.athletes.map(a=>`<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');$('#athSel').value=S.cur||'';
   $('#aList').innerHTML=S.athletes.length?`<table><tbody>${S.athletes.map(a=>`<tr><td><b>${esc(a.nome)}</b> <span class="note">${[a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm',a.massa&&a.massa+' kg'].filter(Boolean).map(esc).join(' · ')}</span></td><td style="text-align:right"><button data-del="${esc(a.id)}">Remover</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Cadastre o atleta com estatura: a câmera usa a estatura para converter o salto em centímetros.</p>';renderPick()}
-$('#athSel').onchange=e=>{S.cur=e.target.value;save();renderHist();syncStat()};
+$('#athSel').onchange=e=>{S.cur=e.target.value;save();renderHist();syncStat();if(J.last&&J.last.aid!==S.cur){J.last=null;$('#jSave').disabled=true;$('#jH').innerHTML='—<small>cm de salto</small>';$('#jKv').innerHTML=''}jList()};
 $('#aForm').onsubmit=e=>{e.preventDefault();const a={id:uid(),nome:$('#aNome').value.trim(),idade:+$('#aIdade').value||'',sexo:$('#aSexo').value,est:+$('#aEst').value||'',massa:+$('#aMassa').value||''};if(!a.nome)return;S.athletes.push(a);S.cur=a.id;save();e.target.reset();renderAth();renderHist();syncStat();toast(a.nome+' cadastrado')};
 $('#aList').onclick=e=>{const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';save();renderAth();renderHist()};
 const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2'};
