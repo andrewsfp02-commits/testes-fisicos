@@ -182,7 +182,7 @@ const css=`
 #ax{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
 #ax header{position:static}#ax .tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--pan)}
 #ax .tabs button{min-height:40px;padding:0 14px;flex:0 0 auto}#ax .tabs button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
-#ax .body{flex:1;overflow:auto;padding:14px;max-width:900px;width:100%;margin:0 auto}
+#ax .body{flex:1;overflow:auto;padding:14px calc(14px + var(--sr,0px)) calc(20px + var(--sb,0px)) calc(14px + var(--sl,0px));max-width:900px;width:100%;margin:0 auto}
 .axq{display:flex;gap:8px}.axq input{flex:1}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{min-height:38px;font-size:14px;padding:0 12px;font-weight:500;text-align:left}
 .bub{border-radius:14px;padding:12px 14px;margin:8px 0;max-width:92%}.bub.me{background:var(--band);color:#fff;margin-left:auto}.bub.ai{background:var(--pan);border:1px solid var(--line)}
 .bub .row{margin:8px 0 0}.bub .row button{min-height:40px;font-size:14px}
@@ -193,7 +193,7 @@ const css=`
 .dg{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start}.dg b{font-size:18px;line-height:1.3}
 .er{border-left:4px solid var(--acc);padding:6px 10px;margin:8px 0;background:var(--pan);border-radius:8px;font-size:14px;word-break:break-word}.er small{color:var(--mut);display:block}
 .axhow{display:flex;align-items:center;gap:10px;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:0 0 12px}.axhow span{flex:1;font-size:14px;color:var(--mut)}
-#axAlert{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:35;background:#7a0c35;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:700 15px "Red Hat Text",sans-serif;max-width:92vw;display:none}
+#axAlert{position:fixed;left:50%;bottom:calc(76px + var(--sb,0px));transform:translateX(-50%);z-index:35;background:#7a0c35;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:700 15px "Red Hat Text",sans-serif;max-width:92vw;display:none}
 textarea.axt{width:100%;min-height:110px;font:16px "Red Hat Text",sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:10px}`;
 const ICON='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h6M9 12.5h4"/></svg>';
 let ui=null,tab='duvidas',demo=null;

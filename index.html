@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* Margens de segurança: barra de status, recorte da câmera e barra de navegação. O APK antigo (v4) no Android 15+ desenha por baixo das barras e o WebView pode não informar o tamanho delas: usa uma folga fixa. */
+(function(){var u=navigator.userAgent,m=u.match(/Android (\d+)/);if(/; wv\)/.test(u)&&m&&+m[1]>=15&&!/TFApp\//.test(u)){var d=document.documentElement.style;d.setProperty('--fbt','40px');d.setProperty('--fbb','40px')}})();</script>
 <meta name="theme-color" content="#0b1f4b">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,16 +16,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f8,#070f26);--pan:light-dark(#fff,#0f1c40);--ink:light-dark(#0b1f4b,#e8ecf7);--mut:light-dark(#56627e,#9aa6c4);--line:light-dark(#d6dcea,#24346a);--band:#0b1f4b;--acc:#e0115f}
+:root{--st:max(env(safe-area-inset-top,0px),var(--fbt,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--fbb,0px));--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+html{background:var(--band);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big,.tile b{font-family:"Red Hat Display",system-ui,sans-serif}
-header{background:var(--band);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:20px;font-weight:900;flex:1}
-header select{background:#13296a;color:#fff;border:1px solid #3a52a0;max-width:46vw}
+header{background:var(--band);color:#fff;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 10px calc(12px + var(--sl));min-height:calc(60px + var(--st));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:clamp(17px,5vw,20px);font-weight:900;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header select{background:#13296a;color:#fff;border:1px solid #3a52a0;max-width:min(46vw,260px);flex:0 1 auto;text-overflow:ellipsis}
 #back{background:transparent;color:#fff;border:0;font-size:26px;min-width:44px;padding:0}
-main{max-width:900px;margin:0 auto;padding:16px}
-section{display:none}section.on{display:block}
+main{max-width:900px;margin:0 auto;padding:16px calc(16px + var(--sr)) calc(24px + var(--sb)) calc(16px + var(--sl))}
+section{display:none;scroll-margin-top:calc(120px + var(--st))}section.on{display:block}
 h2{font-size:clamp(26px,6vw,34px);line-height:1.05;margin:4px 0 6px}
 .lead{color:var(--mut);margin:0 0 14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -44,7 +48,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
 .cam{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:none}
-.cam canvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;margin:0 auto}
+.cam canvas{display:block;width:100%;height:auto;max-height:68vh;max-height:calc(68dvh - var(--st) - var(--sb));object-fit:contain;margin:0 auto}
 .cam video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .cam .msg{position:absolute;left:0;right:0;top:0;padding:12px 14px;background:linear-gradient(#000c,#0000);color:#fff;font:700 20px "Red Hat Display";text-align:center}
 .cam .fps{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-size:13px;padding:2px 8px;border-radius:8px}
@@ -59,7 +63,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:92vw;display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:92vw;display:none}
 .beep{background:var(--band);color:#fff;border-radius:14px;padding:18px;text-align:center}
 .beep .big{color:#fff}
 .beep .st{font:700 18px "Red Hat Display";color:#ff8fb6;min-height:24px}
@@ -68,6 +72,10 @@ th{font-size:13px;color:var(--mut)}
 .part.out{opacity:.55}
 details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
 .steps{margin:6px 0;padding-left:22px}.steps li{margin:3px 0}
+@media(max-width:460px){header{flex-wrap:wrap;row-gap:6px}header h1{font-size:18px}header select{order:9;flex:1 1 100%;max-width:none;min-height:40px}}
+@media(max-width:360px){main{padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}.card{padding:12px}.tiles{gap:8px}.tile{min-height:112px;padding:12px}.tile b{font-size:18px}.tile span{font-size:12.5px}button,.btn{padding:0 12px}input[type=number]{width:84px}}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(orientation:landscape) and (max-height:500px){header{min-height:calc(48px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 48px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -85,7 +93,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (17) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (18) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -181,7 +189,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
 
 </main>
 <div class="toast" id="toast" role="status"></div>
-<div id="lock" hidden style="position:fixed;inset:0;z-index:20;background:#0b1f4b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;touch-action:none"><div class="big" id="lockN" style="color:#fff">5</div><p id="lockT" style="font:700 22px 'Red Hat Display';margin:16px 0"></p><p class="note" style="color:#b9c4e4">Para cancelar, segure o dedo na tela por 2 segundos.</p></div>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:20;background:#0b1f4b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));touch-action:none"><div class="big" id="lockN" style="color:#fff">5</div><p id="lockT" style="font:700 22px 'Red Hat Display';margin:16px 0"></p><p class="note" style="color:#b9c4e4">Para cancelar, segure o dedo na tela por 2 segundos.</p></div>
 
 <script>
 {
@@ -202,7 +210,8 @@ function addResult(test,summary,values,aid=S.cur){S.results.push({id:uid(),aid,t
 
 /* ---------- navegação ---------- */
 const T={inicio:'Testes físicos',salto:'Salto e alcance',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',atletas:'Atletas'};
-function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';stopCam();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';stopCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
+if('scrollRestoration'in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(location.hash.slice(1)))setTimeout(()=>loadPose().catch(()=>{}),300)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stopCam()});$('#back').onclick=()=>{location.hash='inicio'};
 
