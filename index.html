@@ -84,7 +84,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (9) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (10) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -364,7 +364,27 @@ function jSA(r){return !r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?r.reach-r
 function jVal(r){return r.fps>=50?r.hT:(r.hT+r.hD)/2}
 function jAdd(r){r.h=jVal(r);r.mode=J.mode;r.saved=false;J.att.push(r);jShow(r);jList()}
 function jList(){const hs=J.att.map(a=>a.h);$('#jAllRow').hidden=!J.att.length;if(!J.att.length){$('#jAtt').innerHTML='';return}const best=Math.max(...hs),m=hs.reduce((a,b)=>a+b)/hs.length,cv=hs.length>1?sd(hs)/m*100:NaN;
-  $('#jAtt').innerHTML=`<table><tbody>${J.att.map((a,i)=>`<tr><td>#${i+1}</td><td><b${a.h===best?' style="color:var(--acc)"':''}>${f1(a.h)} cm</b></td><td class="note">${Number.isFinite(jSA(a))?'<b>parede '+f1(jSA(a),0)+' cm</b> · ':''}voo ${f1(a.tf*1000,0)} ms${Number.isFinite(a.reach)&&a.reach>0?' · alcance '+f1(a.reach,0)+' cm':''}</td><td>${a.saved?'salvo':`<button data-js="${i}">Salvar</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Melhor <b>${f1(best)} cm</b> · média ${f1(m)} cm${hs.length>1?` · CV ${f1(cv)}%${cv>5?' (alto: refaça)':''}`:''}</p>`}
+  $('#jAtt').innerHTML=`<table><tbody>${J.att.map((a,i)=>`<tr><td>#${i+1}</td><td><b${a.h===best?' style="color:var(--acc)"':''}>${f1(a.h)} cm</b></td><td class="note">${Number.isFinite(jSA(a))?'<b>parede '+f1(jSA(a),0)+' cm</b> · ':''}voo ${f1(a.tf*1000,0)} ms${Number.isFinite(a.reach)&&a.reach>0?' · alcance '+f1(a.reach,0)+' cm':''}</td><td>${a.saved?'salvo':`<button data-js="${i}">Salvar</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Melhor <b>${f1(best)} cm</b> · média ${f1(m)} cm${hs.length>1?` · CV ${f1(cv)}%`:''}</p>${jClass(hs)}`}
+/* ---------- protocolo de 3 saltos + classificação por idade e sexo ---------- */
+// CMJ por tempo de voo, média (DP) em cm: Koivunen et al., 2026 (30.217 finlandeses). [idade mín, máx, H média, H DP, M média, M DP]
+const CMJ_REF=[[6,10,22.1,3.4,21.5,4.1],[11,15,27.3,5.3,24.5,4],[16,20,35.3,4.7,26.9,4],[21,25,34.6,10.3,27.9,8.8],[26,30,34.9,8.5,23.5,6.4],[31,35,32.4,7.8,22.8,7],[36,40,30.3,5.9,21.8,6],[41,45,28.6,5.3,19.5,5.3],[46,50,27.2,5.7,19.8,4.6],[51,55,26.2,4.1,18.7,3.9],[56,60,24.7,3.6,16.2,3.5],[61,65,23.7,4.4,13.3,3.2],[66,200,22.1,3,15,3.9]];
+const CLS=[['Abaixo da média',-Infinity,-.84,'P0–P20'],['Média',-.84,.25,'P20–P60'],['Acima da média',.25,.84,'P60–P80'],['Bom',.84,1.65,'P80–P95'],['Excelente',1.65,Infinity,'acima do P95']];
+const CV_MAX=10;
+function best3(hs){let b=null;for(let i=0;i<hs.length;i++)for(let j=i+1;j<hs.length;j++)for(let k=j+1;k<hs.length;k++){const v=[hs[i],hs[j],hs[k]],m=(v[0]+v[1]+v[2])/3,s=Math.sqrt(v.reduce((a,x)=>a+(x-m)**2,0)/2),cv=s/m*100;if(!b||cv<b.cv)b={v,m,cv,idx:[i,j,k]}}return b}
+function jClass(hs){
+  if(hs.length<3)return`<div class="card" style="margin-top:10px"><b>Protocolo: 3 saltos.</b> <span class="note">Faltam ${3-hs.length}. O app tira a média e classifica.</span></div>`;
+  const b=best3(hs);
+  if(b.cv>CV_MAX)return`<div class="card" style="margin-top:10px"><b>Saltos muito diferentes entre si</b> <span class="note">(variação de ${f1(b.cv)}%, o limite é ${CV_MAX}%). Pode ter sido um salto mal feito ou erro de gravação. Faça mais um salto: o app usa os 3 mais parecidos.</span></div>`;
+  const a=curA(),age=a&&+a.idade,sx=a&&a.sexo;let h=`<div class="card" style="margin-top:10px"><p style="margin:0">Média dos 3 saltos válidos (${b.v.map(x=>f1(x)).join(' · ')}): <b style="font-size:22px">${f1(b.m)} cm</b> <span class="note">variação ${f1(b.cv)}% (ok)</span></p>`;
+  const R=age&&CMJ_REF.find(r=>age>=r[0]&&age<=r[1]);
+  if(!a||!age||!(sx==='M'||sx==='F'))return h+`<p class="note">Para classificar, cadastre o atleta com idade e sexo na aba Atletas.</p></div>`;
+  if(!R)return h+`<p class="note">Sem referência para ${age} anos (a tabela vai de 6 a mais de 65).</p></div>`;
+  const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(b.m-mu)/sdv,c=CLS.find(c=>z>=c[1]&&z<c[2]);
+  const cm=z=>Number.isFinite(z)?f1(mu+z*sdv):'';
+  h+=`<p style="margin:8px 0">Classificação: <b style="font-size:22px;color:var(--acc)">${c[0]}</b> <span class="note">para ${sx==='M'?'homens':'mulheres'} de ${R[0]}${R[1]>100?'+':'–'+R[1]} anos</span></p>`;
+  h+=`<table><tbody>${CLS.map(k=>`<tr${k===c?' style="background:var(--acc);color:#fff"':''}><td>${k[0]}</td><td>${!Number.isFinite(k[1])?'abaixo de '+cm(k[2])+' cm':!Number.isFinite(k[2])?cm(k[1])+' cm ou mais':cm(k[1])+' a '+cm(k[2])+' cm'}</td><td class="note"${k===c?' style="color:#fff"':''}>${k[3]}</td></tr>`).join('')}</tbody></table>`;
+  h+=`<p class="note">Referência: CMJ medido pelo tempo de voo, média ${f1(mu)} cm (DP ${f1(sdv)}), Koivunen et al., 2026.${R[0]>20&&R[0]<36?' Nessa faixa os grupos do estudo são pequenos: use como orientação.':''} A referência é com mãos no quadril; com balanço de braços o salto costuma ficar ~10% maior. Atleta de alto rendimento costuma ficar em Bom ou Excelente nessa tabela da população geral.</p></div>`;
+  return h}
 function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm (voo ${f1(r.tf*1000,0)} ms)${Number.isFinite(jSA(r))?' · salto e alcance '+f1(jSA(r),0)+' cm':''}${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach,0)+' cm':''}`,{altura_cm:+r.h.toFixed(1),alcance_cm:Math.round(r.reach)||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:!r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?Math.round(r.reach-r.reachStand):'',quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode})}
 $('#jAtt').onclick=e=>{const i=e.target.dataset.js;if(i!=null){jSaveOne(J.att[i]);jList()}};
 $('#jAll').onclick=()=>{J.att.forEach(jSaveOne);jList()};
