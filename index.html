@@ -84,7 +84,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (7) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (8) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -246,7 +246,7 @@ function JumpDet(stature){
     const tip=(k,w)=>{const a=P(k),b=P(w);return{y:a.y+(a.y-b.y)*.9,v:Math.min(a.v,b.v)}};
     const hs=[tip(19,15),tip(20,16)].filter(h=>h.v>.3);const hand=hs.length?Math.min(...hs.map(h=>h.y)):NaN;
     const f={t,low,eye,hip,hand};let ev=null;
-    D.n++;if(D.t0==null)D.t0=t;
+    D.n++;if(D.t0==null)D.t0=t;if(D.lt!=null&&t>D.lt)D.dt=Math.min(D.dt||1e9,t-D.lt);D.lt=t;
     if(D.st==='calib'){
       if(!ok){D.buf=[];D.prev=f;return 'corpo'}
       D.buf.push(f);if(D.buf.length>20)D.buf.shift();
@@ -256,33 +256,47 @@ function JumpDet(stature){
     if([29,30,31,32].some(i=>P(i).v<.4)){D.prev=D.prev||f;return D.st}// pés borrados: ignora o quadro
     if(D.st==='settle'){// depois do pouso: espera os pés pararem e recalibra o chão (o atleta pode ter mudado de lugar)
       D.sb.push(low);(D.hb=D.hb||[]).push(hip);if(D.sb.length>8){D.sb.shift();D.hb.shift()}
-      if(D.sb.length>=8&&sd(D.sb)<D.body*.006&&sd(D.hb)<D.body*.01){D.g=med(D.sb);D.st='ready';D.pend=null;ev='pronto'}
+      if(D.sb.length>=8&&sd(D.sb)<D.body*.006&&sd(D.hb)<D.body*.01&&low-eye>.9*D.body){D.g=med(D.sb);D.hip0=med(D.hb);D.rb=[];D.st='ready';D.pend=null;D.lb=[];ev='pronto'}
       D.prev=f;return ev||'settle'}
-    const reach=(D.g-hand)/D.ppc,yT=D.g-D.thr;
-    // yT: limiar de DETECÇÃO. yS: limiar de TEMPO (8 cm). Os pontos dos pés do MediaPipe se adiantam ~2 quadros na decolagem
-    // e atrasam ~3 na aterrissagem; cruzar a 8 cm do chão compensa isso (conferido quadro a quadro: 35 quadros a 60 q/s = 583 ms).
-    const yS=Math.min(yT,D.g-8*D.ppc),cross=(p,q,y)=>{const a=p.low!==q.low?Math.min(1,Math.max(0,(p.low-y)/(p.low-q.low))):1;return{t:p.t+a*(q.t-p.t),hip:p.hip+a*(q.hip-p.hip)}};
+    const reach=(D.g-hand)/D.ppc;
+    const yT=D.g-D.thr;
+    // TEMPO: decolagem = pé sobe KT cm acima do chão logo antes do salto; aterrissagem = pé chega a KL cm do chão onde
+    // ele pousou (medido depois). Assimétrico porque o MediaPipe atrasa o pé na descida rápida (conferido quadro a quadro em 2 vídeos).
+    (D.lb=D.lb||[]).push(f);if(D.lb.length>12)D.lb.shift();
+    const KT=JumpDet.KT,KL=JumpDet.KL,cross=(p,q,y)=>{const a=p.low!==q.low?Math.min(1,Math.max(0,(p.low-y)/(p.low-q.low))):1;
+      if(D.dt&&q.t-p.t>1.6*D.dt)return p.low<y===q.low<y?q.t:(p.low>y?p.t+D.dt/2:q.t-D.dt/2);// pé borrado entre os quadros
+      return p.t+a*(q.t-p.t)};
     if(D.st==='ready'){
+      // atleta parado e em pé (não agachado) em outro lugar: reajusta o chão (ex.: voltou para a marca depois do pouso)
+      (D.rb=D.rb||[]).push(f);if(D.rb.length>12)D.rb.shift();
+      if(D.rb.length>=12&&!D.pend){const L=D.rb.map(b=>b.low),Hh=D.rb.map(b=>b.hip),gl=med(L);
+        if(sd(L)<D.body*.006&&sd(Hh)<D.body*.006&&D.rb.every(b=>b.low-b.eye>.9*D.body)&&Math.abs(gl-D.g)>D.thr*.5){D.g=gl;D.hip0=med(Hh);D.rb=[];D.prev=f;return 'ready'}}
       if(Number.isFinite(reach)&&low>=yT&&Math.abs(hip-D.hip0)<1.5*D.ppc&&D.prev&&Math.abs(hip-D.prev.hip)<.4*D.ppc)D.reachStand=Math.max(D.reachStand,reach);
-      // decolagem: pés acima do limiar, corpo estendido (não agachado) e quadril subindo rápido (> 1,3 m/s; ficar na ponta dos pés é lento)
-      if(low<yT&&!D.pend&&D.prev&&hip<=D.hip0+.05*D.body&&(D.prev.hip-hip)/D.ppc/((t-D.prev.t)/1000)>130){
-        const c=cross(D.prev,f,yT);
-        D.pend={tDet:t,tTo:low<yS?cross(D.prev,f,yS).t:null,hipTo:c.hip,minHip:hip,maxReach:Number.isFinite(reach)?reach:0,frames:1}}
-      else if(low<yT&&D.pend){D.air=D.pend;D.pend=null;D.air.frames++;D.air.minHip=Math.min(D.air.minHip,hip);D.air.maxReach=Math.max(D.air.maxReach,reach||0);if(D.air.tTo==null&&low<yS)D.air.tTo=cross(D.prev,f,yS).t;D.st='air';ev='voo'}
+      // decolagem: pés subindo, corpo estendido (não agachado) e quadril subindo rápido (> 1,3 m/s; ficar na ponta dos pés é lento)
+      const B=D.lb.slice(0,-1),gP=B.length?Math.max(...B.map(b=>b.low)):D.g;
+      if(low<Math.min(yT,gP-D.thr)&&!D.pend&&D.prev&&hip<=D.hip0+.05*D.body&&(D.prev.hip-hip)/D.ppc/((t-D.prev.t)/1000)>130){
+        // procura para trás o quadro em que o pé saiu do chão local (gP − KT)
+        const yo=gP-KT*D.ppc;let k=D.lb.length-1;while(k>0&&D.lb[k-1].low<yo)k--;
+        const tTo=k>0?cross(D.lb[k-1],D.lb[k],yo):D.lb[0].t,hipTo=(k>0?D.lb[k-1]:D.lb[0]).hip;
+        D.pend={tTo,hipTo,gP,tDet:t,minHip:hip,maxReach:Number.isFinite(reach)?reach:0,fr:[f]}}
+      else if(D.pend&&low<D.pend.gP-D.thr){D.air=D.pend;D.pend=null;D.air.fr.push(f);D.st='air';ev='voo'}
       else D.pend=null;
     }else if(D.st==='air'){
-      const A=D.air;
-      if(A.tTo==null){if(low<yS)A.tTo=cross(D.prev,f,yS).t;else if(low>=yT){D.st='ready';ev='descartado'}}
-      if(A.tTo==null){}else if(low<yS){A.frames++;A.minHip=Math.min(A.minHip,hip);if([15,16,19,20].some(i=>lm[i].y<.03))A.clip=true;if(Number.isFinite(reach))A.maxReach=Math.max(A.maxReach,reach)}
-      else{const p=D.prev,a=p.low<low?Math.min(1,Math.max(0,(yS-p.low)/(low-p.low))):0,tLd=p.t+a*(t-p.t),tf=(tLd-A.tTo)/1000;
+      const A=D.air;A.fr.push(f);
+      if(!A.land){A.minHip=Math.min(A.minHip,hip);if([15,16,19,20].some(i=>lm[i].y<.03))A.clip=true;if(Number.isFinite(reach))A.maxReach=Math.max(A.maxReach,reach);
+        if(low>=Math.min(A.gP,D.g)-2*D.thr)A.land=A.fr.length-1;else if(hip>A.hipTo+.05*D.body){D.st='ready';ev='descartado'}}// agachou sem pousar: não era voo// pé de volta perto do chão: espera mais 8 quadros para ver onde ele parou
+      else if(A.fr.length-A.land>=8){
+        const gL=med(A.fr.slice(A.land+2).map(b=>b.low)),yl=gL-KL*D.ppc;let k=A.land;while(k>1&&A.fr[k-1].low>=yl)k--;
+        const tLd=cross(A.fr[k-1],A.fr[k],yl),tf=(tLd-A.tTo)/1000;
         D.st='settle';D.sb=[];D.hb=[];
         const hT=G*tf*tf/8*100,hD=(A.hipTo-A.minHip)/D.ppc+2;
         // salto de verdade: voo ≥ 0,25 s e o quadril sobe junto (um passo para trás "levanta" os pés na imagem, mas não o quadril)
         if(tf>=.25&&tf<=1&&hD>=.5*hT&&hD<=1.6*hT){D.res={tf,hT,hD,clip:!!A.clip,reach:A.maxReach,reachStand:D.reachStand,fps:D.n/((t-D.t0)/1000)};ev='pouso'}else{ev='descartado';D.st='ready'}}
-      if(D.st==='air'&&t-A.tDet>1100){D.st='ready';ev='descartado'}
+      if(D.st==='air'&&!A.land&&t-A.tDet>1100){D.st='ready';ev='descartado'}
     }
     D.prev=f;return ev||D.st};
   return D}
+JumpDet.KT=3.5;JumpDet.KL=12;
 
 /* ---------- SALTO: UI ---------- */
 const J={mode:'cam',det:null,last:null,att:[],run:0};
