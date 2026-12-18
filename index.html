@@ -84,7 +84,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
     <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
     <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (8) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (9) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -360,16 +360,17 @@ $('#jFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   playVid()};
 $('#jRe').onclick=()=>{if(jv.src)playVid()};
 
+function jSA(r){return !r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?r.reach-r.reachStand:NaN}
 function jVal(r){return r.fps>=50?r.hT:(r.hT+r.hD)/2}
 function jAdd(r){r.h=jVal(r);r.mode=J.mode;r.saved=false;J.att.push(r);jShow(r);jList()}
 function jList(){const hs=J.att.map(a=>a.h);$('#jAllRow').hidden=!J.att.length;if(!J.att.length){$('#jAtt').innerHTML='';return}const best=Math.max(...hs),m=hs.reduce((a,b)=>a+b)/hs.length,cv=hs.length>1?sd(hs)/m*100:NaN;
-  $('#jAtt').innerHTML=`<table><tbody>${J.att.map((a,i)=>`<tr><td>#${i+1}</td><td><b${a.h===best?' style="color:var(--acc)"':''}>${f1(a.h)} cm</b></td><td class="note">voo ${f1(a.tf*1000,0)} ms${Number.isFinite(a.reach)&&a.reach>0?' · alcance '+f1(a.reach,0)+' cm':''}</td><td>${a.saved?'salvo':`<button data-js="${i}">Salvar</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Melhor <b>${f1(best)} cm</b> · média ${f1(m)} cm${hs.length>1?` · CV ${f1(cv)}%${cv>5?' (alto: refaça)':''}`:''}</p>`}
-function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm · voo ${f1(r.tf*1000,0)} ms${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach,0)+' cm':''}`,{altura_cm:+r.h.toFixed(1),alcance_cm:Math.round(r.reach)||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:!r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?Math.round(r.reach-r.reachStand):'',quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode})}
+  $('#jAtt').innerHTML=`<table><tbody>${J.att.map((a,i)=>`<tr><td>#${i+1}</td><td><b${a.h===best?' style="color:var(--acc)"':''}>${f1(a.h)} cm</b></td><td class="note">${Number.isFinite(jSA(a))?'<b>parede '+f1(jSA(a),0)+' cm</b> · ':''}voo ${f1(a.tf*1000,0)} ms${Number.isFinite(a.reach)&&a.reach>0?' · alcance '+f1(a.reach,0)+' cm':''}</td><td>${a.saved?'salvo':`<button data-js="${i}">Salvar</button>`}</td></tr>`).join('')}</tbody></table><p class="note">Melhor <b>${f1(best)} cm</b> · média ${f1(m)} cm${hs.length>1?` · CV ${f1(cv)}%${cv>5?' (alto: refaça)':''}`:''}</p>`}
+function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm (voo ${f1(r.tf*1000,0)} ms)${Number.isFinite(jSA(r))?' · salto e alcance '+f1(jSA(r),0)+' cm':''}${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach,0)+' cm':''}`,{altura_cm:+r.h.toFixed(1),alcance_cm:Math.round(r.reach)||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:!r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?Math.round(r.reach-r.reachStand):'',quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode})}
 $('#jAtt').onclick=e=>{const i=e.target.dataset.js;if(i!=null){jSaveOne(J.att[i]);jList()}};
 $('#jAll').onclick=()=>{J.att.forEach(jSaveOne);jList()};
 $('#jClr').onclick=()=>{J.att=[];jList()};
 function jShow(r){J.last=r;const h=r.h??jVal(r);
-  $('#jH').innerHTML=f1(h)+'<small>cm de salto</small>';
+  const sa=jSA(r);$('#jH').innerHTML=f1(h)+'<small>cm pelo tempo de voo</small>'+(Number.isFinite(sa)?'<br>'+f1(sa,0)+'<small>cm de salto e alcance (igual ao teste da parede)</small>':'');
   const a=curA(),P=a&&a.massa?60.7*h+45.3*a.massa-2055:NaN;
   $('#jKv').innerHTML=[['Alcance máximo',f1(r.reach,0)+' cm'],['Alcance em pé',r.reachStand>0?f1(r.reachStand,0)+' cm':'—'],['Salto e alcance (máx − em pé)',r.clip?'mão saiu da imagem: afaste o celular':r.reachStand>0&&r.reach>r.reachStand+5?f1(r.reach-r.reachStand,0)+' cm':'erga o braço parado antes'],['Tempo de voo',f1(r.tf*1000,0)+' ms'],['Subida do quadril',f1(r.hD)+' cm'],['Potência (Sayers)',Number.isFinite(P)?f1(P,0)+' W':'cadastre a massa'],['Qualidade',r.fps>=100?'alta ('+f1(r.fps,0)+' q/s)':r.fps>=50?'média ('+f1(r.fps,0)+' q/s)':'baixa ('+f1(r.fps,0)+' q/s): confira']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   $('#jSave').disabled=false}
@@ -394,7 +395,7 @@ $('#aGo').onclick=async()=>{
       else if(tDec!=null&&prev&&prev.m<LIM&&m>=LIM){const tAt=prev.t+(LIM-prev.m)*(t-prev.t)/(m-prev.m),tf=(tAt-tDec)/1000;tDec=null;if(tf>=.2&&tf<=1.1)cand={tf,tAt,peak:m}}
       if(cand){cand.peak=Math.max(cand.peak,m);if(t-cand.tAt>150){// confirma pelo impacto da aterrissagem (> 2 g)
         if(cand.peak>2){const tf=cand.tf,h=G*tf*tf/8*100;J.last={h,tf,hT:h,hD:NaN,reach:NaN,reachStand:NaN,fps:NaN};
-          $('#jH').innerHTML=f1(h)+'<small>cm de salto</small>';$('#jKv').innerHTML=`<div><b>${f1(tf*1000,0)} ms</b><span>Tempo de voo</span></div><div><b>${f1(lastHz||got/((performance.now()-t0)/1000),0)} Hz</b><span>Leitura do sensor${lastHz&&lastHz<50?' (baixa precisão)':''}</span></div>`;
+          $('#jH').innerHTML=f1(h)+'<small>cm pelo tempo de voo</small>';$('#jKv').innerHTML=`<div><b>${f1(tf*1000,0)} ms</b><span>Tempo de voo</span></div><div><b>${f1(lastHz||got/((performance.now()-t0)/1000),0)} Hz</b><span>Leitura do sensor${lastHz&&lastHz<50?' (baixa precisão)':''}</span></div>`;
           J.last.mode='acc';J.last.saved=false;J.att.push(J.last);jList();$('#jSave').disabled=false;beepNow(880,.4);fin('Salto medido. Toque em Começar para o próximo.')}
         cand=null}}}
     prev={t,m}};
