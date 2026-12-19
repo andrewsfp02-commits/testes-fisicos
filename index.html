@@ -5,171 +5,314 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* Margens de segurança: barra de status, recorte da câmera e barra de navegação. O APK antigo (v4) no Android 15+ desenha por baixo das barras e o WebView pode não informar o tamanho delas: usa uma folga fixa. */
 (function(){var u=navigator.userAgent,m=u.match(/Android (\d+)/);if(/; wv\)/.test(u)&&m&&+m[1]>=15&&!/TFApp\//.test(u)){var d=document.documentElement.style;d.setProperty('--fbt','40px');d.setProperty('--fbb','40px')}})();</script>
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#f2f2f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Laboratório de testes físicos</title>
+<title>Kinetra · Avaliação física com a câmera do celular</title>
 <script src="assistente.js"></script>
-<meta name="claude:search" content="Aplicativo de celular para testes físicos com câmera ao vivo: detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo e guarda o histórico de cada atleta. Tela inicial com botões grandes, faixa azul-escura e resultados em magenta.">
+<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Visual monocromático preto e branco, modo claro e escuro, números grandes em fonte condensada, barra de navegação embaixo (Testes, Atletas, Assistente).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#0a0a0a);--pan:light-dark(#fff,#1a1a1a);--ink:light-dark(#111111,#ededed);--mut:light-dark(#666666,#a3a3a3);--line:light-dark(#dcdcdc,#333333);--band:#111111;--acc:light-dark(#111111,#f2f2f2);--on-acc:light-dark(#fff,#111)}
+/* ===== Kinetra · interface v21 (monocromática, claro e escuro) ===== */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f2f2,#050505);--pan:light-dark(#ffffff,#131313);--pan2:light-dark(#ebebeb,#1f1f1f);--field:light-dark(#f5f5f5,#1a1a1a);
+  --ink:light-dark(#0a0a0a,#f5f5f5);--mut:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#e3e3e3,#252525);--line2:light-dark(#cdcdcd,#3a3a3a);
+  --acc:light-dark(#0a0a0a,#f5f5f5);--on-acc:light-dark(#ffffff,#0a0a0a);--acc-soft:light-dark(#ececec,#242424);--segon:light-dark(#ffffff,#3a3a3a);
+  --band:#0a0a0a;--hero:light-dark(#0a0a0a,#151515);--heroline:light-dark(#0a0a0a,#2a2a2a);
+  --shc:light-dark(#0000000a,#0000);--shc2:light-dark(#00000010,#0000);--sh:0 1px 2px var(--shc),0 10px 30px var(--shc2);
+  --r:22px;--r2:16px;
+  --ff:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fd:"Archivo","sans-serif-condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
 :root{--st:max(env(safe-area-inset-top,0px),var(--fbt,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--fbb,0px));--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
-html{background:var(--band);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big,.tile b{font-family:"Red Hat Display",system-ui,sans-serif}
-header{background:var(--band);color:#fff;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 10px calc(12px + var(--sl));min-height:calc(60px + var(--st));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:clamp(17px,5vw,20px);font-weight:900;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header select{background:#222222;color:#fff;border:1px solid #555555;max-width:min(46vw,260px);flex:0 1 auto;text-overflow:ellipsis}
-#back{background:transparent;color:#fff;border:0;font-size:26px;min-width:44px;padding:0}
-main{max-width:900px;margin:0 auto;padding:16px calc(16px + var(--sr)) calc(24px + var(--sb)) calc(16px + var(--sl))}
-section{display:none;scroll-margin-top:calc(120px + var(--st))}section.on{display:block}
-h2{font-size:clamp(26px,6vw,34px);line-height:1.05;margin:4px 0 6px}
-.lead{color:var(--mut);margin:0 0 14px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:132px;padding:16px;border-radius:16px;background:var(--band);color:#fff;text-decoration:none}
-.tile b{font-size:22px;line-height:1.1}.tile span{font-size:14px;color:#c6c6c6}
-.tile svg{width:40px;height:40px;margin-bottom:auto;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.tile.alt{background:var(--pan);color:var(--ink);border:1px solid var(--line)}.tile.alt span{color:var(--mut)}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-button,.btn{font:700 16px "Red Hat Text",sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button.go{background:var(--acc);color:var(--on-acc);border-color:var(--acc);min-height:60px;font-size:20px;flex:1}
-button.pri{background:var(--band);color:#fff;border-color:var(--band)}
-button:disabled{opacity:.45}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{font:16px "Red Hat Text",sans-serif;min-height:48px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
-input[type=number]{width:100px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
-.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:none}
-.cam canvas{display:block;width:100%;height:auto;max-height:68vh;max-height:calc(68dvh - var(--st) - var(--sb));object-fit:contain;margin:0 auto}
-.cam video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.cam .msg{position:absolute;left:0;right:0;top:0;padding:12px 14px;background:linear-gradient(#000c,#0000);color:#fff;font:700 20px "Red Hat Display";text-align:center}
-.cam .fps{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-size:13px;padding:2px 8px;border-radius:8px}
-.cam .empty{color:#d2d2d2;padding:60px 20px;text-align:center}
-.big{font-size:clamp(52px,14vw,76px);font-weight:900;line-height:1;color:var(--acc)}
-.big small{font-size:.35em;color:var(--mut);margin-left:4px}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
-.kv div{background:var(--bg);border-radius:10px;padding:10px}
-.kv b{display:block;font:700 22px "Red Hat Display"}
-.kv span{font-size:13px;color:var(--mut)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ff);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big,.kv b,.stats b,.step i,.dsp{font-family:var(--fd);font-stretch:78%;font-weight:800}
+a{color:inherit}
+
+/* ---------- topo ---------- */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;color:var(--ink);
+  padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));min-height:calc(62px + var(--st));
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
+header h1{flex:1;margin:0 0 0 2px;font-size:22px;line-height:1.1;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-scr=inicio] header h1{letter-spacing:.16em;font-size:21px}
+.mark{display:none;width:34px;height:34px;flex:none}
+#back[hidden]~.mark{display:block}
+.mark rect{fill:var(--acc)}.mark path{fill:none;stroke:var(--on-acc);stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}.mark circle{fill:var(--on-acc)}
+#back{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+#back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+header select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:min(46vw,260px);flex:0 1 auto;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:700;text-overflow:ellipsis;padding:0 38px 0 42px;
+  background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-5 14.5-5 16 0'/%3E%3C/svg%3E") no-repeat 13px 50%/19px}
+header select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-5 14.5-5 16 0'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:13px 50%,right 13px center;background-size:19px,18px}
+header select option{color:#0a0a0a;background:#fff}
+
+/* ---------- estrutura ---------- */
+main{max-width:960px;margin:0 auto;padding:18px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
+body[data-scr=inicio] main,body[data-scr=atletas] main{padding-bottom:calc(108px + var(--sb))}
+section{display:none;scroll-margin-top:calc(120px + var(--st))}section.on{display:block;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:clamp(30px,8.4vw,44px);line-height:.98;letter-spacing:-.005em;margin:4px 0 8px;text-transform:uppercase}
+h3{font-size:20px;line-height:1.15;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.lead{color:var(--mut);margin:0 0 16px}
 .note{font-size:14px;color:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-th{font-size:13px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:92vw;display:none}
-.beep{background:var(--band);color:#fff;border-radius:14px;padding:18px;text-align:center}
-.beep .big{color:#fff}.beep button.go{background:#fff;color:#111;border-color:#fff}
-.beep .st{font:700 18px "Red Hat Display";color:#d9d9d9;min-height:24px}
-.bar{height:10px;background:#333333;border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:#fff;width:0}
-.part{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.part.out{opacity:.55}
-details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
-.steps{margin:6px 0;padding-left:22px}.steps li{margin:3px 0}
-@media(max-width:460px){header{flex-wrap:wrap;row-gap:6px}header h1{font-size:18px}header select{order:9;flex:1 1 100%;max-width:none;min-height:40px}}
-@media(max-width:360px){main{padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}.card{padding:12px}.tiles{gap:8px}.tile{min-height:112px;padding:12px}.tile b{font-size:18px}.tile span{font-size:12.5px}button,.btn{padding:0 12px}input[type=number]{width:84px}}
-@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
-@media(orientation:landscape) and (max-height:500px){header{min-height:calc(48px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 48px)}}
-/* ===== Interface v19 (desenhada no Figma: "App Testes Físicos — Interface") ===== */
-:root{--acc-soft:light-dark(#ececec,#2a2a2a);--band2:#222222;--r:18px;--sh:light-dark(0 1px 2px #11111114,0 6px 18px #1111110f,0 0 0 #0000)}
-header{box-shadow:0 6px 20px #11111133}
-header select{appearance:none;-webkit-appearance:none;border-radius:999px;border:1px solid #ffffff2e;padding:0 36px 0 42px;font-weight:700;color:#fff;min-height:42px}
-header select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9d9d9' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-5 14.5-5 16 0'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:12px 50%,right 12px center;background-size:20px,18px;background-color:#ffffff14}
-header select option{color:#111111;background:#fff}
-#back{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:12px;background:#ffffff14;font-size:24px;line-height:1}
-h2{letter-spacing:-.01em}
-.tiles{gap:12px}
-.tile{position:relative;min-height:150px;border-radius:var(--r);background:linear-gradient(155deg,#2a2a2a 0%,#111111 75%);box-shadow:0 8px 22px #1111112e;padding:16px 16px 14px;overflow:hidden;transition:transform .12s}
-.tile b span{font:inherit;color:inherit}
-.tile:active{transform:scale(.98)}
-.tile::after{content:"";position:absolute;right:14px;top:16px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff88' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-.tile svg{width:46px;height:46px;padding:9px;border-radius:14px;background:#ffffff1a;stroke:#ffffff;margin-bottom:auto}
-.tile b{font-size:20px;margin-top:12px}
-.tile span{font-size:13.5px;line-height:1.35}
-.tile em{font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:#ffffff1c;border-radius:999px;padding:3px 10px;margin-top:8px;align-self:flex-start;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;border-radius:10px}
-.tile em:empty{display:none}
-.tile.alt{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;background:var(--pan);box-shadow:var(--sh)}
-.tile.alt svg{margin:0;background:var(--acc-soft);stroke:var(--ink);flex:none}
-.tile.alt b{margin:0;font-size:19px}.tile.alt .tx{display:flex;flex-direction:column;flex:1;color:var(--ink)}
-.tile.alt::after{position:static;flex:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E")}
-.tile.alt em{background:var(--bg);color:var(--ink);margin-top:6px}
-.card{border-radius:var(--r);box-shadow:var(--sh);padding:18px}
-button,.btn{border-radius:14px;transition:transform .08s,background .15s}
-button:active:not(:disabled){transform:scale(.97)}
-button.go{box-shadow:0 8px 20px #0000002e;border-radius:16px}
-button:disabled{opacity:1;background:var(--bg);color:var(--mut);border:1px dashed var(--line);box-shadow:none}
-#jGo::before,#sGo::before,#mGo::before{content:"";width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/contain no-repeat}
-/* controles segmentados (modo do salto e escolha da câmera) */
-#jMode,.camsel{display:flex;flex-wrap:nowrap;gap:4px;padding:4px;background:light-dark(#e5e5e5,#1a1a1a);border-radius:16px;border:1px solid light-dark(transparent,#333333)}
-#jMode button,.camsel button{flex:1;min-height:42px;border:0;background:transparent;border-radius:12px;font-size:15px;color:var(--mut);padding:0 8px}
-#jMode button[aria-pressed=true],.camsel button[aria-pressed=true]{background:light-dark(#fff,#3d3d3d);color:var(--ink);box-shadow:0 1px 4px #11111129}
-.camsel{margin:10px 0}
-/* área da câmera */
-.cam{border-radius:var(--r);background:radial-gradient(120% 90% at 50% 0%,#2e2e2e 0%,#111111 55%,#0a0a0a 100%);box-shadow:var(--sh)}
-.cam .empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:44px 24px;font-size:15.5px;line-height:1.5;color:#d6d6d6;max-width:440px;margin:0 auto}
-.cam .empty::before{content:"";width:64px;height:64px;border-radius:20px;background:#ffffff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9d9d9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/34px no-repeat}
-.cam .msg{font-size:18px;padding:14px}
-/* resultado */
+.lbl{margin:0 0 6px;font:700 12px/1.4 var(--ff);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.sh{display:flex;align-items:baseline;gap:10px;margin:26px 2px 12px}.sh h3{flex:1}.sh>span{font:700 13px var(--ff);color:var(--mut)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:0 0 12px;box-shadow:var(--sh)}
+.card .card{background:var(--field);box-shadow:none;border:1px solid var(--line);border-radius:var(--r2);padding:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.card>.row:last-child{margin-bottom:0}
+
+/* passos: preparar → medir → resultado */
+.step{display:flex;align-items:center;gap:10px;margin:24px 2px 12px;font:700 12.5px/1 var(--ff);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.step i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font-size:15px;letter-spacing:0}
+.step b{color:var(--ink);font-weight:800}
+.step::after{content:"";flex:1;height:1px;background:var(--line)}
+section>.step:first-child,.axhow+.step{margin-top:8px}
+
+/* ---------- botões e campos ---------- */
+button,.btn{font:700 16px/1.15 var(--ff);min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--line2);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .08s,background .15s,color .15s;-webkit-user-select:none;user-select:none}
+button:active:not(:disabled),.btn:active{transform:scale(.97)}
+button.go,#jFileBtn{flex:1;min-height:64px;padding:0 22px;border-radius:18px;background:var(--acc);color:var(--on-acc);border-color:var(--acc);font:800 20px/1 var(--fd);font-stretch:85%;letter-spacing:.04em;text-transform:uppercase}
+button.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+button:disabled,button.pri:disabled,button.go:disabled{background:var(--pan2);color:var(--mut);border:1.5px dashed var(--line2);box-shadow:none;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#jGo::before,#sGo::before,#mGo::before,#jFileBtn::before,#sOff:not([hidden])+#sGo::before{content:"";width:24px;height:24px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#jGo,#sGo,#mGo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E")}
+#sOff:not([hidden])+#sGo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M7 4.5v15l12-7.5z'/%3E%3C/svg%3E")}
+#jFileBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='14' height='14' rx='2'/%3E%3Cpath d='m17 10 4-2.5v9L17 14'/%3E%3C/svg%3E")}
+input,select{font:500 16px var(--ff);min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line2);background:var(--field);color:var(--ink);width:100%}
+select:not(#athSel){appearance:none;-webkit-appearance:none;padding-right:42px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px;font-weight:700}
+input:focus,select:not(#athSel):focus{border-color:var(--acc);outline:none}
+input[type=number]{font-variant-numeric:tabular-nums}
+label.f{display:flex;flex-direction:column;gap:6px;font:700 12px/1.3 var(--ff);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+label.f.inl{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+label.f.inl input{width:116px;flex:none;text-align:center;font-weight:700;font-size:18px}
+.f+.f,.f+.lbl,.ath+.lbl,.ath+.f,.f+.seg,.note+.lbl{margin-top:16px}
+.ath{margin:0;font-size:15px;color:var(--mut);line-height:1.45}.ath b{color:var(--ink)}
+.ath+.lbl,.ath+label{margin-top:16px}
+
+/* controles segmentados */
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+#jMode,.camsel{display:flex;flex-wrap:nowrap;gap:4px;padding:4px;background:var(--pan2);border-radius:18px;margin:0}
+#jMode button,.camsel button{flex:1;min-height:46px;border:0;background:transparent;border-radius:14px;font-size:15px;color:var(--mut);padding:0 8px;box-shadow:none}
+#jMode button[aria-pressed=true],.camsel button[aria-pressed=true]{background:var(--segon);color:var(--ink);box-shadow:0 1px 3px #0000001f,0 4px 10px #00000010}
+#jCamSel{margin:0 0 10px}
+#mBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mBtns button{min-height:50px;font-size:15px;background:var(--field);border-color:var(--line)}
+#mBtns button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#iPick{gap:8px}
+#iPick button{min-height:44px;border-radius:999px;font-size:15px;padding:0 16px;background:var(--field);border-color:var(--line)}
+#iPick button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#iPick button[aria-pressed=true]::before{content:"✓"}
+#iPick .note{margin:0}
+
+/* ---------- câmera ---------- */
+.cam{position:relative;background:#0b0b0b;border-radius:var(--r);overflow:hidden;touch-action:none;border:1px solid var(--heroline);box-shadow:var(--sh)}
+.cam canvas{display:block;width:100%;height:auto;max-height:68vh;max-height:calc(68dvh - var(--st) - var(--sb));object-fit:contain;margin:0 auto}
+.cam:has(.empty:not([hidden])) canvas{display:none}
+.cam video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cam .msg{position:absolute;left:0;right:0;top:0;padding:14px 16px 26px;background:linear-gradient(#000d,#0000);color:#fff;font:800 20px/1.2 var(--fd);font-stretch:88%;letter-spacing:.01em;text-align:center}
+.cam .msg:empty{display:none}
+.cam .fps{position:absolute;right:10px;bottom:10px;background:#000b;color:#fff;font:700 12.5px var(--ff);padding:5px 10px;border-radius:999px;border:1px solid #ffffff26;font-variant-numeric:tabular-nums}
+.cam .empty{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:clamp(280px,46vh,440px);padding:40px 30px;text-align:center;font-size:15.5px;line-height:1.5;color:#d4d4d4;
+  --c:#ffffff59;background:linear-gradient(var(--c),var(--c)) 18px 18px/26px 2px,linear-gradient(var(--c),var(--c)) 18px 18px/2px 26px,linear-gradient(var(--c),var(--c)) right 18px top 18px/26px 2px,linear-gradient(var(--c),var(--c)) right 18px top 18px/2px 26px,linear-gradient(var(--c),var(--c)) 18px bottom 18px/26px 2px,linear-gradient(var(--c),var(--c)) 18px bottom 18px/2px 26px,linear-gradient(var(--c),var(--c)) right 18px bottom 18px/26px 2px,linear-gradient(var(--c),var(--c)) right 18px bottom 18px/2px 26px,radial-gradient(110% 80% at 50% 0%,#262626 0%,#0b0b0b 70%);background-repeat:no-repeat}
+.cam .empty::before{content:"";width:64px;height:64px;border-radius:50%;flex:none;border:1px solid #ffffff2e;background:#ffffff12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5e5e5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/30px no-repeat}
+.cam+.row,#jCamBox>.row{margin-top:12px}
+#jVidOpt label.f{flex:1}
 #mGo{flex:1 1 100%;white-space:nowrap}#mShot,#medidas label.btn{flex:1}
-.lbl{margin:0 0 2px;font:700 12px/1.4 "Red Hat Text",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.big small{font-family:"Red Hat Text",sans-serif;font-weight:700;font-size:15px;letter-spacing:0;display:inline-block;margin-left:8px;vertical-align:middle}
-.kv div{border-radius:14px;padding:12px;border:1px solid var(--line)}
-details{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}summary{display:flex;align-items:center;min-height:44px;list-style:none}summary::-webkit-details-marker{display:none}
-summary::after{content:"";margin-left:auto;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
+.card .row>button.pri,.card .row>#hCsv{flex:1}
+
+/* ---------- resultado ---------- */
+.res{padding:20px 18px}
+.res>.lbl:first-child{display:flex;align-items:center;gap:8px}
+.res>.lbl:first-child::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.big{font-size:clamp(68px,21vw,108px);line-height:.92;letter-spacing:-.015em;color:var(--ink);font-stretch:75%;font-variant-numeric:tabular-nums;margin:2px 0 4px;overflow-wrap:anywhere}
+.big small{display:inline-block;margin-left:8px;font:700 17px/1.35 var(--ff);font-stretch:100%;letter-spacing:0;color:var(--mut);vertical-align:baseline;max-width:100%}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
+.kv:empty{display:none}
+.kv div{background:var(--field);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2px}
+.kv b{display:block;font-size:26px;line-height:1.05;font-stretch:80%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kv span{font:600 12px/1.3 var(--ff);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mut)}
+#jAtt{margin-top:8px}#jAtt:empty{display:none}
+#jAtt>table td:first-child{font:800 15px var(--fd);color:var(--mut);width:36px}
+#jAtt .card table{margin:10px 0;border-radius:12px;overflow:hidden}
+#jAtt .card td{padding:9px 10px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
+summary{display:flex;align-items:center;min-height:48px;list-style:none;cursor:pointer;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:20px;height:20px;flex:none;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
 details[open]>summary::after{transform:rotate(180deg)}
-/* shuttle e yo-yo */
-.beep{border-radius:var(--r);background:radial-gradient(120% 90% at 50% 0%,#2e2e2e 0%,#111111 60%);box-shadow:0 10px 26px #11111140;padding:22px 18px}
-.beep .big{font-size:clamp(64px,18vw,92px)}
-.beep #iStop{background:transparent;color:#fff;border:1px solid #ffffff55}
-.beep #iStop:disabled{color:#ffffff66;border:1px dashed #ffffff33}
-#iProto{font-weight:700}
-#iPick button[aria-pressed=true]::before{content:"✓ "}
-/* atletas */
-#aForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
-#aForm label.f:first-child{grid-column:1/-1}#aForm input,#aForm select{width:100%!important}#aForm button{grid-column:1/-1}
-.av{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font:900 17px "Red Hat Display",sans-serif;flex:none;font-style:normal}
-.arow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}
-.arow .tx{flex:1;display:flex;flex-direction:column;line-height:1.35}.arow.on .av{background:var(--acc);color:var(--on-acc)}
-.arow button{min-height:40px;font-size:14px;padding:0 12px}
-#hTb td{vertical-align:middle;padding:12px 6px}#hTb td:first-child{font-size:13px;width:92px}
-#hTb button{min-height:38px;width:38px;padding:0;border-radius:12px}
-.axhow{border-radius:16px;box-shadow:var(--sh);border:1px solid var(--line);padding:8px 8px 8px 14px}
-.axhow span{font-weight:500}
-.axhow button{min-height:42px;font-size:15px;background:var(--acc-soft);color:var(--acc);border-color:transparent}
-.toast{border-radius:999px;box-shadow:0 10px 30px #11111155}
-@media(max-width:360px){.tile{min-height:132px}.tile svg{width:40px;height:40px;padding:7px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+details>.kv{margin:4px 0 12px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pan2);font:800 14px var(--fd)}
+.steps li:last-child{border-bottom:0}
+
+/* ---------- shuttle e yo-yo ---------- */
+.beep{position:relative;overflow:hidden;background:var(--hero);color:#fff;border:1px solid var(--heroline);border-radius:var(--r);padding:22px 18px 18px;text-align:center;box-shadow:var(--sh)}
+.beep::before{content:"";position:absolute;inset:-40% -20% auto;height:120%;background:radial-gradient(closest-side,#ffffff14,#0000);pointer-events:none}
+.beep>*{position:relative}
+.beep .blbl{font:700 12px var(--ff);letter-spacing:.14em;text-transform:uppercase;color:#bdbdbd}
+.beep .big{color:#fff;font-size:clamp(96px,32vw,150px);line-height:.9;margin:6px 0 2px}
+.beep .st{font:800 20px/1.2 var(--fd);font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;color:#e6e6e6;min-height:24px}
+.bar{height:8px;background:#ffffff24;border-radius:99px;overflow:hidden;margin:16px 0 14px}.bar i{display:block;height:100%;background:#fff;width:0;border-radius:99px}
+.bst{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff1f;border-bottom:1px solid #ffffff1f;padding:12px 0}
+.kv+.row,.kv~.row{margin-top:14px}
+.bst div{display:flex;flex-direction:column;gap:2px}.bst div+div{border-left:1px solid #ffffff1f}
+.bst span{font:800 22px/1.1 var(--fd);font-stretch:80%;color:#fff;font-variant-numeric:tabular-nums}
+.bst small{font:600 11px var(--ff);letter-spacing:.1em;text-transform:uppercase;color:#a8a8a8}
+.beep .row{justify-content:center;margin:16px 0 0}
+.beep button.go{background:#fff;color:#0a0a0a;border-color:#fff}
+.beep #iStop{min-height:64px;background:transparent;color:#fff;border:1.5px solid #ffffff66;padding:0 20px}
+.beep button:disabled,.beep #iStop:disabled{background:transparent;color:#ffffff73;border:1.5px dashed #ffffff40}
+#iParts:empty::before{content:"Durante o teste, cada participante aparece aqui com os botões Advertir e Parou.";display:block;font-size:14px;color:var(--mut);padding:2px 0 4px}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.part:last-child{border-bottom:0}
+.part>div b{display:block;font-size:17px}
+.part button{min-height:48px;padding:0 14px;font-size:15px}
+.part.out{opacity:.6}
+#iRule{margin:10px 0 0}
+
+/* ---------- início ---------- */
+.home-h{margin:6px 2px 16px}
+.home-h small{display:block;margin-top:10px;font:500 15px/1.4 var(--ff);letter-spacing:0;text-transform:none;color:var(--mut)}
+.hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;border:1px solid var(--heroline);border-radius:26px;padding:20px 18px 6px;box-shadow:0 18px 40px light-dark(#00000026,#0000)}
+.hero .arc{position:absolute;right:-30px;top:-14px;width:230px;height:150px;fill:none;stroke:#ffffff2b;stroke-width:1.6;stroke-dasharray:2 7;stroke-linecap:round;pointer-events:none}
+.hero .arc circle{fill:#fff;stroke:none;opacity:.85}
+.eyebrow{margin:0 0 12px;font:700 11.5px var(--ff);letter-spacing:.16em;text-transform:uppercase;color:#a8a8a8}
+.who{display:flex;align-items:center;gap:14px;position:relative}
+.who .av{width:54px;height:54px;font-size:24px;background:#fff;color:#0a0a0a}
+.who>div{display:flex;flex-direction:column;min-width:0}
+.who b{font:800 30px/1 var(--fd);font-stretch:78%;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{font-size:14px;color:#bdbdbd;margin-top:4px}
+#hCta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:#0a0a0a;font-weight:700;text-decoration:none}
+.stats{position:relative;background:var(--hero);display:grid;grid-template-columns:repeat(3,1fr);margin:18px -18px 0;border-top:1px solid #ffffff1f}
+.stats div{padding:14px 14px 14px 18px;display:flex;flex-direction:column;gap:3px}
+.stats div+div{border-left:1px solid #ffffff1f}
+.stats b{font-size:30px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.stats span{font:600 11px/1.3 var(--ff);letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8}
+.tiles{display:grid;grid-template-columns:1fr;gap:10px}
+.tile{position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:14px 16px;border-radius:var(--r);background:var(--pan);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;transition:transform .12s}
+.tile:active{transform:scale(.985)}
+.tile .ti{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--pan2);color:var(--ink)}
+.tile svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile .tx{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.tile b{font:800 22px/1.05 var(--fd);font-stretch:80%;text-transform:uppercase;letter-spacing:.01em}
+.tile b .nw{white-space:nowrap}
+.tile .tx>span{font-size:14px;line-height:1.35;color:var(--mut)}
+.tile em{font-style:normal;font:700 12.5px/1.35 var(--ff);margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--pan2);color:var(--ink);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile em:empty{display:none}
+.tile::after{content:"";flex:none;width:22px;height:22px;background:currentColor;opacity:.45;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.tile.feat{flex-direction:column;align-items:stretch;min-height:200px;padding:18px;background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.tile.feat .ti{background:color-mix(in srgb,var(--on-acc) 14%,transparent);color:var(--on-acc)}
+.tile.feat .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tile.feat .tag{font:700 11.5px var(--ff);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--on-acc) 35%,transparent)}
+.tile.feat .tx{margin-top:auto;padding-top:22px}
+.tile.feat b{font-size:34px}
+.tile.feat .tx>span{color:color-mix(in srgb,var(--on-acc) 72%,transparent);font-size:15px}
+.tile.feat em{background:color-mix(in srgb,var(--on-acc) 14%,transparent);color:var(--on-acc)}
+.tile.feat::after{position:absolute;right:18px;bottom:20px;width:46px;height:46px;opacity:1;background:var(--on-acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='white'/%3E%3C/svg%3E") center/contain no-repeat}
+.tile.feat .go-ic{position:absolute;right:18px;bottom:20px;width:46px;height:46px;display:grid;place-items:center;z-index:1;color:var(--acc)}
+.tile.feat .go-ic svg{width:22px;height:22px;stroke-width:2.6}
+.tile.feat .tx{padding-right:56px}
+#ver{margin:22px 2px 0;font-size:13px}
+
+/* barra de navegação inferior (Testes / Atletas / Assistente) */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:center;gap:6px;padding:8px calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));background:var(--pan);background:color-mix(in srgb,var(--pan) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line)}
+body[data-scr=inicio] #tabbar,body[data-scr=atletas] #tabbar{display:flex}
+#tabbar a,#tabbar button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:4px 0;border:0;border-radius:16px;background:transparent;color:var(--mut);font:700 12px/1 var(--ff);letter-spacing:.02em;text-decoration:none;box-shadow:none}
+#tabbar .ic{display:grid;place-items:center;width:56px;height:32px;border-radius:999px;transition:background .15s}
+#tabbar svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body[data-scr=inicio] #tabbar [data-tab=inicio],body[data-scr=atletas] #tabbar [data-tab=atletas]{color:var(--ink)}
+body[data-scr=inicio] #tabbar [data-tab=inicio] .ic,body[data-scr=atletas] #tabbar [data-tab=atletas] .ic{background:var(--acc);color:var(--on-acc)}
+
+/* ---------- atletas ---------- */
+#aForm{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end;margin:0}
+#aForm label.f:first-child{grid-column:1/-1}#aForm button{grid-column:1/-1;min-height:56px}
+#aForm label.f+label.f{margin-top:0}
+.av{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--pan2);color:var(--ink);font:800 19px var(--fd);flex:none;font-style:normal}
+#aList:empty{display:none}
+#aList>.note{margin:0}
+.arow{display:flex;align-items:center;gap:12px;padding:10px;margin:0 -8px;border-radius:16px;border:1px solid transparent}
+.arow+.arow{margin-top:4px}
+.arow .tx{flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.arow .tx>b{font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arow .note{font-size:13.5px}
+.arow.on{background:var(--field);border-color:var(--line)}
+.arow.on .av{background:var(--acc);color:var(--on-acc)}
+.arow.on .tx::before{content:"Em avaliação";align-self:flex-start;margin-bottom:5px;font:700 10.5px/1 var(--ff);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:999px;background:var(--acc);color:var(--on-acc)}
+.arow button{min-height:44px;font-size:14px;padding:0 14px;background:transparent;border-color:var(--line2)}
+.arow button[data-c="1"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#hTb td{vertical-align:middle;padding:12px 6px}
+#hTb td:first-child{font-size:12.5px;width:86px;line-height:1.35}
+#hTb td b{font:800 17px var(--fd);font-stretch:82%;text-transform:uppercase;letter-spacing:.02em}
+#hTb td:last-child{width:48px;text-align:right}
+#hTb button{min-height:44px;width:44px;padding:0;border-radius:14px;background:transparent;border-color:var(--line)}
+#hTb button[data-c="1"]{width:auto;padding:0 12px;background:var(--acc);color:var(--on-acc)}
+#hCsv{width:100%}
+
+/* ---------- avisos ---------- */
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);background:var(--acc);color:var(--on-acc);padding:13px 20px;border-radius:999px;font-weight:700;z-index:9;max-width:92vw;display:none;box-shadow:0 12px 30px #00000040}
+body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + var(--sb))}
+#lock{font-family:var(--ff)}#lock .big{font-size:clamp(120px,40vw,200px)}#lockT{font:800 26px/1.2 var(--fd);font-stretch:85%;text-transform:uppercase;letter-spacing:.03em;margin:16px 0}
+
+/* ---------- telas ---------- */
+@media(max-width:460px){header{flex-wrap:wrap;row-gap:8px}header select{order:9;flex:1 1 100%;max-width:none;min-height:44px}}
+@media(max-width:360px){main{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}.card{padding:14px}button,.btn{padding:0 12px}.tile{padding:12px}.tile .ti{width:46px;height:46px}.tile b{font-size:20px}.stats div{padding:12px 12px}.stats b{font-size:26px}.stats{margin:16px -18px 0}label.f.inl input{width:96px}.hero{padding:18px 18px 4px}}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tile.feat{grid-column:1/-1;min-height:220px}.tile:not(.feat):not(.wide){flex-direction:column;align-items:flex-start;min-height:190px}.tile:not(.feat):not(.wide)::after{position:absolute;right:16px;top:18px}.tile:not(.feat):not(.wide) .tx{margin-top:auto}.tile.wide{grid-column:1/-1}.home-h{max-width:640px}}
+@media(orientation:landscape) and (max-height:500px){header{min-height:calc(50px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 50px)}.cam .empty{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><button id="back" aria-label="Voltar" hidden>‹</button><h1 id="ttl">Testes físicos</h1><select id="athSel" aria-label="Atleta"></select></header>
+<header><button id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 7.8v16.4M20.2 10.6l-6.4 6 7.4 7.6"/><circle cx="23.2" cy="7.9" r="2.5"/></svg><h1 id="ttl">Kinetra</h1><select id="athSel" aria-label="Atleta"></select></header>
 <main>
 
 <section id="inicio">
-  <h2>O que vamos medir?</h2>
-  <p class="lead">Escolha o teste. O celular faz o resto.</p>
-  <div class="tiles">
-    <a class="tile" href="#salto"><svg viewBox="0 0 40 40"><path d="M20 4v14M14 10l6-6 6 6M10 36h20M14 30l6-8 6 8"/></svg><b>Salto e alcance</b><span>câmera detecta chão, voo e alcance</span><em data-last="salto"></em></a>
-    <a class="tile" href="#sprint"><svg viewBox="0 0 40 40"><path d="M4 30h22M30 6v28M12 18l8-6 6 4"/><circle cx="24" cy="8" r="3"/></svg><b>Sprint</b><span>câmera na linha de chegada</span><em data-last="sprint"></em></a>
-    <a class="tile" href="#intermitente"><svg viewBox="0 0 40 40"><path d="M6 20h28M10 14l-4 6 4 6M30 14l4 6-4 6"/></svg><b>Shuttle e <span style="white-space:nowrap">Yo-Yo</span></b><span>bipes e VO₂máx</span><em data-last="leger ir1 ir2"></em></a>
-    <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span><em data-last="medidas"></em></a>
-    <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><span class="tx"><b>Atletas</b><span>cadastro e histórico</span><em id="athCount"></em></span></a>
+  <h2 class="home-h">Mede. Compara. Evolui.<small>Avaliação física com a câmera do celular</small></h2>
+  <div class="hero" id="hero">
+    <svg class="arc" viewBox="0 0 230 150" aria-hidden="true"><path d="M8 150C60 -10 170 -10 222 150"/><circle cx="115" cy="31" r="4"/></svg>
+    <p class="eyebrow">Atleta em avaliação</p>
+    <div class="who"><i class="av" id="hAv" aria-hidden="true">+</i><div><b id="hName">Nenhum atleta</b><span id="hMeta">Escolha no topo ou cadastre em Atletas</span></div></div>
+    <a id="hCta" href="#atletas" hidden>Cadastrar atleta</a>
+    <div class="stats"><div><b id="stN">0</b><span>Resultados</span></div><div><b id="stLast">—</b><span id="stLastD">Último teste</span></div><div><b id="stAth">0</b><span>Atletas</span></div></div>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 19/12/2026 (20) · atualiza sozinho quando há internet</p>
+  <div class="sh"><h3>Testes</h3><span>4 protocolos</span></div>
+  <div class="tiles">
+    <a class="tile feat" href="#salto"><span class="top"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v8M8.5 6.5 12 3l3.5 3.5M4 21h16M8 17.5l4-4 4 4"/></svg></span><span class="tag">Câmera ao vivo</span></span><span class="tx"><b>Salto e alcance</b><span>A câmera detecta chão, voo e alcance</span><em data-last="salto"></em></span><span class="go-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="tile" href="#sprint"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14V10.5M10 3h4M12 3v4M18.5 6.5l1.5-1.5"/></svg></span><span class="tx"><b>Sprint</b><span>Câmera na linha de chegada</span><em data-last="sprint"></em></span></a>
+    <a class="tile" href="#intermitente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 8.5h15M15.5 5 19 8.5 15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19"/></svg></span><span class="tx"><b>Shuttle e <span class="nw">Yo-Yo</span></b><span>Bipes e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
+    <a class="tile" href="#medidas"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4"/></svg></span><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
+  </div>
+  <div class="sh"><h3>Equipe</h3></div>
+  <div class="tiles">
+    <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
+  </div>
+  <p class="note" id="ver">Versão 19/12/2026 (21) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
 <section id="salto">
-  <div class="seg" id="jMode" style="margin-bottom:10px"><button data-v="cam" aria-pressed="true">Ao vivo</button><button data-v="vid">Vídeo</button><button data-v="acc">Quadril</button></div>
+  <div class="step"><i>1</i><b>Preparar</b></div>
+  <div class="card">
+    <p class="ath" id="jAth"></p>
+    <label class="f inl" id="jStatRow" hidden>Estatura do atleta (cm)<input type="number" id="jStat" inputmode="decimal" value="175"></label>
+    <p class="lbl">Modo de medição</p>
+    <div class="seg" id="jMode"><button data-v="cam" aria-pressed="true">Ao vivo</button><button data-v="vid">Vídeo</button><button data-v="acc">Quadril</button></div>
+  </div>
+  <div class="step"><i>2</i><b>Medir</b></div>
   <div id="jCamBox">
-    <div class="cam"><video id="jv" playsinline muted></video><canvas id="jc"></canvas><div class="msg" id="jMsg"></div><div class="fps" id="jFps" hidden></div><div class="empty" id="jEmpty">Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Antes de cada salto: fique parado com o braço esticado para cima até aparecer "Pronto". Faça 3 saltos.</div></div>
     <div class="row seg camsel" id="jCamSel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
+    <div class="cam"><video id="jv" playsinline muted></video><canvas id="jc"></canvas><div class="msg" id="jMsg"></div><div class="fps" id="jFps" hidden></div><div class="empty" id="jEmpty">Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Antes de cada salto: fique parado com o braço esticado para cima até aparecer "Pronto". Faça 3 saltos.</div></div>
     <div class="row"><button class="go" id="jGo">Abrir câmera</button><button class="pri" id="jRe" hidden>Analisar de novo</button><label class="btn" id="jFileBtn" hidden>Escolher vídeo<input type="file" accept="video/*" id="jFile" hidden></label></div>
     <div class="row" id="jVidOpt" hidden><label class="f">Gravação<select id="jSlow"><option value="0">Automático</option><option value="1">Normal (tempo real)</option><option value="4">Câmera lenta 4× (120 q/s em 30)</option><option value="8">Câmera lenta 8× (240 q/s em 30)</option></select></label></div>
   </div>
@@ -177,10 +320,9 @@ details[open]>summary::after{transform:rotate(180deg)}
     <div class="card"><ol class="steps"><li>Toque em Começar. Você tem 5 segundos (bipes curtos).</li><li>Prenda o celular firme no quadril (cós + cinto), com a tela virada para o corpo.</li><li>Fique parado até o bipe agudo: o app está pronto.</li><li>Salte. Um bipe confirma o salto e a medição para sozinha.</li></ol>
     <div class="row"><button class="go" id="aGo">Começar</button></div><p class="note" id="aSt"></p></div>
   </div>
-  <div class="card">
-    <p class="note" id="jAth" style="margin:0 0 8px"></p>
-    <label class="f" id="jStatRow" hidden style="flex-direction:row;align-items:center;gap:8px;margin-bottom:8px">Estatura do atleta (cm)<input type="number" id="jStat" inputmode="decimal" value="175"></label>
-    <p class="lbl">Resultado</p><div class="big" id="jH">—<small>cm de salto e alcance</small></div>
+  <div class="step"><i>3</i><b>Resultado</b></div>
+  <div class="card res">
+    <p class="lbl">Último salto</p><div class="big" id="jH">—<small>cm de salto e alcance</small></div>
     <details id="jDet"><summary>Detalhes do último salto</summary><div class="kv" id="jKv"></div></details>
     <div id="jAtt"></div>
     <div class="row" id="jAllRow" hidden><button id="jClr">Limpar lista</button></div>
@@ -190,10 +332,17 @@ details[open]>summary::after{transform:rotate(180deg)}
 
 <!-- SPRINT -->
 <section id="sprint">
-  <div class="cam"><video id="sv" playsinline muted></video><canvas id="sc"></canvas><div class="msg" id="sMsg"></div><div class="fps" id="sFps" hidden></div><div class="empty" id="sEmpty">Celular parado ao lado da linha de chegada, de lado para a pista. Toque na imagem para pôr a linha onde o atleta cruza.</div></div>
-  <div class="row seg camsel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
-  <div class="row"><label class="f">Distância (m)<input type="number" id="sDist" value="20" inputmode="decimal"></label><button class="go" id="sGo">Abrir câmera</button><button id="sOff" hidden>Fechar câmera</button></div>
+  <div class="step"><i>1</i><b>Preparar</b></div>
   <div class="card">
+    <label class="f inl">Distância (m)<input type="number" id="sDist" value="20" inputmode="decimal"></label>
+    <p class="lbl" style="margin-top:16px">Câmera</p>
+    <div class="row seg camsel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
+  </div>
+  <div class="step"><i>2</i><b>Medir</b></div>
+  <div class="cam"><video id="sv" playsinline muted></video><canvas id="sc"></canvas><div class="msg" id="sMsg"></div><div class="fps" id="sFps" hidden></div><div class="empty" id="sEmpty">Celular parado ao lado da linha de chegada, de lado para a pista. Toque na imagem para pôr a linha onde o atleta cruza.</div></div>
+  <div class="row"><button id="sOff" hidden>Fechar câmera</button><button class="go" id="sGo">Abrir câmera</button></div>
+  <div class="step"><i>3</i><b>Resultado</b></div>
+  <div class="card res">
     <p class="lbl">Tempo</p><div class="big" id="sT">—<small>s</small></div>
     <div class="kv" id="sKv"></div>
     <div class="row"><button class="pri" id="sSave" disabled>Salvar</button></div>
@@ -203,33 +352,48 @@ details[open]>summary::after{transform:rotate(180deg)}
 
 <!-- INTERMITENTE -->
 <section id="intermitente">
-  <div class="row"><select id="iProto" aria-label="Protocolo" style="flex:1">
-    <option value="leger">Shuttle run 20 m (beep test)</option>
-    <option value="ir1">Yo-Yo IR1</option>
-    <option value="ir2">Yo-Yo IR2</option></select></div>
+  <div class="step"><i>1</i><b>Preparar</b></div>
+  <div class="card">
+    <label class="f">Protocolo<select id="iProto" aria-label="Protocolo">
+      <option value="leger">Shuttle run 20 m (beep test)</option>
+      <option value="ir1">Yo-Yo IR1</option>
+      <option value="ir2">Yo-Yo IR2</option></select></label>
+    <p class="note" id="iRule"></p>
+    <p class="lbl" style="margin-top:16px">Participantes</p>
+    <div class="seg" id="iPick"></div>
+  </div>
+  <div class="step"><i>2</i><b>Medir</b></div>
   <div class="beep">
-    <div class="note" style="color:#bdbdbd" id="iLbl">Nível</div>
+    <div class="blbl" id="iLbl">Nível</div>
     <div class="big" id="iLvl">—</div>
     <div class="st" id="iSt">Pronto</div>
     <div class="bar"><i id="iBar"></i></div>
-    <div style="color:#d2d2d2"><span id="iSpd">— km/h</span> · <span id="iDst">0 m</span> · <span id="iClk">0:00</span></div>
-    <div class="row" style="justify-content:center"><button class="go" id="iGo">Iniciar</button><button id="iStop" disabled>Encerrar</button></div>
+    <div class="bst"><div><span id="iSpd">— km/h</span><small>Velocidade</small></div><div><span id="iDst">0 m</span><small>Distância</small></div><div><span id="iClk">0:00</span><small>Tempo</small></div></div>
+    <div class="row"><button class="go" id="iGo">Iniciar</button><button id="iStop" disabled>Encerrar</button></div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <div class="seg" id="iPick"></div>
+  <div class="step"><i>3</i><b>Resultado</b></div>
+  <div class="card res">
+    <p class="lbl">Participantes</p>
     <div id="iParts"></div>
     <div class="row"><button class="pri" id="iSave" disabled>Salvar resultados</button></div>
-    <p class="note" id="iRule"></p>
   </div>
 </section>
 
 <!-- MEDIDAS -->
 <section id="medidas">
+  <div class="step"><i>1</i><b>Foto</b></div>
   <div class="cam" id="mCam"><video id="mv" playsinline muted></video><canvas id="mc"></canvas><div class="msg" id="mMsg"></div><div class="empty" id="mEmpty">Atleta encostado na parede com um objeto de tamanho conhecido ao lado (bastão de 1 m ou folha A4 em pé = 29,7 cm). Celular nivelado na altura do umbigo, a 3–4 m.</div></div>
   <div class="row"><button class="go" id="mGo">Abrir câmera</button><button class="pri" id="mShot" disabled>Tirar foto</button><label class="btn">Da galeria<input type="file" accept="image/*" id="mFile" hidden></label></div>
+  <div class="step"><i>2</i><b>Marcar pontos</b></div>
   <div class="card">
+    <label class="f inl">Tamanho da referência (cm)<input type="number" id="mRef" value="100" inputmode="decimal"></label>
+    <p class="lbl" style="margin-top:16px">Toque na medida e depois nos 2 pontos da foto</p>
     <div class="seg" id="mBtns"><button data-k="ref">1. Referência</button><button data-k="alt">Altura</button><button data-k="env">Envergadura</button><button data-k="alc">Alcance em pé</button></div>
-    <div class="row"><label class="f">Tamanho da referência (cm)<input type="number" id="mRef" value="100" inputmode="decimal"></label><button id="mUndo">Desfazer</button></div>
+    <div class="row"><button id="mUndo">Desfazer</button></div>
+  </div>
+  <div class="step"><i>3</i><b>Resultado</b></div>
+  <div class="card res">
+    <p class="lbl">Medidas</p>
     <div class="kv" id="mKv"></div>
     <div class="row"><button class="pri" id="mSave">Salvar</button></div>
   </div>
@@ -237,30 +401,39 @@ details[open]>summary::after{transform:rotate(180deg)}
 
 <!-- ATLETAS -->
 <section id="atletas">
+  <div class="sh" style="margin-top:4px"><h3>Novo atleta</h3></div>
   <div class="card">
     <form id="aForm" class="row">
-      <label class="f">Nome<input id="aNome" required style="width:190px"></label>
+      <label class="f">Nome<input id="aNome" required autocomplete="off" placeholder="Nome do atleta"></label>
       <label class="f">Idade<input id="aIdade" type="number" inputmode="numeric"></label>
       <label class="f">Sexo<select id="aSexo"><option value="">—</option><option>F</option><option>M</option></select></label>
       <label class="f">Estatura (cm)<input id="aEst" type="number" inputmode="decimal"></label>
       <label class="f">Massa (kg)<input id="aMassa" type="number" inputmode="decimal"></label>
-      <button class="pri" type="submit">Adicionar</button>
+      <button class="pri" type="submit">Adicionar atleta</button>
     </form>
-    <div id="aList"></div>
   </div>
+  <div class="sh"><h3>Equipe</h3><span>Escolha o atleta no topo</span></div>
+  <div class="card"><div id="aList"></div></div>
+  <div class="sh"><h3>Histórico · <span id="hNm">—</span></h3></div>
   <div class="card">
-    <h3 style="margin:0 0 8px">Resultados de <span id="hNm">—</span></h3>
     <table><tbody id="hTb"></tbody></table>
     <div class="row"><button id="hCsv">Copiar tudo (CSV)</button></div>
   </div>
 </section>
 
 </main>
+<nav id="tabbar" aria-label="Navegação principal">
+  <a href="#inicio" data-tab="inicio"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Testes</a>
+  <a href="#atletas" data-tab="atletas"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span>Atletas</a>
+  <button type="button" data-tab="ax" onclick="var b=document.getElementById('axBtn');if(b)b.click()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h6M9 12.5h4"/></svg></span>Assistente</button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
-<div id="lock" hidden style="position:fixed;inset:0;z-index:20;background:#111111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));touch-action:none"><div class="big" id="lockN" style="color:#fff">5</div><p id="lockT" style="font:700 22px 'Red Hat Display';margin:16px 0"></p><p class="note" style="color:#bdbdbd">Para cancelar, segure o dedo na tela por 2 segundos.</p></div>
+<div id="lock" hidden style="position:fixed;inset:0;z-index:20;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));touch-action:none"><div class="big" id="lockN" style="color:#fff">5</div><p id="lockT"></p><p class="note" style="color:#bdbdbd">Para cancelar, segure o dedo na tela por 2 segundos.</p></div>
 
 <script>
 {
+const APP_NAME='Kinetra';// nome do app: trocar aqui muda o topo da tela inicial e o título da aba
+document.title=APP_NAME+' · Avaliação física com a câmera do celular';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G=9.81,f1=(x,d=1)=>Number.isFinite(x)?x.toFixed(d).replace('.',','):'—';
@@ -277,8 +450,8 @@ const curA=()=>S.athletes.find(a=>a.id===S.cur);
 function addResult(test,summary,values,aid=S.cur){S.results.push({id:uid(),aid,test,date:now(),summary,values});save();renderHist();toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'))}
 
 /* ---------- navegação ---------- */
-const T={inicio:'Testes físicos',salto:'Salto e alcance',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',atletas:'Atletas'};
-function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';stopCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
+const T={inicio:APP_NAME,salto:'Salto e alcance',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',atletas:'Atletas'};
+function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';stopCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(location.hash.slice(1)))setTimeout(()=>loadPose().catch(()=>{}),300)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stopCam()});$('#back').onclick=()=>{location.hash='inicio'};
@@ -404,7 +577,7 @@ function drawPose(lm,W,H,D){
   if(lm){jx.fillStyle='#ff5c95';for(const i of[0,11,12,15,16,19,20,23,24,25,26,27,28,29,30,31,32]){const p=lm[i];if((p.visibility??1)<.4)continue;jx.beginPath();jx.arc(p.x*W,p.y*H,Math.max(3,W/180),0,7);jx.fill()}}
   if(D&&D.g){const lw=Math.max(2,W/300);jx.lineWidth=lw;jx.strokeStyle='#00e0a4';jx.beginPath();jx.moveTo(0,D.g);jx.lineTo(W,D.g);jx.stroke();
     if(D.res&&D.res.reach>0){const y=D.g-D.res.reach*D.ppc;jx.strokeStyle='#ffd400';jx.setLineDash([12,8]);jx.beginPath();jx.moveTo(0,y);jx.lineTo(W,y);jx.stroke();jx.setLineDash([]);
-      jx.fillStyle='#ffd400';jx.font=`700 ${Math.round(W/28)}px "Red Hat Display",sans-serif`;jx.fillText(f1(D.res.reach,0)+' cm',10,y-8)}}}
+      jx.fillStyle='#ffd400';jx.font=`800 ${Math.round(W/28)}px "Archivo",sans-serif`;jx.fillText(f1(D.res.reach,0)+' cm',10,y-8)}}}
 async function runJump(source){// source: 'cam' | 'vid'
   const run=J.run;$('#jMsg').textContent='Carregando detector de corpo…';$('#jEmpty').hidden=true;
   try{await loadPose()}catch(e){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Não carregou o detector de corpo. Verifique a internet e tente de novo.';return}
@@ -639,7 +812,13 @@ const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',i
 function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
   $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),r=S.results.filter(r=>r.aid===S.cur&&ks.includes(r.test)).at(-1);e.textContent=r?'Último: '+r.summary.replace(/\s*\(média de 3\)/,''):''});
   const n=S.athletes.length;$('#athCount').textContent=n?n+(n>1?' atletas':' atleta')+(a?' · medindo '+a.nome:''):'';$$('#aList .arow').forEach((r,i)=>r.classList.toggle('on',S.athletes[i]&&S.athletes[i].id===S.cur));const rs=S.results.filter(r=>r.aid===S.cur).slice().reverse();
-  $('#hTb').innerHTML=rs.length?rs.map(r=>`<tr><td class="note">${esc(r.date)}</td><td><b>${esc(TN[r.test]||r.test)}</b><br>${esc(r.summary)}</td><td><button data-rd="${esc(r.id)}" aria-label="Apagar">✕</button></td></tr>`).join(''):`<tr><td class="note">${a?'Sem resultados ainda.':'Escolha um atleta no topo.'}</td></tr>`}
+  $('#hTb').innerHTML=rs.length?rs.map(r=>`<tr><td class="note">${esc(r.date)}</td><td><b>${esc(TN[r.test]||r.test)}</b><br>${esc(r.summary)}</td><td><button data-rd="${esc(r.id)}" aria-label="Apagar">✕</button></td></tr>`).join(''):`<tr><td class="note">${a?'Sem resultados ainda.':'Escolha um atleta no topo.'}</td></tr>`;renderHero()}
+/* tela inicial: resumo do atleta (só exibição) */
+function renderHero(){const a=curA(),rs=S.results.filter(r=>r.aid===S.cur),last=rs.at(-1);
+  $('#hAv').textContent=a?(a.nome.trim()[0]||'?').toUpperCase():'+';$('#hName').textContent=a?a.nome:'Nenhum atleta';$('#hCta').hidden=!!a;
+  $('#hMeta').textContent=a?([a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm',a.massa&&a.massa+' kg'].filter(Boolean).join(' · ')||'Complete o cadastro em Atletas'):'Escolha no topo ou cadastre em Atletas';
+  $('#stN').textContent=rs.length;$('#stAth').textContent=S.athletes.length;$('#stLast').textContent=last?(TN[last.test]||last.test):'—';
+  $('#stLastD').textContent=last&&/^\d{4}-\d\d-\d\d/.test(last.date)?'Em '+last.date.slice(8,10)+'/'+last.date.slice(5,7):'Último teste'}
 $('#hTb').onclick=e=>{const id=e.target.dataset.rd;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Apagar?';return}S.results=S.results.filter(r=>r.id!==id);save();renderHist()};
 $('#hCsv').onclick=async()=>{const nm=id=>(S.athletes.find(a=>a.id===id)||{}).nome||'',q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',keys=[...new Set(S.results.flatMap(r=>Object.keys(r.values||{})))];
   const L=[['data','atleta','teste','resumo',...keys].map(q).join(';'),...S.results.map(r=>[r.date,nm(r.aid),TN[r.test]||r.test,r.summary,...keys.map(k=>{const v=r.values?.[k]??'';return typeof v==='number'?String(v).replace('.',','):v})].map(q).join(';'))];// vírgula decimal: o Excel em português lê como número
