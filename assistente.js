@@ -204,7 +204,7 @@ function mount(){
   const b=document.createElement('button');b.id='axBtn';b.setAttribute('aria-label','Assistente');b.innerHTML=ICON+'<i></i>';hd.insertBefore(b,sel);b.onclick=()=>open();
   const al=document.createElement('button');al.id='axAlert';document.body.appendChild(al);al.onclick=()=>{al.style.display='none';open('diag')};
   onNewErr=()=>{badge();if(ui&&!ui.hidden&&tab==='diag'){renderTab();return}al.textContent='O assistente encontrou um erro. Toque para ver.';al.style.display='block';clearTimeout(al.h);al.h=setTimeout(()=>al.style.display='none',7000)};badge();
-  for(const id of['salto','sprint','intermitente','medidas']){const s=document.getElementById(id);if(!s)continue;const h=document.createElement('div');h.className='axhow';h.innerHTML='<span>Primeira vez neste teste? Veja como fazer antes de aplicar.</span><button class="pri">▶ Ver como fazer</button>';h.querySelector('button').onclick=()=>open('videos',demoFor(id));s.insertBefore(h,s.firstChild)}
+  for(const id of['salto','sprint','intermitente','medidas']){const s=document.getElementById(id);if(!s)continue;const h=document.createElement('div');h.className='axhow';h.innerHTML='<span>Primeira vez? Veja o passo a passo.</span><button>▶ Como fazer</button>';h.querySelector('button').onclick=()=>open('videos',demoFor(id));s.insertBefore(h,s.firstChild)}
   addEventListener('hashchange',firstVisit);firstVisit();
 }
 function badge(){const b=document.getElementById('axBtn');if(b)b.classList.toggle('err',ERR.some(e=>!e.ok&&e.kind!=='aviso'))}

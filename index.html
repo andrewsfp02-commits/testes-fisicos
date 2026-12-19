@@ -76,6 +76,75 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
 @media(max-width:360px){main{padding-left:calc(10px + var(--sl));padding-right:calc(10px + var(--sr))}.card{padding:12px}.tiles{gap:8px}.tile{min-height:112px;padding:12px}.tile b{font-size:18px}.tile span{font-size:12.5px}button,.btn{padding:0 12px}input[type=number]{width:84px}}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
 @media(orientation:landscape) and (max-height:500px){header{min-height:calc(48px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 48px)}}
+/* ===== Interface v19 (desenhada no Figma: "App Testes Físicos — Interface") ===== */
+:root{--acc-soft:light-dark(#fde7ef,#3a0f2a);--band2:#13296a;--r:18px;--sh:light-dark(0 1px 2px #0b1f4b14,0 6px 18px #0b1f4b0f,0 0 0 #0000)}
+header{box-shadow:0 6px 20px #0b1f4b33}
+header select{appearance:none;-webkit-appearance:none;border-radius:999px;border:1px solid #ffffff2e;padding:0 36px 0 42px;font-weight:700;color:#fff;min-height:42px}
+header select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8fb6' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-5 14.5-5 16 0'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:12px 50%,right 12px center;background-size:20px,18px;background-color:#ffffff14}
+header select option{color:#0b1f4b;background:#fff}
+#back{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:12px;background:#ffffff14;font-size:24px;line-height:1}
+h2{letter-spacing:-.01em}
+.tiles{gap:12px}
+.tile{position:relative;min-height:150px;border-radius:var(--r);background:linear-gradient(155deg,#16307a 0%,#0b1f4b 70%);box-shadow:0 8px 22px #0b1f4b2e;padding:16px 16px 14px;overflow:hidden;transition:transform .12s}
+.tile b span{font:inherit;color:inherit}
+.tile:active{transform:scale(.98)}
+.tile::after{content:"";position:absolute;right:14px;top:16px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff88' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.tile svg{width:46px;height:46px;padding:9px;border-radius:14px;background:#e0115f26;stroke:#ff6ea1;margin-bottom:auto}
+.tile b{font-size:20px;margin-top:12px}
+.tile span{font-size:13.5px;line-height:1.35}
+.tile em{font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:#ffffff1c;border-radius:999px;padding:3px 10px;margin-top:8px;align-self:flex-start;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35;border-radius:10px}
+.tile em:empty{display:none}
+.tile.alt{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;background:var(--pan);box-shadow:var(--sh)}
+.tile.alt svg{margin:0;background:var(--acc-soft);stroke:var(--acc);flex:none}
+.tile.alt b{margin:0;font-size:19px}.tile.alt .tx{display:flex;flex-direction:column;flex:1;color:var(--ink)}
+.tile.alt::after{position:static;flex:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356627e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E")}
+.tile.alt em{background:var(--bg);color:var(--ink);margin-top:6px}
+.card{border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+button,.btn{border-radius:14px;transition:transform .08s,background .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button.go{box-shadow:0 8px 20px #e0115f40;border-radius:16px}
+button:disabled{opacity:1;background:var(--bg);color:var(--mut);border:1px dashed var(--line);box-shadow:none}
+#jGo::before,#sGo::before,#mGo::before{content:"";width:24px;height:24px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/contain no-repeat}
+#mGo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1f4b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E")}
+button.go#mGo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E")}
+/* controles segmentados (modo do salto e escolha da câmera) */
+#jMode,.camsel{display:flex;flex-wrap:nowrap;gap:4px;padding:4px;background:light-dark(#dfe4f0,#0f1c40);border-radius:16px;border:1px solid light-dark(transparent,#24346a)}
+#jMode button,.camsel button{flex:1;min-height:42px;border:0;background:transparent;border-radius:12px;font-size:15px;color:var(--mut);padding:0 8px}
+#jMode button[aria-pressed=true],.camsel button[aria-pressed=true]{background:light-dark(#fff,#2a3f80);color:var(--ink);box-shadow:0 1px 4px #0b1f4b29}
+.camsel{margin:10px 0}
+/* área da câmera */
+.cam{border-radius:var(--r);background:radial-gradient(120% 90% at 50% 0%,#1a3585 0%,#0b1f4b 55%,#070f26 100%);box-shadow:var(--sh)}
+.cam .empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:44px 24px;font-size:15.5px;line-height:1.5;color:#d5ddf3;max-width:440px;margin:0 auto}
+.cam .empty::before{content:"";width:64px;height:64px;border-radius:20px;background:#ffffff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8fb6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/34px no-repeat}
+.cam .msg{font-size:18px;padding:14px}
+/* resultado */
+.lbl{margin:0 0 2px;font:700 12px/1.4 "Red Hat Text",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.big small{font-family:"Red Hat Text",sans-serif;font-weight:700;font-size:15px;letter-spacing:0;display:inline-block;margin-left:8px;vertical-align:middle}
+.kv div{border-radius:14px;padding:12px;border:1px solid var(--line)}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}summary{display:flex;align-items:center;min-height:44px;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356627e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
+details[open]>summary::after{transform:rotate(180deg)}
+/* shuttle e yo-yo */
+.beep{border-radius:var(--r);background:radial-gradient(120% 90% at 50% 0%,#1a3585 0%,#0b1f4b 60%);box-shadow:0 10px 26px #0b1f4b40;padding:22px 18px}
+.beep .big{font-size:clamp(64px,18vw,92px)}
+.beep #iStop{background:transparent;color:#fff;border:1px solid #ffffff55}
+.beep #iStop:disabled{color:#ffffff66;border:1px dashed #ffffff33}
+#iProto{font-weight:700}
+#iPick button[aria-pressed=true]::before{content:"✓ "}
+/* atletas */
+#aForm{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+#aForm label.f:first-child{grid-column:1/-1}#aForm input,#aForm select{width:100%!important}#aForm button{grid-column:1/-1}
+.av{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font:900 17px "Red Hat Display",sans-serif;flex:none;font-style:normal}
+.arow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}
+.arow .tx{flex:1;display:flex;flex-direction:column;line-height:1.35}.arow.on .av{background:var(--acc);color:#fff}
+.arow button{min-height:40px;font-size:14px;padding:0 12px}
+#hTb td{vertical-align:middle;padding:12px 6px}#hTb td:first-child{font-size:13px;width:92px}
+#hTb button{min-height:38px;width:38px;padding:0;border-radius:12px}
+.axhow{border-radius:16px;box-shadow:var(--sh);border:1px solid var(--line);padding:8px 8px 8px 14px}
+.axhow span{font-weight:500}
+.axhow button{min-height:42px;font-size:15px;background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.toast{border-radius:999px;box-shadow:0 10px 30px #0b1f4b55}
+@media(max-width:360px){.tile{min-height:132px}.tile svg{width:40px;height:40px;padding:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -87,13 +156,13 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
   <h2>O que vamos medir?</h2>
   <p class="lead">Escolha o teste. O celular faz o resto.</p>
   <div class="tiles">
-    <a class="tile" href="#salto"><svg viewBox="0 0 40 40"><path d="M20 4v14M14 10l6-6 6 6M10 36h20M14 30l6-8 6 8"/></svg><b>Salto e alcance</b><span>câmera detecta chão, voo e alcance</span></a>
-    <a class="tile" href="#sprint"><svg viewBox="0 0 40 40"><path d="M4 30h22M30 6v28M12 18l8-6 6 4"/><circle cx="24" cy="8" r="3"/></svg><b>Sprint</b><span>câmera na linha de chegada</span></a>
-    <a class="tile" href="#intermitente"><svg viewBox="0 0 40 40"><path d="M6 20h28M10 14l-4 6 4 6M30 14l4 6-4 6"/></svg><b>Shuttle e Yo-Yo</b><span>bipes e VO₂máx</span></a>
-    <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span></a>
-    <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><b>Atletas</b><span>cadastro e histórico</span></a>
+    <a class="tile" href="#salto"><svg viewBox="0 0 40 40"><path d="M20 4v14M14 10l6-6 6 6M10 36h20M14 30l6-8 6 8"/></svg><b>Salto e alcance</b><span>câmera detecta chão, voo e alcance</span><em data-last="salto"></em></a>
+    <a class="tile" href="#sprint"><svg viewBox="0 0 40 40"><path d="M4 30h22M30 6v28M12 18l8-6 6 4"/><circle cx="24" cy="8" r="3"/></svg><b>Sprint</b><span>câmera na linha de chegada</span><em data-last="sprint"></em></a>
+    <a class="tile" href="#intermitente"><svg viewBox="0 0 40 40"><path d="M6 20h28M10 14l-4 6 4 6M30 14l4 6-4 6"/></svg><b>Shuttle e <span style="white-space:nowrap">Yo-Yo</span></b><span>bipes e VO₂máx</span><em data-last="leger ir1 ir2"></em></a>
+    <a class="tile" href="#medidas"><svg viewBox="0 0 40 40"><path d="M6 20h28M20 6v28M6 16v8M34 16v8"/></svg><b>Altura e envergadura</b><span>foto com referência</span><em data-last="medidas"></em></a>
+    <a class="tile alt" href="#atletas"><svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M8 34c2-8 22-8 24 0"/></svg><span class="tx"><b>Atletas</b><span>cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver" style="margin-top:18px">Versão 18/12/2026 (18) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver" style="margin-top:18px">Versão 19/12/2026 (19) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -112,7 +181,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
   <div class="card">
     <p class="note" id="jAth" style="margin:0 0 8px"></p>
     <label class="f" id="jStatRow" hidden style="flex-direction:row;align-items:center;gap:8px;margin-bottom:8px">Estatura do atleta (cm)<input type="number" id="jStat" inputmode="decimal" value="175"></label>
-    <div class="big" id="jH">—<small>cm de salto e alcance</small></div>
+    <p class="lbl">Resultado</p><div class="big" id="jH">—<small>cm de salto e alcance</small></div>
     <details id="jDet"><summary>Detalhes do último salto</summary><div class="kv" id="jKv"></div></details>
     <div id="jAtt"></div>
     <div class="row" id="jAllRow" hidden><button id="jClr">Limpar lista</button></div>
@@ -126,7 +195,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:36px}
   <div class="row seg camsel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
   <div class="row"><label class="f">Distância (m)<input type="number" id="sDist" value="20" inputmode="decimal"></label><button class="go" id="sGo">Abrir câmera</button><button id="sOff" hidden>Fechar câmera</button></div>
   <div class="card">
-    <div class="big" id="sT">—<small>s</small></div>
+    <p class="lbl">Tempo</p><div class="big" id="sT">—<small>s</small></div>
     <div class="kv" id="sKv"></div>
     <div class="row"><button class="pri" id="sSave" disabled>Salvar</button></div>
     <p class="note">O cronômetro parte no bipe e para quando o corpo cruza a linha magenta. Inclui o tempo de reação. Para comparar atletas use sempre o mesmo celular e a mesma posição.</p>
@@ -563,12 +632,14 @@ mInfo();
 
 /* ---------- atletas e histórico ---------- */
 function renderAth(){$('#athSel').innerHTML='<option value="">Sem atleta</option>'+S.athletes.map(a=>`<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');$('#athSel').value=S.cur||'';
-  $('#aList').innerHTML=S.athletes.length?`<table><tbody>${S.athletes.map(a=>`<tr><td><b>${esc(a.nome)}</b> <span class="note">${[a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm',a.massa&&a.massa+' kg'].filter(Boolean).map(esc).join(' · ')}</span></td><td style="text-align:right"><button data-del="${esc(a.id)}">Remover</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Cadastre o atleta com estatura: a câmera usa a estatura para converter o salto em centímetros.</p>';renderPick()}
+  $('#aList').innerHTML=S.athletes.length?S.athletes.map(a=>`<div class="arow${a.id===S.cur?' on':''}"><i class="av" aria-hidden="true">${esc((a.nome.trim()[0]||'?').toUpperCase())}</i><span class="tx"><b>${esc(a.nome)}</b><span class="note">${[a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm',a.massa&&a.massa+' kg'].filter(Boolean).map(esc).join(' · ')}</span></span><button data-del="${esc(a.id)}">Remover</button></div>`).join(''):'<p class="note">Cadastre o atleta com estatura: a câmera usa a estatura para converter o salto em centímetros.</p>';renderPick()}
 $('#athSel').onchange=e=>{S.cur=e.target.value;save();if($('#salto').classList.contains('on')&&(stream||jv.src||accOn)){stopCam();toast('Atleta trocado: abra a câmera de novo para medir este atleta')}renderHist();syncStat();if(J.last&&J.last.aid!==S.cur){J.last=null;$('#jH').innerHTML='—<small>cm de salto e alcance</small>';$('#jKv').innerHTML=''}jList()};
 $('#aForm').onsubmit=e=>{e.preventDefault();const a={id:uid(),nome:$('#aNome').value.trim(),idade:+$('#aIdade').value||'',sexo:$('#aSexo').value,est:+$('#aEst').value||'',massa:+$('#aMassa').value||''};if(!a.nome)return;S.athletes.push(a);S.cur=a.id;save();e.target.reset();renderAth();renderHist();syncStat();toast(a.nome+' cadastrado')};
 $('#aList').onclick=e=>{const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';save();renderAth();renderHist()};
 const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2'};
-function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';const rs=S.results.filter(r=>r.aid===S.cur).slice().reverse();
+function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
+  $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),r=S.results.filter(r=>r.aid===S.cur&&ks.includes(r.test)).at(-1);e.textContent=r?'Último: '+r.summary.replace(/\s*\(média de 3\)/,''):''});
+  const n=S.athletes.length;$('#athCount').textContent=n?n+(n>1?' atletas':' atleta')+(a?' · medindo '+a.nome:''):'';$$('#aList .arow').forEach((r,i)=>r.classList.toggle('on',S.athletes[i]&&S.athletes[i].id===S.cur));const rs=S.results.filter(r=>r.aid===S.cur).slice().reverse();
   $('#hTb').innerHTML=rs.length?rs.map(r=>`<tr><td class="note">${esc(r.date)}</td><td><b>${esc(TN[r.test]||r.test)}</b><br>${esc(r.summary)}</td><td><button data-rd="${esc(r.id)}" aria-label="Apagar">✕</button></td></tr>`).join(''):`<tr><td class="note">${a?'Sem resultados ainda.':'Escolha um atleta no topo.'}</td></tr>`}
 $('#hTb').onclick=e=>{const id=e.target.dataset.rd;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Apagar?';return}S.results=S.results.filter(r=>r.id!==id);save();renderHist()};
 $('#hCsv').onclick=async()=>{const nm=id=>(S.athletes.find(a=>a.id===id)||{}).nome||'',q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',keys=[...new Set(S.results.flatMap(r=>Object.keys(r.values||{})))];
