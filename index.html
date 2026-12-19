@@ -318,7 +318,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 19/12/2026 (22) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 19/12/2026 (23) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -636,7 +636,7 @@ function vidFps(){return new Promise(res=>{if(!jv.requestVideoFrameCallback){res
   const fin=()=>{if(done)return;done=true;jv.pause();const d=[];for(let i=1;i<ts.length;i++)if(ts[i]>ts[i-1]+1e-4)d.push(ts[i]-ts[i-1]);if(d.length<5){res(null);return}d.sort((x,y)=>x-y);const f=1/d[Math.floor(d.length*.25)];res(FPSL.reduce((b,x)=>Math.abs(Math.log(x/f))<Math.abs(Math.log(b/f))?x:b,30))};
   const cb=(n,md)=>{ts.push(md.mediaTime);if(ts.length>=20)fin();else jv.requestVideoFrameCallback(cb)};jv.requestVideoFrameCallback(cb);jv.playbackRate=.25;jv.play().catch(fin);setTimeout(fin,6000)})}
 function seekTo(t){return new Promise(r=>{if(Math.abs(jv.currentTime-t)<1e-5){r();return}const to=setTimeout(r,1500);jv.addEventListener('seeked',()=>{clearTimeout(to);r()},{once:true});jv.currentTime=t})}
-// Leitura do vídeo (versão 22): lê em sequência (VR, decodificador do aparelho) e analisa com passo adaptativo:
+// Leitura do vídeo (versão 23): lê em sequência (VR, decodificador do aparelho) e analisa com passo adaptativo:
 // parado = ~12 quadros/s; ao primeiro sinal de movimento volta e analisa TODOS os quadros desde o último (salto inteiro quadro a quadro).
 async function playVid(){
   const run=++J.run,T0=performance.now();J.att=J.att.filter(a=>a.saved||a.src!==jv.src);jList();$('#jRe').hidden=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Carregando detector de corpo…';

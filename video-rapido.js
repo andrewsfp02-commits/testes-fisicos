@@ -1,4 +1,4 @@
-/* Leitura rápida de vídeo para o salto (versão 22).
+/* Leitura rápida de vídeo para o salto (versão 23).
    Lê o arquivo MP4 do celular em sequência com o decodificador do aparelho (WebCodecs), sem pular de quadro em quadro
    pelo <video> (cada pulo decodifica de novo desde o último quadro-chave, que no celular pode estar a 4 s de distância).
    Cada quadro sai já reduzido (lado maior até VR.MAX px) num canvas, que é o que o detector de corpo recebe.
