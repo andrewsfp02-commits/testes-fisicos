@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Kinetra · Avaliação física com a câmera do celular</title>
 <script src="assistente.js"></script>
+<script src="video-rapido.js"></script>
 <meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Visual monocromático preto e branco, modo claro e escuro, números grandes em fonte condensada, barra de navegação embaixo (Testes, Atletas, Assistente).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -317,7 +318,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 19/12/2026 (22) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 19/12/2026 (23) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -500,15 +501,22 @@ function camSel(){$$('.camsel button').forEach(b=>b.setAttribute('aria-pressed',
 $$('.camsel button').forEach(b=>b.onclick=()=>{S.facing=b.dataset.f;save();camSel();if(stream){const w=$('section.on').id;stopCam();if(w==='salto')$('#jGo').click();else if(w==='sprint')$('#sGo').click()}});
 camSel();
 /* ---------- pose (MediaPipe) ---------- */
-let PL=null,plLoading=null,mpTs=0;
+let PL=null,plLoading=null,mpTs=0,mpOff=0,PLmk=null,PLdel='GPU';// mpOff: a análise de vídeo avança o relógio do MediaPipe além do relógio real
 function loadPose(){if(PL)return Promise.resolve(PL);if(plLoading)return plLoading;
   // 1º: cópia local (mp/, funciona offline e na prévia); 2º: CDN
   const SRC=[{js:new URL('mp/vision_bundle.mjs',location.href).href,wasm:new URL('mp/wasm',location.href).href,model:new URL('mp/pose_landmarker_lite.task',location.href).href},
     {js:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs',wasm:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',model:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'}];
   plLoading=(async()=>{let err;for(const s of SRC){try{const m=await import(s.js);const fs=await m.FilesetResolver.forVisionTasks(s.wasm);
       const mk=d=>m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:s.model,delegate:d},runningMode:'VIDEO',numPoses:1});
-      try{PL=await mk('GPU')}catch(e){PL=await mk('CPU')}return PL}catch(e){err=e}}throw err})();
+      PLmk=mk;const first=localStorage.getItem('ftlab.mpdel')==='CPU'?'CPU':'GPU';
+      try{PL=await mk(first);PLdel=first}catch(e){PL=await mk('CPU');PLdel='CPU'}return PL}catch(e){err=e}}throw err})();
   plLoading.catch(()=>{plLoading=null});return plLoading}
+// Uma vez por aparelho: mede o detector na placa de vídeo (GPU) e no processador (CPU) com um quadro real e fica com o mais
+// rápido (em alguns celulares a GPU do WebView é mais lenta que o processador). A escolha fica guardada no aparelho.
+async function pickDelegate(img){if(!PLmk||localStorage.getItem('ftlab.mpdel'))return;
+  const bench=P=>{let ts=Math.max(mpTs,performance.now()+mpOff);for(let i=0;i<3;i++)P.detectForVideo(img,ts+=1000);const t0=performance.now();for(let i=0;i<8;i++)P.detectForVideo(img,ts+=1000);mpTs=ts;return(performance.now()-t0)/8};
+  try{const a=bench(PL),other=PLdel==='GPU'?'CPU':'GPU',P2=await PLmk(other),b=bench(P2);if(b<a*.85){PL.close();PL=P2;PLdel=other}else P2.close()}catch(e){}
+  try{localStorage.setItem('ftlab.mpdel',PLdel)}catch(e){}}
 
 /* ---------- detector de salto ----------
    chão = ponto mais baixo dos pés parado; decolagem/aterrissagem = pé mais baixo cruza (chão − limiar), interpolado entre quadros */
@@ -568,7 +576,7 @@ function JumpDet(stature){
         D.st='settle';D.sb=[];D.hb=[];
         const hT=G*tf*tf/8*100,hD=(A.hipTo-A.minHip)/D.ppc+2;
         // salto de verdade: voo ≥ 0,25 s e o quadril sobe junto (um passo para trás "levanta" os pés na imagem, mas não o quadril)
-        if(tf>=.25&&tf<=1&&hD>=.5*hT&&hD<=1.6*hT){D.res={tf,hT,hD,clip:!!A.clip,reach:A.maxReach,reachStand:D.reachStand,fps:D.n/((t-D.t0)/1000)};ev='pouso'}else{ev='descartado';D.st='ready'}}
+        if(tf>=.25&&tf<=1&&hD>=.5*hT&&hD<=1.6*hT){D.res={tf,tTo:A.tTo,tLd,hT,hD,clip:!!A.clip,reach:A.maxReach,reachStand:D.reachStand,fps:D.fpsIn||D.n/((t-D.t0)/1000)};ev='pouso'}else{ev='descartado';D.st='ready'}}
       if(D.st==='air'&&!A.land&&t-A.tDet>1100){D.st='ready';ev='descartado'}
     }
     D.prev=f;return ev||D.st};
@@ -592,12 +600,13 @@ function syncStat(){const a=curA();$('#jStat').value=a&&a.est||175;$('#jStatRow'
   $('#jAth').innerHTML=a?`Atleta: <b>${esc(a.nome)}</b>${[a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm'].filter(Boolean).map(x=>' · '+esc(x)).join('')}${a.est?'':' · informe a estatura abaixo'}${kid()?'<br>Menos de 15 anos: <b>salto com as mãos no quadril</b> (é assim que a tabela da idade foi feita).':''}`:'<b>Escolha o atleta no topo</b> (ou cadastre em Atletas) antes de começar.';if(!stream&&!jv.src&&J.mode!=='acc')$('#jEmpty').textContent=jTip()}
 function needAth(){if(curA())return true;toast('Escolha o atleta no topo antes de começar');$('#jAth').scrollIntoView({block:'center'});return false}
 const MSG={corpo:'Mostre o corpo inteiro: da cabeça aos pés',parado:'Fique parado…',calibrado:'Pronto! Pode saltar',ready:'Pronto! Pode saltar',voo:'No ar…',air:'No ar…',pouso:'',descartado:'Ignorado (passo ou pisada). Fique parado…',settle:'Fique parado…',pronto:'Pronto! Pode saltar'};
-function drawPose(lm,W,H,D){
-  jx.drawImage(jv,0,0,W,H);
+function drawPose(lm,W,H,D,img){// img: quadro reduzido (leitura rápida); o canvas pode ser menor que W×H
+  jx.setTransform(jc.width/W,0,0,jc.height/H,0,0);jx.drawImage(img||jv,0,0,W,H);
   if(lm){jx.fillStyle='#ff5c95';for(const i of[0,11,12,15,16,19,20,23,24,25,26,27,28,29,30,31,32]){const p=lm[i];if((p.visibility??1)<.4)continue;jx.beginPath();jx.arc(p.x*W,p.y*H,Math.max(3,W/180),0,7);jx.fill()}}
   if(D&&D.g){const lw=Math.max(2,W/300);jx.lineWidth=lw;jx.strokeStyle='#00e0a4';jx.beginPath();jx.moveTo(0,D.g);jx.lineTo(W,D.g);jx.stroke();
     if(D.res&&D.res.reach>0){const y=D.g-D.res.reach*D.ppc;jx.strokeStyle='#ffd400';jx.setLineDash([12,8]);jx.beginPath();jx.moveTo(0,y);jx.lineTo(W,y);jx.stroke();jx.setLineDash([]);
-      jx.fillStyle='#ffd400';jx.font=`800 ${Math.round(W/28)}px "Archivo",sans-serif`;jx.fillText(f1(D.res.reach,0)+' cm',10,y-8)}}}
+      jx.fillStyle='#ffd400';jx.font=`800 ${Math.round(W/28)}px "Archivo",sans-serif`;jx.fillText(f1(D.res.reach,0)+' cm',10,y-8)}}
+  jx.setTransform(1,0,0,1,0,0)}
 async function runJump(source){// source: 'cam' | 'vid'
   const run=J.run;$('#jMsg').textContent='Carregando detector de corpo…';$('#jEmpty').hidden=true;
   try{await loadPose()}catch(e){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Não carregou o detector de corpo. Verifique a internet e tente de novo.';return}
@@ -609,7 +618,7 @@ async function runJump(source){// source: 'cam' | 'vid'
     if(source==='vid'&&mts.length<12){mts.push(mt);if(mts.length===12){const d=[];for(let i=1;i<12;i++)if(mts[i]>mts[i-1])d.push(mts[i]-mts[i-1]);const fps=d.length?1000/med(d):0;
       if(fps>=90)slow=1;else if(!slow)slow=1;$('#jFps').hidden=false;$('#jFps').textContent=`arquivo: ${f1(fps,0)} q/s`+(fps<90&&slow===1?' — se for câmera lenta, escolha 4× ou 8×':'')}}
     const ts=source==='vid'?mt/(slow||1):(md.captureTime??md.presentationTime??n);
-    const det=mpTs=Math.max(mpTs+1,performance.now());// relógio único e crescente para o MediaPipe
+    const det=mpTs=Math.max(mpTs+1,performance.now()+mpOff);// relógio único e crescente para o MediaPipe
     let r;try{r=PL.detectForVideo(jv,det)}catch(e){drawPose(null,W,H,J.det);return}
     const lm=r&&r.landmarks&&r.landmarks[0];
     if(lm){const ev=J.det.push(ts,lm,W,H);if(ev==='pouso'){jAdd(J.det.res);beepNow(880,.15)}if(MSG[ev]!==undefined&&ev!=='pouso'&&jMsgEl.textContent!==MSG[ev])jMsgEl.textContent=MSG[ev]}
@@ -627,21 +636,63 @@ function vidFps(){return new Promise(res=>{if(!jv.requestVideoFrameCallback){res
   const fin=()=>{if(done)return;done=true;jv.pause();const d=[];for(let i=1;i<ts.length;i++)if(ts[i]>ts[i-1]+1e-4)d.push(ts[i]-ts[i-1]);if(d.length<5){res(null);return}d.sort((x,y)=>x-y);const f=1/d[Math.floor(d.length*.25)];res(FPSL.reduce((b,x)=>Math.abs(Math.log(x/f))<Math.abs(Math.log(b/f))?x:b,30))};
   const cb=(n,md)=>{ts.push(md.mediaTime);if(ts.length>=20)fin();else jv.requestVideoFrameCallback(cb)};jv.requestVideoFrameCallback(cb);jv.playbackRate=.25;jv.play().catch(fin);setTimeout(fin,6000)})}
 function seekTo(t){return new Promise(r=>{if(Math.abs(jv.currentTime-t)<1e-5){r();return}const to=setTimeout(r,1500);jv.addEventListener('seeked',()=>{clearTimeout(to);r()},{once:true});jv.currentTime=t})}
-async function playVid(){// analisa TODOS os quadros: pula de quadro em quadro em vez de tocar o vídeo
-  const run=++J.run;J.att=J.att.filter(a=>a.saved||a.src!==jv.src);jList();$('#jRe').hidden=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Carregando detector de corpo…';
+// Leitura do vídeo (versão 23): lê em sequência (VR, decodificador do aparelho) e analisa com passo adaptativo:
+// parado = ~12 quadros/s; ao primeiro sinal de movimento volta e analisa TODOS os quadros desde o último (salto inteiro quadro a quadro).
+async function playVid(){
+  const run=++J.run,T0=performance.now();J.att=J.att.filter(a=>a.saved||a.src!==jv.src);jList();$('#jRe').hidden=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Carregando detector de corpo…';
   try{await loadPose()}catch(e){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Não carregou o detector de corpo.';return}
-  $('#jMsg').textContent='Medindo quadros por segundo…';await seekTo(0);const fps=(await vidFps())||30;jv.pause();if(run!==J.run)return;
-  let slow=+$('#jSlow').value;if(fps>=90||!slow)slow=1;
-  $('#jFps').hidden=false;$('#jFps').textContent=`arquivo: ${fps} q/s`+(fps<90&&slow===1?' — se for câmera lenta, escolha 4× ou 8×':'');
-  const W=jv.videoWidth,H=jv.videoHeight,N=Math.floor(jv.duration*fps);fitCanvas(jc,jv);J.det=JumpDet(stat());let found=0;
-  for(let f=0;f<N;f++){if(run!==J.run)return;await seekTo(Math.min(jv.duration-1e-3,(f+.5)/fps));if(run!==J.run)return;
-    const det=mpTs=Math.max(mpTs+1,performance.now());let r=null;try{r=PL.detectForVideo(jv,det)}catch(e){}
-    const lm=r&&r.landmarks&&r.landmarks[0];
-    if(lm){const ev=J.det.push(f/fps*1000/slow,lm,W,H);if(ev==='pouso'){jAdd(J.det.res);found++}}
-    if(f%3===0||!lm){drawPose(lm,W,H,J.det);$('#jMsg').textContent=`Analisando ${Math.round(f/N*100)}% · ${found} salto(s)`}}
-  if(J.det.flush()==='pouso'){jAdd(J.det.res);found++}
-  $('#jMsg').textContent=found?`Pronto: ${found} salto(s) encontrado(s)`:'Nenhum salto encontrado. O corpo inteiro precisa aparecer parado antes de cada salto.';$('#jRe').hidden=false}
-$('#jFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!needAth())return;stopCam();jv.srcObject=null;jv.src=URL.createObjectURL(f);jv.muted=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Abrindo vídeo…';
+  if(run!==J.run)return;
+  let src=null,fps,slow=+$('#jSlow').value,how='rápida';
+  if(window.VR&&J.file&&!J.noVR)try{src=await VR.open(J.file,{vw:jv.videoWidth,vh:jv.videoHeight,max:(window.TFDBG||{}).max});fps=src.fps}catch(e){src=null;J.vrErr=String(e&&e.message||e)}
+  if(run!==J.run){if(src)src.close();return}
+  if(!src){// leitura antiga (pula de quadro em quadro no <video>), mas com imagem reduzida e o mesmo passo adaptativo
+    how='compatível';$('#jMsg').textContent='Medindo quadros por segundo…';await seekTo(0);fps=(await vidFps())||30;jv.pause();if(run!==J.run)return;
+    const W=jv.videoWidth,H=jv.videoHeight,k=Math.min(1,1024/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const cx=c.getContext('2d');
+    src={fps,n:Math.floor(jv.duration*fps),W,H,cw:c.width,ch:c.height,close(){},t:i=>i/fps*1000,async get(i){if(i>=this.n)return null;await seekTo(Math.min(jv.duration-1e-3,(i+.5)/fps));cx.drawImage(jv,0,0,c.width,c.height);return{img:c,t:i/fps*1000,i}}}}
+  if(fps>=90||!slow)slow=1;
+  $('#jFps').hidden=false;$('#jFps').textContent=`arquivo: ${f1(fps,0)} q/s`+(fps<90&&slow===1?' — se for câmera lenta, escolha 4× ou 8×':'');
+  {const f0=await src.get(0).catch(()=>null);if(f0&&run===J.run){$('#jMsg').textContent='Preparando o detector…';await pickDelegate(f0.img)}}
+  if(run!==J.run){src.close();return}
+  const W=src.W,H=src.H,N=src.n;jc.width=src.cw;jc.height=src.ch;J.det=JumpDet(stat());const D=J.det;D.fpsIn=fps*slow;let found=0,poses=0,lastUI=0;
+  const dbg=window.TFDBG||{},sReady=dbg.all?1:Math.max(1,Math.round(fps/(dbg.q||12)));if(src.setKeep)src.setKeep(sReady+8);// guarda só os quadros que podem precisar ser revistos
+  // relógio do MediaPipe: 1 s por quadro analisado, sempre igual. O filtro de suavização do MediaPipe usa o intervalo entre
+  // quadros; com o relógio real o resultado dependia da velocidade do celular. Com 1 s fixo a suavização fica desligada,
+  // como na leitura antiga (que levava 0,1 s ou mais por quadro), e o resultado é o mesmo em qualquer aparelho.
+  const step=dbg.step||1000;
+  const pose=fr=>{poses++;const det=mpTs=Math.max(mpTs,performance.now()+mpOff)+step;try{const r=PL.detectForVideo(fr.img,det);return r&&r.landmarks&&r.landmarks[0]||null}catch(e){return null}};
+  const feed=(fr,lm)=>{if(lm){const ev=D.push(fr.t/slow,lm,W,H);if(ev==='pouso'){jAdd(D.res);found++}}
+    const now=performance.now();if(fr.img&&(now-lastUI>150||!lm)){lastUI=now;drawPose(lm,W,H,D,fr.img);$('#jMsg').textContent=`Analisando ${Math.round(fr.i/N*100)}% · ${found} salto(s)`}};
+  // Passo adaptativo. Parado: analisa 1 quadro a cada ~1/12 s e preenche os quadros do meio com a média ponderada dos
+  // pontos do corpo (o atleta está parado, então quase não mudam). Assim o detector de salto recebe TODOS os quadros, como
+  // antes. Ao primeiro sinal de movimento, analisa de verdade os quadros pulados e segue quadro a quadro até o atleta parar.
+  const key=lm=>{const y=i=>lm[i].y;return{hip:(y(23)+y(24))/2,low:Math.max(y(29),y(30),y(31),y(32)),eye:(y(2)+y(5))/2}};
+  const mix=(a,b,w)=>a.map((p,k)=>{const q=b[k];return{x:p.x+(q.x-p.x)*w,y:p.y+(q.y-p.y)*w,z:p.z+(q.z-p.z)*w,visibility:(p.visibility??1)+((q.visibility??1)-(p.visibility??1))*w}});
+  const TH=dbg.th||[.03,.015];// tira do passo largo: quadril SUBINDO 3% ou pés subindo 1,5% da altura do corpo na imagem (a subida antecede a decolagem)
+  let last=-1,lastLm=null,dense=false;
+  try{
+    while(last<N-1){
+      if(run!==J.run)return;
+      if(D.st==='settle'||D.st==='calib')dense=false;// sem salto possível nesses estados: só precisa saber quando o atleta parou
+      const s=dense||D.st==='air'||D.pend||last<0?1:sReady,j=Math.min(N-1,last+s);if(src.release)src.release(last+1);
+      const fr=await src.get(j);if(!fr)break;if(run!==J.run)return;const lm=pose(fr);
+      if(j>last+1){const a=lastLm&&key(lastLm),b=lm&&key(lm),body=a&&a.low-a.eye;
+        if(D.st==='ready'&&(!a||!b||!(body>0)||a.hip-b.hip>TH[0]*body||a.low-b.low>TH[1]*body)){
+          for(let i=last+1;i<j;i++){const f2=await src.get(i);if(f2)feed(f2,pose(f2))}dense=true;if(dbg.log)dbg.log.push(['d',Math.round(fr.t)])}
+        else for(let i=last+1;i<j;i++)feed({img:null,t:src.t(i),i},mix(lastLm,lm,(i-last)/(j-last)))}
+      feed(fr,lm);lastLm=lm;last=j;
+      // volta ao passo largo quando o atleta está parado de novo (últimos 12 quadros estáveis)
+      if(dense&&!D.pend&&D.st!=='air'){const L=D.st==='ready'?D.lb:D.st==='calib'?D.buf:null;
+        if(L&&L.length>=12){const l=L.slice(-12),bd=D.body||(med(l.map(b=>b.low))-med(l.map(b=>b.eye)));if(sd(l.map(b=>b.low))<bd*.006&&sd(l.map(b=>b.hip))<bd*.01){dense=false;if(dbg.log)dbg.log.push(['q',Math.round(fr.t)])}}}
+      if(poses%8===0)await new Promise(r=>setTimeout(r,0));// deixa a tela respirar
+    }
+  }catch(e){J.vrErr=String(e&&e.message||e);if(how==='rápida')J.noVR=true}// o decodificador falhou no meio: refaz pela leitura compatível
+  finally{src.close();mpOff=Math.max(mpOff,mpTs-performance.now()+1)}
+  if(run!==J.run)return;
+  if(J.noVR&&how==='rápida')return playVid();
+  if(D.flush()==='pouso'){jAdd(D.res);found++}
+  const secs=(performance.now()-T0)/1000;J.bench={secs,poses,frames:N,fps,how,codec:src.codec||''};
+  $('#jMsg').textContent=(found?`Pronto: ${found} salto(s) encontrado(s)`:'Nenhum salto encontrado. O corpo inteiro precisa aparecer parado antes de cada salto.')+` · ${f1(secs,1)} s`;$('#jRe').hidden=false}
+$('#jFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!needAth())return;stopCam();J.file=f;J.noVR=false;jv.srcObject=null;jv.src=URL.createObjectURL(f);jv.muted=true;$('#jEmpty').hidden=true;$('#jMsg').textContent='Abrindo vídeo…';
   try{await new Promise((ok,ko)=>{jv.onloadedmetadata=ok;jv.onerror=()=>ko(jv.error)})}catch(err){$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent='Este vídeo não abriu no app. Grave de novo em H.264 (no Android: Configurações da câmera → formato "Mais compatível") e tente outra vez.';return}
   playVid()};
 $('#jRe').onclick=()=>{if(jv.src)playVid()};
