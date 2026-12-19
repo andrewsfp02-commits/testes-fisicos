@@ -94,7 +94,7 @@ function fk(p,front){const s=d=>Math.sin(d*D2R),c=d=>Math.cos(d*D2R);
     for(const q of[J.LA,J.RA]){const sg=q===J.LA?-1:1;q[1]={x:q[0].x+sg*L.ua*s(q===J.LA?p.ls:p.rs),y:q[0].y-L.ua*c(q===J.LA?p.ls:p.rs)};q[2]={x:q[1].x+sg*L.fa*s(q===J.LA?p.ls:p.rs),y:q[1].y-L.fa*c(q===J.LA?p.ls:p.rs)}}}
   else{J.L=leg(p.lh,p.lk,0);J.R=leg(p.rh,p.rk,0);J.LA=arm(p.ls,p.le,1);J.RA=arm(p.rs,p.re,1)}
   return J}
-const COL={ink:'#e8ecf7',mut:'#9aa6c4',acc:'#e0115f',band:'#0b1f4b',far:'#7f8db5',ok:'#3ddc97'};
+const COL={ink:'#d6d6d6',mut:'#a3a3a3',acc:'#ffffff',band:'#111111',far:'#8a8a8a',ok:'#3ddc97'};
 function drawMan(g,m,st,opt={}){const J=fk(st.p,st.front),d=st.dir||1,fs=opt.fs||1;
   const all=[...J.L,...J.R].map(v=>v.y);const lo=Math.min(...all);
   const X=v=>m.x(st.x+d*v.x*fs),Y=v=>m.y(st.y+(v.y-lo)*fs);
@@ -105,11 +105,11 @@ function drawMan(g,m,st,opt={}){const J=fk(st.p,st.front),d=st.dir||1,fs=opt.fs|
   if(opt.phoneHip){g.fillStyle=COL.acc;const w=.07*m.s*fs,h=.14*m.s*fs;g.fillRect(X(J.hip)-w/2,Y(J.hip)-h*.2,w,h)}
   return{hand:{x:X(J.RA[2]),y:Y(J.RA[2])},head:{x:X(J.head),y:Y(J.head)-L.hd*m.s*fs},hip:{x:X(J.hip),y:Y(J.hip)},LA:{x:X(J.LA[2]),y:Y(J.LA[2])},foot:{y:Y({y:lo})}}}
 function mapper(W,H,x0,x1,gy){const s=W/(x1-x0);return{s,x:v=>(v-x0)*s,y:v=>gy-v*s}}
-function phone(g,x,y,w,h,txt){g.fillStyle='#1b2b5c';g.strokeStyle=COL.mut;g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-h,w,h,5):g.rect(x-w/2,y-h,w,h);g.fill();g.stroke();
+function phone(g,x,y,w,h,txt){g.fillStyle='#262626';g.strokeStyle=COL.mut;g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x-w/2,y-h,w,h,5):g.rect(x-w/2,y-h,w,h);g.fill();g.stroke();
   if(txt){g.fillStyle=COL.ok;g.font='700 11px system-ui';g.textAlign='center';g.fillText(txt,x,y-h/2+4)}}
 function label(g,t,x,y,col=COL.mut,sz=14,al='center'){g.fillStyle=col;g.font=`700 ${sz}px "Red Hat Text",system-ui`;g.textAlign=al;g.fillText(t,x,y)}
 function dim(g,x1,x2,y,t){g.strokeStyle=COL.mut;g.lineWidth=1.5;g.setLineDash([6,5]);g.beginPath();g.moveTo(x1,y);g.lineTo(x2,y);g.stroke();g.setLineDash([]);label(g,t,(x1+x2)/2,y-6)}
-function ground(g,m,W,gy){g.fillStyle='#132453';g.fillRect(0,gy,W,999);g.strokeStyle='#2c3f7a';g.lineWidth=2;g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke()}
+function ground(g,m,W,gy){g.fillStyle='#1f1f1f';g.fillRect(0,gy,W,999);g.strokeStyle='#3a3a3a';g.lineWidth=2;g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke()}
 function vline(g,x,gy,h,col){g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.moveTo(x,gy+8);g.lineTo(x,gy-h);g.stroke()}
 function beepMark(g,x,y,t,at,txt='bip'){if(t>=at&&t<at+.6){label(g,'♪ '+txt,x,y-(t-at)*30,COL.acc,16)}}
 
@@ -157,13 +157,13 @@ function yoyoScene(){const K=[{t:0,p:ST,x:0,dir:1},{t:3.8,p:ST,x:0,dir:1}];let t
   K.push({t:t+.3,p:ST,x:0,dir:-1});let r0=t+.4;t=runK(K,r0,0,-5,1.8,-1,.6);K.push({t:t+.2,p:ST,x:-5,dir:1});t=runK(K,t+.4,-5,0,1.8,1,.6);K.push({t:t+.5,p:ST,x:0,dir:1});const nb=r0+10;
   K.push({t:nb,p:ST,x:0,dir:1});t=runK(K,nb+.1,0,20,4.8,1);K.push({t:t+.15,p:ST,x:20,dir:-1});t=runK(K,t+.3,20,0,4.8,-1);K.push({t:99,p:ST,x:0,dir:1});
   return{dur:Math.ceil(t+2),C:[[0,'Escolha Yo-Yo IR1 (começa a 10 km/h) ou IR2 (13 km/h) e toque em Iniciar.'],[3.8,'A cada bipe: ida e volta de 20 m (2×20 m).'],[r0,'Depois, 10 s de recuperação: trote 5 m e volte.'],[nb-.3,'No bipe, comece o próximo percurso. Advertência na 1ª falha, para na 2ª.']],
-  draw(g,W,H,tt){const gy=H*.8,m=mapper(W,H,-7,22,gy);ground(g,m,W,gy);g.fillStyle='#e0115f22';g.fillRect(m.x(-5),gy-m.s*.8,m.x(0)-m.x(-5),m.s*.8);label(g,'recuperação 5 m',m.x(-2.5),gy+22,COL.mut,12);
+  draw(g,W,H,tt){const gy=H*.8,m=mapper(W,H,-7,22,gy);ground(g,m,W,gy);g.fillStyle='#ffffff22';g.fillRect(m.x(-5),gy-m.s*.8,m.x(0)-m.x(-5),m.s*.8);label(g,'recuperação 5 m',m.x(-2.5),gy+22,COL.mut,12);
     vline(g,m.x(0),gy,m.s*.8,COL.ok);vline(g,m.x(20),gy,m.s*.8,COL.ok);dim(g,m.x(0),m.x(20),gy+26,'20 m');
     beepMark(g,W/2,H*.2,tt,3.9,'bip');for(const at of arr)beepMark(g,W/2,H*.2,tt,at,'bip');beepMark(g,W/2,H*.2,tt,nb,'bip');
     if(tt>r0&&tt<nb)label(g,(nb-tt).toFixed(0)+' s',m.x(-2.5),H*.3,COL.ink,22);drawMan(g,m,poseAt(K,tt),{fs:2})}}}
 function medidasScene(){const F=(o)=>Object.assign(P({}),o),K=[{t:0,p:F({ls:8,rs:8}),x:0,front:true},{t:13,p:F({ls:8,rs:8}),x:0,front:true},{t:13.8,p:F({ls:90,rs:90}),x:0,front:true},{t:16.6,p:F({ls:90,rs:90}),x:0,front:true},{t:17.4,p:F({ls:8,rs:178}),x:0,front:true},{t:99,p:F({ls:8,rs:178}),x:0,front:true}];
   return{dur:24,C:[[0,'Atleta encostado na parede, de frente, com uma referência ao lado (bastão de 1 m ou folha A4 em pé = 29,7 cm).'],[4.5,'Celular nivelado na altura do umbigo, a 3 a 4 m. Tire a foto.'],[7.5,'1. Referência: toque nas duas pontas do objeto e digite o tamanho.'],[10.5,'Altura: toque no chão e no topo da cabeça.'],[13.5,'Envergadura: braços abertos na horizontal; toque na ponta de cada mão.'],[17.2,'Alcance em pé: braço esticado para cima; toque no chão e na ponta dos dedos.'],[20.8,'Confira os valores e toque em Salvar.']],
-  draw(g,W,H,t){const gy=H*.88,m=mapper(W,H,-2.2,2.2,gy);g.fillStyle='#16275a';g.fillRect(0,0,W,gy);ground(g,m,W,gy);
+  draw(g,W,H,t){const gy=H*.88,m=mapper(W,H,-2.2,2.2,gy);g.fillStyle='#232323';g.fillRect(0,0,W,gy);ground(g,m,W,gy);
     const sx=m.x(1.25);g.strokeStyle='#f5c542';g.lineWidth=6;g.beginPath();g.moveTo(sx,m.y(0));g.lineTo(sx,m.y(1));g.stroke();label(g,'1 m',sx+12,m.y(.5),'#f5c542',13,'left');
     if(t>6.8&&t<7.3){g.fillStyle='#ffffffaa';g.fillRect(0,0,W,H)}if(t>4.5&&t<7.5)label(g,'📱 a 3–4 m, na altura do umbigo',W/2,24,COL.ink,15);
     const r=drawMan(g,m,poseAt(K,t));const dot=(x,y)=>{g.fillStyle=COL.acc;g.beginPath();g.arc(x,y,6,0,7);g.fill()},seg=(a,b)=>{g.strokeStyle=COL.acc;g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();dot(...a);dot(...b)};
@@ -178,7 +178,7 @@ const DEMOS={salto:{n:'Salto e alcance',f:()=>jumpScene('salto')},'salto-kid':{n
 const css=`
 #axBtn{background:transparent;border:0;color:#fff;min-width:44px;min-height:44px;padding:0;position:relative}
 #axBtn svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#axBtn i{position:absolute;top:6px;right:4px;width:11px;height:11px;border-radius:50%;background:#ff3b6b;border:2px solid #0b1f4b;display:none}#axBtn.err i{display:block}
+#axBtn i{position:absolute;top:6px;right:4px;width:11px;height:11px;border-radius:50%;background:#ff3b6b;border:2px solid #111111;display:none}#axBtn.err i{display:block}
 #ax{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
 #ax header{position:static}#ax .tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--pan)}
 #ax .tabs button{min-height:40px;padding:0 14px;flex:0 0 auto}#ax .tabs button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
@@ -186,9 +186,9 @@ const css=`
 .axq{display:flex;gap:8px}.axq input{flex:1}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{min-height:38px;font-size:14px;padding:0 12px;font-weight:500;text-align:left}
 .bub{border-radius:14px;padding:12px 14px;margin:8px 0;max-width:92%}.bub.me{background:var(--band);color:#fff;margin-left:auto}.bub.ai{background:var(--pan);border:1px solid var(--line)}
 .bub .row{margin:8px 0 0}.bub .row button{min-height:40px;font-size:14px}
-.axv{background:#070f26;border-radius:14px;overflow:hidden;position:relative}.axv canvas{display:block;width:100%;aspect-ratio:16/9}
-.axv .cap{padding:12px 14px;color:#fff;font:700 17px/1.35 "Red Hat Display",system-ui;min-height:72px;background:#0b1f4b}
-.axv .pg{height:5px;background:#1e3780}.axv .pg i{display:block;height:100%;width:0;background:var(--acc)}
+.axv{background:#0a0a0a;border-radius:14px;overflow:hidden;position:relative}.axv canvas{display:block;width:100%;aspect-ratio:16/9}
+.axv .cap{padding:12px 14px;color:#fff;font:700 17px/1.35 "Red Hat Display",system-ui;min-height:72px;background:#111111}
+.axv .pg{height:5px;background:#333333}.axv .pg i{display:block;height:100%;width:0;background:var(--acc)}
 .axsteps{margin:10px 0;padding-left:22px}.axsteps li{margin:4px 0;color:var(--mut)}.axsteps li.on{color:var(--ink);font-weight:700}
 .dg{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start}.dg b{font-size:18px;line-height:1.3}
 .er{border-left:4px solid var(--acc);padding:6px 10px;margin:8px 0;background:var(--pan);border-radius:8px;font-size:14px;word-break:break-word}.er small{color:var(--mut);display:block}
@@ -254,7 +254,7 @@ function tVid(B){const sc=DEMOS[demo].f(),hasTTS='speechSynthesis'in window;
   B.querySelectorAll('#axDl button').forEach(b=>b.onclick=()=>{demo=b.dataset.k;renderTab()});
   const cv=B.querySelector('#axCv'),g=cv.getContext('2d'),pg=B.querySelector('#axPg'),cap=B.querySelector('#axCap'),pl=B.querySelector('#axPl'),lis=[...B.querySelectorAll('#axSt li')];
   const fit=()=>{const w=Math.round(cv.clientWidth*(devicePixelRatio||1));if(w&&cv.width!==w){cv.width=w;cv.height=Math.round(w*9/16)}};
-  const frame=t=>{fit();const W=cv.width,H=cv.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.fillStyle='#070f26';g.fillRect(0,0,W,H);
+  const frame=t=>{fit();const W=cv.width,H=cv.height;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.fillStyle='#0a0a0a';g.fillRect(0,0,W,H);
     const k=W/640;g.setTransform(k,0,0,k,0,0);try{sc.draw(g,640,360,t)}catch(e){logErr('erro','Demonstração '+demo+': '+e.message,{stack:e.stack})}
     let ci=0;sc.C.forEach((c,i)=>{if(t>=c[0])ci=i});cap.textContent=sc.C[ci][1];lis.forEach((l,i)=>l.classList.toggle('on',i===ci));pg.style.width=Math.min(100,t/sc.dur*100)+'%';
     if(ci!==lastCap){lastCap=ci;if(playing&&hasTTS&&ls.get(SND,true))say(sc.C[ci][1])}};
