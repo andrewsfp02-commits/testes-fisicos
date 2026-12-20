@@ -58,7 +58,8 @@ const KB=[
  {k:['camera','abre','abrir','permissao','preta','tela','funciona'],q:'A câmera não abre.',a:'Libere a permissão de câmera para o app (Configurações do Android > Apps > Kinetra (ou Testes físicos, nas versões antigas) > Permissões). Feche outros apps que usam a câmera e tente de novo. Use <b>Verificar</b> no assistente para conferir.'},
  {k:['atualizar','atualizacao','versao','nova','update','internet','offline'],q:'Como o app se atualiza?',a:'Sozinho: quando há internet ele baixa a versão nova ao abrir. Sem internet usa a última versão guardada. A versão aparece no fim da tela inicial.'},
  {k:['erro','bug','problema','travou','trava','fechou','defeito','consertar','arrumar','corrigir'],q:'Achei um erro. O que faço?',a:'Abra <b>Verificar</b>: o assistente mostra os erros que registrou e confere câmera, detector e dados. Toque em <b>Mandar ao Claude</b> para ele corrigir; a correção chega sozinha no app.',tab:'diag'},
- {k:['claude','melhoria','sugestao','pedido','pedir','mudar','mudo','muda','mudanca','alterar','trocar','novo','recurso','funcao'],q:'Como peço uma mudança ao Claude?',a:'Na aba <b>Claude</b>, escreva o que quer, toque em <b>Enviar ao Claude</b> e confirme no GitHub. Ele faz a mudança e publica; o app se atualiza sozinho.',tab:'claude'}
+ {k:['claude','melhoria','sugestao','pedido','pedir','mudar','mudo','muda','mudanca','alterar','trocar','novo','recurso','funcao'],q:'Como peço uma mudança ao Claude?',a:'Na aba <b>Claude</b>, escreva o que quer, toque em <b>Enviar ao Claude</b> e confirme no GitHub. Ele faz a mudança e publica; o app se atualiza sozinho.',tab:'claude'},
+ {k:['ambiente','objeto','objetos','distancia','longe','largura','tamanho','proporcao','escala','ensinar','aprender','ia','inteligencia'],q:'Como funciona o Medir o ambiente?',a:'A IA reconhece os objetos na câmera (pessoa, cadeira, mesa, geladeira, bola…) e usa o tamanho real conhecido deles para descobrir a altura do celular até o chão. Com isso e o sensor de inclinação, mede altura, largura e distância de cada coisa. Para ficar mais precisa: toque num objeto e digite a medida real (Ensinar), ou digite a altura do celular. Para porta, parede ou trave, use <b>Altura</b> e toque no pé e no topo. Com fotos da galeria, ajuste a inclinação até a grade ficar deitada no piso.'}
 ];
 const STOP=new Set('a o e de da do das dos em no na nos nas um uma uns umas para pra por com que se eu meu minha como qual quais quando onde porque por que e o ao os as isso esse essa este esta tem ter faz fazer faco ja mais menos muito ele ela app aplicativo'.split(' '));
 const KEEP=new Set(['como','onde','fazer','nao','mais']);
@@ -67,7 +68,7 @@ function answer(q){const t=toks(q);if(!t.length)return null;let best=null,bs=0;
   for(const e of KB){let s=0;for(const w of t)for(const k of e.k){if(w===k){s+=KEEP.has(w)?.3:2;break}if(w.length>3&&k.length>3&&(w.startsWith(k)||k.startsWith(w))){s+=1.2;break}}
     s+=toks(e.q).filter(w=>t.includes(w)&&!KEEP.has(w)).length*.5;if(s>bs){bs=s;best=e}}
   return bs>=2?best:null}
-const CTX={inicio:[0,24,25,21],salto:[0,2,3,4,9],sprint:[12,13],intermitente:[14,15,16],medidas:[18],atletas:[19,7,21]};
+const CTX={inicio:[0,24,25,21],salto:[0,2,3,4,9],sprint:[12,13],intermitente:[14,15,16],medidas:[18],ambiente:[26],atletas:[19,7,21]};
 
 /* ---------- 3. Demonstrações animadas ---------- */
 const D2R=Math.PI/180;
