@@ -13,6 +13,7 @@
 <title>Kinetra · Avaliação física com a câmera do celular</title>
 <script src="assistente.js"></script>
 <script src="video-rapido.js"></script>
+<script src="ambiente.js"></script>
 <meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Visual monocromático preto e branco, modo claro e escuro, números grandes em fonte condensada, barra de navegação embaixo (Testes, Atletas, Assistente).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -314,11 +315,15 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
     <a class="tile" href="#intermitente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 8.5h15M15.5 5 19 8.5 15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19"/></svg></span><span class="tx"><b>Shuttle e <span class="nw">Yo-Yo</span></b><span>Bipes e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
     <a class="tile" href="#medidas"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4"/></svg></span><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
   </div>
+  <div class="sh"><h3>Ferramentas</h3></div>
+  <div class="tiles">
+    <a class="tile wide" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>A IA mede altura, tamanho e distância de tudo</span></span></a>
+  </div>
   <div class="sh"><h3>Equipe</h3></div>
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 19/12/2026 (23) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 20/12/2026 (25) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -420,6 +425,30 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   </div>
 </section>
 
+<!-- AMBIENTE (versão 25): IA mede altura, largura e distância de tudo que aparece na câmera. Lógica em ambiente.js -->
+<section id="ambiente">
+  <div class="cam" id="ambCam"><video id="ambV" playsinline muted></video><canvas id="ambCv"></canvas><div class="msg" id="ambMsg"></div><div class="empty" id="ambEmpty">Aponte para o ambiente com o celular parado. A IA reconhece os objetos, descobre a escala pelo tamanho conhecido deles e mede altura, largura e distância de cada um. A linha amarela é o horizonte e a grade do chão tem quadrados de 1 m.</div></div>
+  <div class="row"><button class="go" id="ambGo">Abrir câmera</button><button class="pri" id="ambFreeze" disabled>Congelar</button><label class="btn">Da galeria<input type="file" accept="image/*" id="ambFile" hidden></label></div>
+  <div class="camsel" id="ambModes" style="margin-top:12px"><button data-k="auto" aria-pressed="true">Objetos</button><button data-k="altura" aria-pressed="false">Altura</button><button data-k="dist" aria-pressed="false">Distância no chão</button></div>
+  <div class="amb-st" id="ambHc"></div>
+  <p class="amb-small" id="ambFonte"></p>
+  <div class="card" id="ambPitchRow" hidden><label class="f">Inclinação da câmera na foto: <b id="ambPitchV">0°</b><input type="range" id="ambPitch" min="-30" max="70" step="1" value="0"></label><p class="amb-small">Foto da galeria não traz o sensor. Ajuste até a grade do chão ficar deitada no piso (0° = celular em pé, reto).</p></div>
+  <div class="step"><i>1</i><b>Medidas da IA</b></div>
+  <div class="card">
+    <table class="amb-tb" id="ambTb"></table>
+    <div id="ambTeach" hidden><p class="amb-small" id="ambTeachL"></p><div class="amb-teach"><label class="f">Medida real (cm)<input id="ambTeachIn" type="number" inputmode="decimal" placeholder="ex.: 75"></label><button class="pri" id="ambTeachGo">Ensinar</button></div></div>
+  </div>
+  <div class="step"><i>2</i><b>Medir por toque</b></div>
+  <div class="card">
+    <p class="amb-small">Escolha Altura ou Distância logo abaixo da câmera. Altura: toque onde a coisa encosta no chão e depois no topo (serve para porta, parede, trave, cone). Distância: toque em 2 pontos do piso.</p>
+    <div id="ambManC" hidden><table class="amb-tb" id="ambMan"></table></div>
+    <div class="row"><button id="ambUndo">Desfazer</button><button id="ambNova">Nova cena</button></div>
+    <label class="f">Altura do celular até o chão (cm, opcional)<input id="ambHcIn" type="number" inputmode="decimal" placeholder="a IA estima sozinha"></label>
+  </div>
+  <div class="step"><i>3</i><b>Aprendizado</b></div>
+  <div class="card"><div id="ambLearn"></div><p class="amb-small">Toda medida real que você ensina calibra a lente deste celular e os tamanhos típicos dos objetos do seu ambiente. Com a escala firme, a IA também aprende sozinha com os objetos que vê.</p><div class="row"><button id="ambReset">Apagar aprendizado</button></div></div>
+</section>
+
 <!-- ATLETAS -->
 <section id="atletas">
   <div class="sh" style="margin-top:4px"><h3>Novo atleta</h3></div>
@@ -471,7 +500,7 @@ const curA=()=>S.athletes.find(a=>a.id===S.cur);
 function addResult(test,summary,values,aid=S.cur){S.results.push({id:uid(),aid,test,date:now(),summary,values});save();renderHist();toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'))}
 
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',atletas:'Atletas'};
+const T={inicio:APP_NAME,salto:'Salto e alcance',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas'};
 function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';stopCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(location.hash.slice(1)))setTimeout(()=>loadPose().catch(()=>{}),300)});
