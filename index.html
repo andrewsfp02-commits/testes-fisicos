@@ -535,19 +535,26 @@ function JumpDet(stature){
     const low=Math.max(...(feet||[29,30,31,32]).map(i=>P(i).y)),eye=eyes.reduce((s,i)=>s+P(i).y,0)/eyes.length,hip=(P(23).y+P(24).y)/2;
     const tip=(k,w)=>{const a=P(k),b=P(w);return{y:a.y+(a.y-b.y)*.9,v:Math.min(a.v,b.v)}};
     const hs=[tip(19,15),tip(20,16)].filter(h=>h.v>.3);const hand=hs.length?Math.min(...hs.map(h=>h.y)):NaN;
-    const f={t,low,eye,hip,hand};let ev=null;
+    // em pé com a perna esticada: quadril→joelho→tornozelo quase em linha (não depende da distância até a câmera)
+    const leg=[[23,25,27],[24,26,28]].filter(a=>a.every(i=>P(i).v>.5)).map(([h,k,a])=>{const d=(u,w)=>Math.hypot(P(u).x-P(w).x,P(u).y-P(w).y);return (P(a).y-P(h).y)/(d(h,k)+d(k,a)||1)});
+    const up=leg.length?Math.max(...leg)>.93:false;
+    const f={t,low,eye,hip,hand,up};let ev=null;
     D.lastLm=lm;D.W=W;D.H=H;D.n++;if(D.t0==null)D.t0=t;if(D.lt!=null&&t>D.lt)D.dt=Math.min(D.dt||1e9,t-D.lt);D.lt=t;
+    // nova escala com o atleta parado em pé (frames F): ele pode ter chegado mais perto/longe da câmera ou virado de lado.
+    // Se o tamanho do corpo mudou mais de 3%, refaz pixels→cm; a próxima medida do alcance em pé substitui a anterior.
+    const rescale=F=>{const b=med(F.map(x=>x.low))-med(F.map(x=>x.eye));if(b>40&&Math.abs(b/D.body-1)>.03){D.body=b;D.ppc=b/(EYE_RATIO*stature);D.thr=Math.max(2,2.5*D.ppc);D.rsNew=true}};// o alcance em pé (em cm) continua valendo até ser medido de novo nesta escala
     if(D.st==='calib'){
       if(!ok){D.buf=[];D.prev=f;return 'corpo'}
       D.buf.push(f);if(D.buf.length>20)D.buf.shift();
       if(D.buf.length>=20){const lows=D.buf.map(b=>b.low),body=med(lows)-med(D.buf.map(b=>b.eye));
-        if(body>40&&sd(lows)<body*.006){D.g=med(lows);D.body=body;D.hip0=med(D.buf.map(b=>b.hip));D.ppc=body/(EYE_RATIO*stature);D.thr=Math.max(2,2.5*D.ppc,3*sd(lows));D.hist=[];D.st='ready';D.reachStand=0;ev='calibrado'}}
+        if(body>40&&sd(lows)<body*.006&&sd(D.buf.map(b=>b.low-b.eye))<body*.006&&D.buf.every(b=>b.up)){D.g=med(lows);D.body=body;D.hip0=med(D.buf.map(b=>b.hip));D.ppc=body/(EYE_RATIO*stature);D.thr=Math.max(2,2.5*D.ppc,3*sd(lows));D.hist=[];D.st='ready';D.reachStand=0;ev='calibrado'}}
       D.prev=f;return ev||'parado'}
     if(!feet){D.prev=D.prev||f;D.skip=true;return D.st}// pés borrados: ignora o quadro
     f.gap=!!D.skip;D.skip=false;// quadro depois de um ignorado: o cruzamento do pé caiu no buraco (ver cross)
     if(D.st==='settle'){// depois do pouso: espera os pés pararem e recalibra o chão (o atleta pode ter mudado de lugar)
       D.sb.push(low);(D.hb=D.hb||[]).push(hip);if(D.sb.length>8){D.sb.shift();D.hb.shift()}
-      if(D.sb.length>=8&&sd(D.sb)<D.body*.006&&sd(D.hb)<D.body*.01&&low-eye>.9*D.body){D.g=med(D.sb);D.hip0=med(D.hb);D.rb=[];D.st='ready';D.pend=null;D.lb=[];ev='pronto'}
+      (D.sf=D.sf||[]).push(f);if(D.sf.length>8)D.sf.shift();
+      if(D.sb.length>=8&&sd(D.sb)<D.body*.006&&sd(D.hb)<D.body*.01&&D.sf.every(b=>b.up)){rescale(D.sf);D.sf=[];D.g=med(D.sb);D.hip0=med(D.hb);D.rb=[];D.st='ready';D.pend=null;D.lb=[];ev='pronto'}
       D.prev=f;return ev||'settle'}
     const reach=(D.g-hand)/D.ppc;
     const yT=D.g-D.thr;
@@ -565,8 +572,9 @@ function JumpDet(stature){
       // atleta parado e em pé (não agachado) em outro lugar: reajusta o chão (ex.: voltou para a marca depois do pouso)
       (D.rb=D.rb||[]).push(f);if(D.rb.length>12)D.rb.shift();
       if(D.rb.length>=12&&!D.pend){const L=D.rb.map(b=>b.low),Hh=D.rb.map(b=>b.hip),gl=med(L);
-        if(sd(L)<D.body*.006&&sd(Hh)<D.body*.006&&D.rb.every(b=>b.low-b.eye>.9*D.body)&&Math.abs(gl-D.g)>D.thr*.5){D.g=gl;D.hip0=med(Hh);D.rb=[];D.prev=f;return 'ready'}}
-      if(Number.isFinite(reach)&&low>=yT&&Math.abs(hip-D.hip0)<1.5*D.ppc&&D.prev&&Math.abs(hip-D.prev.hip)<.4*D.ppc)D.reachStand=Math.max(D.reachStand,reach);
+        if(sd(L)<D.body*.006&&sd(Hh)<D.body*.006&&D.rb.every(b=>b.up)&&(Math.abs(gl-D.g)>D.thr*.5||Math.abs((gl-med(D.rb.map(b=>b.eye)))/D.body-1)>.03)){rescale(D.rb);D.g=gl;D.hip0=med(Hh);D.rb=[];D.prev=f;return 'ready'}}
+      // alcance em pé: só com o braço erguido (mão bem acima dos olhos), parado e com a perna esticada
+      if(Number.isFinite(reach)&&f.up&&eye-hand>.25*D.body&&low>=yT&&Math.abs(hip-D.hip0)<1.5*D.ppc&&D.prev&&Math.abs(hip-D.prev.hip)<.4*D.ppc){D.reachStand=D.rsNew?reach:Math.max(D.reachStand,reach);D.rsNew=false}
       // decolagem: pés subindo, corpo estendido (não agachado) e quadril subindo rápido (> 1,3 m/s; ficar na ponta dos pés é lento)
       // chão local = pé mais baixo nos últimos ~0,2 s (12 quadros a 60 q/s). Contar 12 quadros a 15–20 q/s pegava 0,6–0,8 s, com
       // o agachamento e o tremor do pé: o chão saía baixo demais e a decolagem era marcada até 0,6 s antes (salto descartado).
@@ -586,7 +594,7 @@ function JumpDet(stature){
       else if(A.fr.length-A.land>=8||(D.eof&&A.fr.length-A.land>=3)){
         const gL=med(A.fr.slice(A.land+2).map(b=>b.low)),yl=gL-KL*D.ppc;let k=A.land;while(k>1&&A.fr[k-1].low>=yl)k--;
         const tLd=cross(A.fr[k-1],A.fr[k],yl),tf=(tLd-A.tTo)/1000;
-        D.st='settle';D.sb=[];D.hb=[];
+        D.st='settle';D.sb=[];D.hb=[];D.sf=[];
         const hT=G*tf*tf/8*100,hD=(A.hipTo-A.minHip)/D.ppc+2;
         // salto de verdade: voo ≥ 0,25 s e o quadril sobe junto (um passo para trás "levanta" os pés na imagem, mas não o quadril)
         if(tf>=.25&&tf<=1&&hD>=.5*hT&&hD<=1.6*hT){D.res={tf,tTo:A.tTo,tLd,hT,hD,clip:!!A.clip,reach:A.maxReach,reachStand:D.reachStand,fps:D.fpsIn||D.n/((t-D.t0)/1000)};ev='pouso'}else{ev='descartado';D.st='ready'}}
@@ -689,7 +697,9 @@ async function playVid(){
       const s=dense||D.st==='air'||D.pend||last<0?1:sReady,j=Math.min(N-1,last+s);if(src.release)src.release(last+1);
       const fr=await src.get(j);if(!fr)break;if(run!==J.run)return;const lm=pose(fr);
       if(j>last+1){const a=lastLm&&key(lastLm),b=lm&&key(lm),body=a&&a.low-a.eye;
-        if(D.st==='ready'&&(!a||!b||!(body>0)||a.hip-b.hip>TH[0]*body||a.low-b.low>TH[1]*body)){
+        // sem corpo num dos 2 quadros (ex.: atleta chegando perto da câmera): analisa os do meio de verdade. Antes a mistura
+        // dos pontos quebrava aqui (lastLm nulo) e a leitura parava no começo do vídeo com "nenhum salto".
+        if(!a||!b||D.st==='ready'&&(!(body>0)||a.hip-b.hip>TH[0]*body||a.low-b.low>TH[1]*body)){
           for(let i=last+1;i<j;i++){const f2=await src.get(i);if(f2)feed(f2,pose(f2))}dense=true;if(dbg.log)dbg.log.push(['d',Math.round(fr.t)])}
         else for(let i=last+1;i<j;i++)feed({img:null,t:src.t(i),i},mix(lastLm,lm,(i-last)/(j-last)))}
       feed(fr,lm);lastLm=lm;last=j;
