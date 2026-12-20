@@ -25,7 +25,10 @@ function logErr(kind,msg,extra={}){
   ls.set(EKEY,ERR);if(kind!=='aviso'&&onNewErr)onNewErr();
 }
 window.addEventListener('error',e=>{
-  if(e.target&&e.target!==window){const s=e.target.src||e.target.href||'';logErr('recurso','Não carregou: '+(s.split('/').pop()||e.target.tagName),{src:s});return}
+  if(e.target&&e.target!==window){const t=e.target,s=t.src||t.href||'';
+    if(/^(VIDEO|AUDIO)$/.test(t.tagName)){if(!s)return;const me=t.error,f=t.tfFile;// vídeo: diz o motivo e o arquivo, não o endereço temporário (blob:)
+      logErr('recurso','Vídeo não abriu'+(me?' (código '+me.code+(me.message?': '+me.message:'')+')':'')+(f?' · arquivo '+(f.type||'?')+', '+Math.round(f.size/1048576)+' MB':''),{src:/^blob:/.test(s)?'vídeo do celular':s});return}
+    logErr('recurso','Não carregou: '+(s.split('/').pop()||t.tagName),{src:s});return}
   logErr('erro',e.message,{src:(e.filename||'').split('/').pop(),line:e.lineno+':'+e.colno,stack:e.error&&e.error.stack});
 },true);
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('erro',(r&&r.message)||String(r),{stack:r&&r.stack})});
