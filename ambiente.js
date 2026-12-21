@@ -470,7 +470,7 @@ function build(){const sec=$('#ambiente');if(!sec||sec.dataset.ok)return;sec.dat
   $('#ambProtoCalGo').onclick=()=>{const v=parseFloat(String($('#ambProtoReal').value||$('#ambProtoReal').placeholder).replace(',','.'));if(!(v>0))return;
     if(protoCalibrate(v>10?v/100:v)){$('#ambProtoReal').value='';recompute();learnPanel();protoPanel();if(st.frozen)draw(st.frozen.c,st.frozen.W,st.frozen.H);msg('Lente calibrada. As próximas medidas já saem corrigidas.')}else msg('Espere a medida travar (fique parado na marca) antes de calibrar')};
   $('#ambProtoSave').onclick=()=>{const L=st.pr.lock,a=typeof curA==='function'&&curA();if(!L||!a)return;const cm=+(L.h*100).toFixed(1);a.est=cm;
-    try{save();if(typeof syncStat==='function')syncStat();if(typeof addResult==='function')addResult('medidas','altura '+String(cm).replace('.',',')+' cm (câmera a '+st.protoD+' m)',{altura_cm:cm,distancia_m:st.protoD,metodo:'protocolo de distância'})}catch(e){}msg('Estatura salva: '+m2(L.h))};
+    try{save();if(typeof pAmbSaved==='function')pAmbSaved(cm);else if(typeof syncStat==='function')syncStat();if(typeof addResult==='function')addResult('medidas','altura '+String(cm).replace('.',',')+' cm (câmera a '+st.protoD+' m)',{altura_cm:cm,distancia_m:st.protoD,metodo:'protocolo de distância'})}catch(e){}msg('Estatura salva: '+m2(L.h))};
   learnPanel()}
 let resetArm=0;function confirmReset(){const b=$('#ambReset');if(Date.now()-resetArm<4000){b.textContent='Apagar aprendizado';return true}resetArm=Date.now();b.textContent='Toque de novo para apagar';setTimeout(()=>b.textContent='Apagar aprendizado',4000);return false}
 function freezeFromFile(img,W,H,f35){freezeFrom(img,W,H,f35,st.pitchMan??0);$('#ambFreeze').textContent='Congelar';$('#ambFreeze').disabled=true}
