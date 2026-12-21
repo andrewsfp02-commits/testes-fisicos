@@ -295,32 +295,31 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
 @media(max-width:360px){main{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}.card{padding:14px}button,.btn{padding:0 12px}.tile{padding:12px}.tile .ti{width:46px;height:46px}.tile b{font-size:20px}.stats div{padding:12px 12px}.stats b{font-size:26px}.stats{margin:16px -18px 0}label.f.inl input{width:96px}.hero{padding:18px 18px 4px}}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tile.feat{grid-column:1/-1;min-height:220px}.tile:not(.feat):not(.wide){flex-direction:column;align-items:flex-start;min-height:190px}.tile:not(.feat):not(.wide)::after{position:absolute;right:16px;top:18px}.tile:not(.feat):not(.wide) .tx{margin-top:auto}.tile.wide{grid-column:1/-1}.home-h{max-width:640px}}
 @media(orientation:landscape) and (max-height:500px){header{min-height:calc(50px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 50px)}.cam .empty{min-height:220px}}
-/* Intro de abertura (Convergência): uma vez por abertura do app; toque para pular */
+/* Intro de abertura (Convergência): uma vez por abertura do app; toca em 2x, sem pular */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #intro.out{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;background:#000}
 #intro video.on{opacity:1}
 #intro video::-webkit-media-controls,#intro video::-webkit-media-controls-overlay-play-button,#intro video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-#intro button{position:absolute;right:calc(16px + var(--sr,0px));bottom:calc(20px + var(--sb,0px));min-height:40px;padding:0 16px;border-radius:999px;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;font:700 14px "Archivo",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="intro"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><button type="button" aria-label="Pular introdução">Pular</button></div>
+<div id="intro"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video></div>
 <script>/* Intro: baixa intro.mp4 uma vez e guarda no aparelho (Cache Storage); nas próximas aberturas toca na hora. */
 (function(){var el=document.getElementById('intro');if(!el)return;
   var fim=false,done=function(){if(fim)return;fim=true;el.classList.add('out');var v=el.querySelector('video');try{v.pause()}catch(e){}setTimeout(function(){el.remove()},400)};
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('kIntro')==='1';sessionStorage.setItem('kIntro','1')}catch(e){}
   if(rm||seen){el.remove();return}
-  var v=el.querySelector('video');v.controls=false;try{v.disableRemotePlayback=true}catch(e){}v.addEventListener('playing',function(){v.classList.add('on')});el.onclick=done;v.onended=done;v.onerror=done;setTimeout(done,12000);
+  var v=el.querySelector('video');v.controls=false;try{v.disableRemotePlayback=true}catch(e){}v.addEventListener('playing',function(){v.classList.add('on')});v.onended=done;v.onerror=done;setTimeout(done,7000);
   var K='kinetra-intro-v1',U='intro.mp4';
   function baixar(){return fetch(U,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()})}
   var pega=window.caches?caches.open(K).then(function(c){return c.match(U).then(function(r){if(r)return r.blob();
       return baixar().then(function(b){c.put(U,new Response(b,{headers:{'Content-Type':'video/mp4'}})).catch(function(){});return b})})}):baixar();
   Promise.race([pega,new Promise(function(r){setTimeout(function(){r(null)},2500)})]).then(function(b){
     if(!b||fim){done();return}
-    v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));
-    v.play().catch(function(){v.muted=true;return v.play()}).catch(done)}).catch(done)})();</script>
+    v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.defaultPlaybackRate=2;v.playbackRate=2;
+    v.play().then(function(){v.playbackRate=2}).catch(function(){v.muted=true;v.playbackRate=2;return v.play()}).catch(done)}).catch(done)})();</script>
 <header><button id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 7.8v16.4M20.2 10.6l-6.4 6 7.4 7.6"/><circle cx="23.2" cy="7.9" r="2.5"/></svg><h1 id="ttl">Kinetra</h1><select id="athSel" aria-label="Atleta"></select></header>
 <main>
 
@@ -348,7 +347,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 21/12/2026 (32) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 21/12/2026 (33) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
