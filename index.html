@@ -348,7 +348,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 21/12/2026 (31) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 21/12/2026 (32) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -714,7 +714,7 @@ function pWarn(k){const m=pMed(),v=m[k]&&m[k].v,h=m.alt&&m.alt.v;if(!PRAT[k]||!v
   if(r>=lo&&r<=hi)return'';return`${k==='env'?'Envergadura':'Alcance em pé'} de ${f1(v,0)} cm dá ${f1(r,3)} × a altura (${f1(h,0)} cm); o normal é ${f1(lo,2)} a ${f1(hi,2)}. Confira a medida${k==='alc'?' (braço bem esticado, calcanhares no chão)':' (braços na horizontal, dedos esticados)'} ou a altura.`}
 function pSet(k,v,m){const a=curA();if(!a)return;const med=pMed(a);med[k]={v:+v.toFixed(1),d:today(),m};
   if(k==='alt')a.est=med[k].v;if(k==='env')a.env=med[k].v;if(k==='alc'){a.alc=Math.round(v);J.att.forEach(r=>{if(r.aid===a.id&&!r.saved)r.alcRef=a.alc})}
-  P.open=null;save();
+  P.open=null;save();if(pReady()&&J.det)J.det=JumpDet(stat());
   if(pReady()&&med.saved!==today()){med.saved=today();save();addResult('medidas',`Protocolo do salto: altura ${f1(med.alt.v)} · envergadura ${f1(med.env.v)} · alcance em pé ${f1(med.alc.v,0)} cm`,{altura_cm:med.alt.v,envergadura_cm:med.env.v,alcance_em_pe_cm:Math.round(med.alc.v),metodo:PK.map(x=>med[x].m).join(' / ')})}
   syncStat();jList()}
 function pVals(){const m=pMed();return pReady()?{altura_cm:m.alt.v,envergadura_cm:m.env.v,alcance_em_pe_cm:Math.round(m.alc.v)}:{}}
@@ -755,8 +755,8 @@ function pAmbSaved(cm){const a=curA();if(!a)return;pMed(a).alt={v:+cm,d:today(),
 function pStopLive(){P.live=null;P.buf=[];if(stream&&!pReady())stopCam();else pRender()}
 async function pCam(k){if(!needAth())return;if(!pDone('alt')){toast('Primeiro a etapa 1: altura');return}
   P.live=k;P.buf=[];P.lock=null;$('#jCamBox').hidden=false;pRender();$('.cam',$('#jCamBox')).scrollIntoView({block:'center',behavior:'smooth'});
-  if(stream)return;if(jv.src)stopCam(),P.live=k;if(J.opening)return;J.opening=true;
-  try{const fps=await openCam(jv,60);$('#jGo').textContent='Fechar câmera';$('#jFps').hidden=false;$('#jFps').textContent=f1(fps,0)+' q/s da câmera';runJump('cam')}
+  if(stream)return;if(J.opening)return;J.opening=true;
+  try{const fps=await openCam(jv,60);P.live=k;P.buf=[];pRender();$('#jGo').textContent='Fechar câmera';$('#jFps').hidden=false;$('#jFps').textContent=f1(fps,0)+' q/s da câmera';runJump('cam')}
   catch(e){P.live=null;$('#jEmpty').hidden=false;$('#jEmpty').textContent=camErr(e);pRender()}finally{J.opening=false}}
 // uma leitura por quadro; trava quando fica estável por ~1,2 s (variação < 2,5 cm) e usa a mediana
 function pFrame(t,lm,W,H){const k=P.live,st=stat(),Q=i=>({x:lm[i].x*W,y:lm[i].y*H,v:lm[i].visibility??1}),dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
@@ -810,7 +810,8 @@ async function runJump(source){// source: 'cam' | 'vid'
     const det=mpTs=Math.max(mpTs+1,performance.now()+mpOff);// relógio único e crescente para o MediaPipe
     let r;try{r=PL.detectForVideo(jv,det)}catch(e){drawPose(null,W,H,J.det);return}
     const lm=r&&r.landmarks&&r.landmarks[0];
-    if(P.live&&source==='cam'){const m=lm?pFrame(ts,lm,W,H):'Mostre o corpo inteiro: da cabeça aos pés';if(jMsgEl.textContent!==m)jMsgEl.textContent=m;drawPose(lm,W,H,null);pDraw(W,H);return}
+    if(source==='cam'&&!P.live&&!pReady()){const k=pCur();if(k!=='alt'&&P.meth[k]==='cam'){P.live=k;P.buf=[];pRender()}else{const m=`Antes dos saltos: etapa ${PK.indexOf(k)+1} (${PN[k].toLowerCase()})`;if(jMsgEl.textContent!==m)jMsgEl.textContent=m;drawPose(lm,W,H,null);return}}
+    if(P.live&&source==='cam'){const m=lm?`Etapa ${PK.indexOf(P.live)+1} · `+pFrame(ts,lm,W,H):`Etapa ${PK.indexOf(P.live)+1} · Mostre o corpo inteiro: da cabeça aos pés`;if(jMsgEl.textContent!==m)jMsgEl.textContent=m;drawPose(lm,W,H,null);pDraw(W,H);return}
     if(lm){const ev=J.det.push(ts,lm,W,H);if(ev==='pouso'){jAdd(J.det.res);beepNow(880,.15)}if(MSG[ev]!==undefined&&ev!=='pouso'&&jMsgEl.textContent!==MSG[ev])jMsgEl.textContent=MSG[ev]}
     else if(jMsgEl.textContent!==MSG.corpo)jMsgEl.textContent=MSG.corpo;
     drawPose(lm,W,H,J.det);
