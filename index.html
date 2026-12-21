@@ -347,7 +347,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 21/12/2026 (34) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 21/12/2026 (35) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -897,10 +897,11 @@ $('#jFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   playVid()};
 $('#jRe').onclick=()=>{if(jv.src)playVid()};
 
-// Alcance em pé real do atleta (medido na parede) corrige a escala da câmera: o app mede o alcance em pé e o pico na mesma
-// escala, então k = real ÷ medido vale para os dois (só se a diferença for até 15%; mais que isso é braço dobrado ou erro de pose).
-function jK(r){const k=r.alcRef>0&&r.reachStand>0?r.alcRef/r.reachStand:1;return Math.abs(k-1)<=.15?k:1}
-function jSA(r){return !r.clip&&r.reachStand>0&&r.reach>r.reachStand+5?(r.reach-r.reachStand)*jK(r):NaN}
+// Alcance em pé real do atleta (medido na parede): salto e alcance = alcance no pico − alcance em pé REAL. O alcance em pé visto pela
+// câmera só acerta a escala, e no máximo 3%: em 581 saltos simulados o erro de escala ficou entre −2% e +2%. Diferença maior é o braço
+// mal esticado antes do salto (ou nem erguido, como nos saltos de lado); antes ela aumentava o pico junto (até 11 cm a mais, vídeo de 20/12).
+function jK(r){return r.alcRef>0&&r.reachStand>0?Math.min(1.03,Math.max(.97,r.alcRef/r.reachStand)):1}
+function jSA(r){const st=r.alcRef>0?r.alcRef:r.reachStand,sa=r.reach*jK(r)-st;return !r.clip&&st>0&&r.reach>0&&sa>5?sa:NaN}
 // Conferência física (21/12, auditoria dos saltos do Andrews): no ar o atleta está na ponta dos pés e com o ombro mais alto que
 // no alcance em pé, então o salto e alcance fica uns 0 a 20 cm ACIMA da altura de voo (g·t²/8). Fora disso, um dos dois está errado
 // (na prática, o pico da mão: a ponta do dedo é estimada a partir do punho e o braço borra no ponto mais alto).
@@ -908,7 +909,8 @@ const SA_MIN=0,SA_MAX=20;
 function jChk(r){const sa=jSA(r),m=[];if(!Number.isFinite(sa)||!Number.isFinite(r.hT))return m;const d=sa-r.hT;
   if(d<SA_MIN)m.push(`salto e alcance (${f1(sa,0)} cm) abaixo da altura de voo (${f1(r.hT,0)} cm)`);
   else if(d>SA_MAX)m.push(`salto e alcance (${f1(sa,0)} cm) passa ${f1(d,0)} cm da altura de voo (${f1(r.hT,0)} cm); o normal é até ${SA_MAX}`);
-  if(r.alcRef>0&&r.reachStand>0&&Math.abs(r.reachStand/r.alcRef-1)>.04)m.push(`alcance em pé medido ${f1(r.reachStand,0)} cm, real ${f1(r.alcRef,0)} cm${jK(r)===1?' (diferença grande demais para corrigir: braço bem esticado e corpo inteiro de frente)':' (corrigido)'}`);
+  // o real é o que vale; até 8% a menos é só o braço não esticado antes do salto. Mais que isso costuma ser valor digitado errado (243 no lugar de 234)
+  if(r.alcRef>0&&r.reachStand>0&&Math.abs(r.reachStand/r.alcRef-1)>.08)m.push(`alcance em pé digitado ${f1(r.alcRef,0)} cm, a câmera viu ${f1(r.reachStand,0)} cm: confira se digitou certo ou estique bem o braço antes do salto`);
   if(m.length&&r.fps<50)m.push(`só ${f1(r.fps,0)} q/s: o tempo de voo também é impreciso; grave em vídeo a 60 q/s`);
   return m}
 function jVal(r){return r.fps>=50?r.hT:(r.hT+r.hD)/2}
@@ -956,7 +958,7 @@ function jClass(hs,atts){J.res=null;
     <p style="margin:8px 0">Classificação: <b style="font-size:22px;color:var(--acc)">${c[0]}</b> <span class="note">${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')}, ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}</span></p>
     <table><tbody>${CLS.map(k=>`<tr${k===c?' style="background:var(--acc);color:var(--on-acc)"':''}><td>${k[0]}</td><td>${!Number.isFinite(k[1])?'abaixo de '+cm(k[2])+' cm':!Number.isFinite(k[2])?cm(k[1])+' cm ou mais':cm(k[1])+' a '+cm(k[2])+' cm'}</td></tr>`).join('')}</tbody></table>
     <p class="note">${S?'Celular no quadril não mede o alcance, então':'Abaixo de 15 anos não há norma de salto e alcance, então'} a classificação usa o salto pelo tempo de voo, com mãos no quadril (CMJ, Koivunen et al., 2026).</p>${J.res.atts.every(a=>a.saved)?'<p class="note">Resultado salvo no histórico do atleta.</p>':'<div class="row"><button class="go" id="jRes">Salvar resultado</button></div>'}`)}
-function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm (voo ${f1(r.tf*1000,0)} ms)${Number.isFinite(jSA(r))?' · salto e alcance '+f1(jSA(r),0)+' cm':''}${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach,0)+' cm':''}`,{salto_cm:+r.h.toFixed(1),alcance_max_cm:Math.round(r.reach)||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:Number.isFinite(jSA(r))?Math.round(jSA(r)):'',alcance_em_pe_real_cm:r.alcRef||'',conferir:jChk(r).join('; '),quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode},r.aid??S.cur)}
+function jSaveOne(r){if(!r||r.saved)return;r.saved=true;addResult('salto',`${f1(r.h)} cm (voo ${f1(r.tf*1000,0)} ms)${Number.isFinite(jSA(r))?' · salto e alcance '+f1(jSA(r),0)+' cm':''}${Number.isFinite(r.reach)&&r.reach>0?' · alcance '+f1(r.reach*jK(r),0)+' cm':''}`,{salto_cm:+r.h.toFixed(1),alcance_max_cm:Math.round(r.reach*jK(r))||'',alcance_em_pe_cm:Math.round(r.reachStand)||'',salto_alcance_cm:Number.isFinite(jSA(r))?Math.round(jSA(r)):'',alcance_em_pe_real_cm:r.alcRef||'',conferir:jChk(r).join('; '),quadril_cm:Number.isFinite(r.hD)?+r.hD.toFixed(1):'',voo_cm:Number.isFinite(r.hT)?+r.hT.toFixed(1):'',voo_ms:Math.round(r.tf*1000),q_s:Math.round(r.fps)||'',metodo:r.mode},r.aid??S.cur)}
 $('#jAtt').onclick=e=>{if(e.target.id!=='jRes'||!J.res)return;const q=J.res;
   addResult('salto',`${q.kind==='sa'?'Salto e alcance':'Salto (tempo de voo)'} ${f1(q.m,q.kind==='sa'?0:1)} cm · ${q.nivel} (média de 3)`,{media_cm:+q.m.toFixed(1),medida:q.kind==='sa'?'salto e alcance':'tempo de voo',classificacao:q.nivel,grupo:q.grupo,norma:q.norma,saltos_cm:q.v.map(x=>f1(x,q.kind==='sa'?0:1)).join(' / '),variacao_pct:+q.cv.toFixed(1),...pVals(),voo_media_ms:Math.round(q.atts.reduce((s,a)=>s+a.tf,0)/q.atts.length*1000),q_s:Math.round(q.atts[0].fps)||'',metodo:q.atts[0].mode,alcance_em_pe_real_cm:q.atts[0].alcRef||'',conferir:q.kind==='sa'&&q.conf?q.conf+' de 3 fora do tempo de voo':''});
   q.atts.forEach(a=>a.saved=true);const k=S.cur||'';J.ser[k]=(J.ser[k]||0)+1;jList()};// próximos saltos = nova série (não reaproveita saltos já salvos)
@@ -964,7 +966,7 @@ $('#jClr').onclick=()=>{J.att=J.att.filter(a=>(a.aid||'')!==(S.cur||''));J.last=
 function jShow(r){J.last=r;const h=r.h??jVal(r);
   const sa=jSA(r);$('#jH').innerHTML=Number.isFinite(sa)?f1(sa,0)+'<small>cm de salto e alcance</small>':f1(h)+'<small>cm pelo tempo de voo'+(r.mode==='acc'?'':kid()?' (mãos no quadril)':' (alcance não medido: braço erguido parado antes e mão dentro da imagem)')+'</small>';
   const a=curA(),P=a&&a.massa?60.7*h+45.3*a.massa-2055:NaN;
-  $('#jKv').innerHTML=[['Salto pelo tempo de voo',f1(h)+' cm'],['Alcance máximo',r.reach>0?f1(r.reach*jK(r),0)+' cm':'—'],['Alcance em pé',r.reachStand>0?f1(r.reachStand*jK(r),0)+' cm'+(jK(r)!==1?' (medido '+f1(r.reachStand,0)+')':''):'—'],['Salto e alcance (máx − em pé)',r.clip?'mão saiu da imagem: afaste o celular':Number.isFinite(sa)?f1(sa,0)+' cm':'erga o braço parado antes'],['Tempo de voo',f1(r.tf*1000,0)+' ms'],['Subida do quadril',f1(r.hD)+' cm'],['Potência (Sayers)',Number.isFinite(P)?f1(P,0)+' W':'cadastre a massa'],['Qualidade',r.fps>=100?'alta ('+f1(r.fps,0)+' q/s)':r.fps>=50?'média ('+f1(r.fps,0)+' q/s)':'baixa ('+f1(r.fps,0)+' q/s): confira']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+  $('#jKv').innerHTML=[['Salto pelo tempo de voo',f1(h)+' cm'],['Alcance máximo',r.reach>0?f1(r.reach*jK(r),0)+' cm':'—'],['Alcance em pé',r.alcRef>0?f1(r.alcRef,0)+' cm'+(r.reachStand>0?' (câmera '+f1(r.reachStand,0)+')':''):r.reachStand>0?f1(r.reachStand,0)+' cm':'—'],['Salto e alcance (máx − em pé)',r.clip?'mão saiu da imagem: afaste o celular':Number.isFinite(sa)?f1(sa,0)+' cm':'erga o braço parado antes'],['Tempo de voo',f1(r.tf*1000,0)+' ms'],['Subida do quadril',f1(r.hD)+' cm'],['Potência (Sayers)',Number.isFinite(P)?f1(P,0)+' W':'cadastre a massa'],['Qualidade',r.fps>=100?'alta ('+f1(r.fps,0)+' q/s)':r.fps>=50?'média ('+f1(r.fps,0)+' q/s)':'baixa ('+f1(r.fps,0)+' q/s): confira']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   const ck=jChk(r);$('#jChk').hidden=!ck.length;$('#jChk').innerHTML=ck.length?'<b>Conferir:</b> '+esc(ck.join('; '))+'.':'';
 }
 
