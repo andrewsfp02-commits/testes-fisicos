@@ -325,7 +325,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 21/12/2026 (28) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 21/12/2026 (29) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -428,11 +428,18 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   </div>
 </section>
 
-<!-- AMBIENTE (versão 25): IA mede altura, largura e distância de tudo que aparece na câmera. Lógica em ambiente.js -->
+<!-- AMBIENTE (versão 25; protocolo de distância na 29): IA mede altura, largura e distância de tudo que aparece na câmera. Lógica em ambiente.js -->
 <section id="ambiente">
   <div class="cam" id="ambCam"><video id="ambV" playsinline muted></video><canvas id="ambCv"></canvas><div class="msg" id="ambMsg"></div><div class="empty" id="ambEmpty">Aponte para o ambiente com o celular parado. A IA reconhece os objetos, descobre a escala pelo tamanho conhecido deles e mede altura, largura e distância de cada um. A linha amarela é o horizonte e a grade do chão tem quadrados de 1 m.</div></div>
   <div class="row"><button class="go" id="ambGo">Abrir câmera</button><button class="pri" id="ambFreeze" disabled>Congelar</button><label class="btn">Da galeria<input type="file" accept="image/*" id="ambFile" hidden></label></div>
   <div class="camsel" id="ambModes" style="margin-top:12px"><button data-k="auto" aria-pressed="true">Objetos</button><button data-k="altura" aria-pressed="false">Altura</button><button data-k="dist" aria-pressed="false">Distância no chão</button></div>
+  <div class="card" id="ambProto" style="margin-top:12px"><b>Protocolo de distância</b> <span class="amb-small">(mais preciso para altura e estatura)</span>
+    <div class="camsel" id="ambProtoD" style="margin-top:8px"><button data-d="0" aria-pressed="true">Desligado</button><button data-d="1" aria-pressed="false">1 m</button><button data-d="2" aria-pressed="false">2 m</button><button data-d="3" aria-pressed="false">3 m</button></div>
+    <p class="amb-small" id="ambProtoHow" hidden>1) Celular parado (apoiado ou no tripé), em pé, na altura da cintura, sem zoom.<br>2) Com uma fita, marque no chão a distância escolhida, medida da câmera até a marca.<br>3) Pessoa: calcanhares na marca, de frente, descalça, braços ao lado do corpo, olhando para frente, corpo inteiro na imagem. Objeto: a frente dele na marca, no centro da imagem.<br>4) Fique parado 2 segundos: a medida trava sozinha (✓). Use 2 ou 3 m para pessoas e 1 m para coisas de até 1 m.</p>
+    <div id="ambProtoRes" hidden><div class="kv"><div><span>Altura medida</span><b id="ambProtoH">—</b></div></div><p class="amb-small" id="ambProtoS"></p>
+      <div class="row"><button class="pri" id="ambProtoSave" hidden>Salvar como estatura</button></div>
+      <div class="amb-teach"><label class="f">Altura real (cm), para calibrar a lente<input id="ambProtoReal" type="number" inputmode="decimal"></label><button id="ambProtoCalGo">Calibrar</button></div>
+      <p class="amb-small" id="ambProtoCal"></p></div></div>
   <div class="amb-st" id="ambHc"></div>
   <p class="amb-small" id="ambFonte"></p>
   <div class="card" id="ambPitchRow" hidden><label class="f">Inclinação da câmera na foto: <b id="ambPitchV">0°</b><input type="range" id="ambPitch" min="-30" max="70" step="1" value="0"></label><p class="amb-small">Foto da galeria não traz o sensor. Ajuste até a grade do chão ficar deitada no piso (0° = celular em pé, reto).</p></div>
