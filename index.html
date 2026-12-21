@@ -325,7 +325,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 21/12/2026 (27) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 21/12/2026 (28) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -339,8 +339,9 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   </div>
   <div class="step"><i>2</i><b>Medir</b></div>
   <div id="jCamBox">
+    <div class="card"><p class="lbl">Protocolo do salto</p><ol class="steps" id="jSteps"></ol></div>
     <div class="row seg camsel" id="jCamSel"><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
-    <div class="cam"><video id="jv" playsinline muted></video><canvas id="jc"></canvas><div class="msg" id="jMsg"></div><div class="fps" id="jFps" hidden></div><div class="empty" id="jEmpty">Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Antes de cada salto: fique parado com o braço esticado para cima até aparecer "Pronto". Faça 3 saltos.</div></div>
+    <div class="cam"><video id="jv" playsinline muted></video><canvas id="jc"></canvas><div class="msg" id="jMsg"></div><div class="fps" id="jFps" hidden></div><div class="empty" id="jEmpty">Celular parado a 3 ou 4 m, na altura do quadril, de frente para o atleta, com o corpo inteiro na imagem. Siga o passo a passo acima.</div></div>
     <div class="row"><button class="go" id="jGo">Abrir câmera</button><button class="pri" id="jRe" hidden>Analisar de novo</button><label class="btn" id="jFileBtn" hidden>Escolher vídeo<input type="file" accept="video/*" id="jFile" hidden></label></div>
     <div class="row" id="jVidOpt" hidden><label class="f">Gravação<select id="jSlow"><option value="0">Automático</option><option value="1">Normal (tempo real)</option><option value="4">Câmera lenta 4× (120 q/s em 30)</option><option value="8">Câmera lenta 8× (240 q/s em 30)</option></select></label></div>
   </div>
@@ -641,15 +642,24 @@ JumpDet.KT=3.5;JumpDet.KL=12;
 const J={mode:'cam',det:null,last:null,att:[],run:0,ser:{}};// ser: nº da série atual de cada atleta (sobe ao salvar o resultado)
 const jv=$('#jv'),jc=$('#jc'),jx=jc.getContext('2d'),jMsgEl=$('#jMsg');
 $$('#jMode button').forEach(b=>b.onclick=()=>{J.mode=b.dataset.v;$$('#jMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));stopCam();
-  $('#jCamBox').hidden=J.mode==='acc';$('#jAccBox').hidden=J.mode!=='acc';$('#jGo').hidden=J.mode!=='cam';$('#jFileBtn').hidden=J.mode!=='vid';$('#jVidOpt').hidden=J.mode!=='vid';$('#jCamSel').hidden=J.mode!=='cam';$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent=jTip()});
+  $('#jCamBox').hidden=J.mode==='acc';$('#jAccBox').hidden=J.mode!=='acc';$('#jGo').hidden=J.mode!=='cam';$('#jFileBtn').hidden=J.mode!=='vid';$('#jVidOpt').hidden=J.mode!=='vid';$('#jCamSel').hidden=J.mode!=='cam';$('#jMsg').textContent='';$('#jEmpty').hidden=false;$('#jEmpty').textContent=jTip();$('#jSteps').innerHTML=jSteps()});
 const stat=()=>+$('#jStat').value||175;
 // menos de 15 anos: não há norma de salto e alcance; classifica pelo CMJ de mãos no quadril (Koivunen 2026), então o salto é feito assim (decisão do Andrews, 18/12)
 const kid=()=>{const a=curA(),g=a&&Math.floor(+a.idade);return!!g&&g<15};
-function jTip(){if(kid())return J.mode==='vid'?'Grave de lado, a uns 3 m, com o corpo inteiro na imagem. Salto com as MÃOS NO QUADRIL do início ao fim. Antes de cada salto fique 2 s parado. Faça 3 saltos no mesmo vídeo.':'Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Salto com as MÃOS NO QUADRIL do início ao fim. Antes de cada salto fique parado até aparecer \u201cPronto\u201d. Faça 3 saltos.';
-  return J.mode==='vid'?'Grave de lado, a uns 3 m, com o corpo inteiro e espaço acima da mão. Antes de cada salto fique 2 s parado com o braço erguido. Faça 3 saltos no mesmo vídeo.':'Celular de pé no chão, de lado para o atleta, a uns 3 m, com o corpo inteiro na imagem. Antes de cada salto: fique parado com o braço esticado para cima até aparecer \u201cPronto\u201d. Faça 3 saltos.'}
+// protocolo do salto (definido com o Andrews, 21/12): DE FRENTE para a câmera (de lado os resultados variaram mais), celular parado
+// a 3–4 m na altura do quadril, 1–2 s parado com um braço erguido, salto com braços livres, ponta dos dedos desse braço no topo, 3 saltos com ~30 s de pausa
+function jTip(){return`${J.mode==='vid'?'Grave com o celular parado':'Celular parado'} a 3 ou 4 m, na altura do quadril, de frente para o atleta, com o corpo inteiro${kid()?'':' e espaço acima da mão erguida'} na imagem. Siga o passo a passo acima.`}
+function jSteps(){const v=J.mode==='vid',k=kid();return[
+  `${v?'Grave com o celular':'Celular'} parado (tripé ou apoio) a <b>3 ou 4&nbsp;m</b>, na <b>altura do quadril</b>, com o atleta <b>de frente</b> para a câmera. Corpo inteiro${k?'':' e espaço acima da mão erguida'} na imagem.${v?' Em 1080p; câmera lenta se tiver.':''}`,
+  k?`Antes de cada salto, fique <b>1 a 2 s parado com as mãos no quadril</b>${v?'':' até aparecer \u201cPronto\u201d'}.`
+   :`Antes de cada salto, fique <b>1 a 2 s parado com um braço esticado para cima</b>${v?'':' até aparecer \u201cPronto\u201d'}. É o alcance em pé.`,
+  k?'Agache e salte o mais alto possível <b>sem tirar as mãos do quadril</b> (é assim que a tabela da idade foi feita).'
+   :'Agache e salte o mais alto possível, com os <b>braços livres</b>. Conta a <b>ponta dos dedos desse mesmo braço</b> no ponto mais alto.',
+  `Faça <b>3 saltos</b>${v?' no mesmo vídeo':''}, com uns <b>30 s de pausa</b> entre eles. Se variarem muito, o app pede mais um.${v?' Depois toque em Escolher vídeo.':''}`
+ ].map(x=>`<li><span>${x}</span></li>`).join('')}
 $('#jStat').onchange=()=>{const a=curA();if(a){a.est=stat();save()}};
 function syncStat(){const a=curA();$('#jStat').value=a&&a.est||175;$('#jStatRow').hidden=!a||!!a.est;
-  $('#jAth').innerHTML=a?`Atleta: <b>${esc(a.nome)}</b>${[a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm'].filter(Boolean).map(x=>' · '+esc(x)).join('')}${a.est?'':' · informe a estatura abaixo'}${kid()?'<br>Menos de 15 anos: <b>salto com as mãos no quadril</b> (é assim que a tabela da idade foi feita).':''}`:'<b>Escolha o atleta no topo</b> (ou cadastre em Atletas) antes de começar.';if(!stream&&!jv.src&&J.mode!=='acc')$('#jEmpty').textContent=jTip()}
+  $('#jAth').innerHTML=a?`Atleta: <b>${esc(a.nome)}</b>${[a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm'].filter(Boolean).map(x=>' · '+esc(x)).join('')}${a.est?'':' · informe a estatura abaixo'}${kid()?'<br>Menos de 15 anos: <b>salto com as mãos no quadril</b> (é assim que a tabela da idade foi feita).':''}`:'<b>Escolha o atleta no topo</b> (ou cadastre em Atletas) antes de começar.';$('#jSteps').innerHTML=jSteps();if(!stream&&!jv.src&&J.mode!=='acc')$('#jEmpty').textContent=jTip()}
 function needAth(){if(curA())return true;toast('Escolha o atleta no topo antes de começar');$('#jAth').scrollIntoView({block:'center'});return false}
 const MSG={corpo:'Mostre o corpo inteiro: da cabeça aos pés',parado:'Fique parado…',calibrado:'Pronto! Pode saltar',ready:'Pronto! Pode saltar',voo:'No ar…',air:'No ar…',pouso:'',descartado:'Ignorado (passo ou pisada). Fique parado…',settle:'Fique parado…',pronto:'Pronto! Pode saltar'};
 function drawPose(lm,W,H,D,img){// img: quadro reduzido (leitura rápida); o canvas pode ser menor que W×H
