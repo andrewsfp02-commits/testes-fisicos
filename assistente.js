@@ -25,7 +25,10 @@ function logErr(kind,msg,extra={}){
   ls.set(EKEY,ERR);if(kind!=='aviso'&&onNewErr)onNewErr();
 }
 window.addEventListener('error',e=>{
-  if(e.target&&e.target!==window){const s=e.target.src||e.target.href||'';logErr('recurso','Não carregou: '+(s.split('/').pop()||e.target.tagName),{src:s});return}
+  if(e.target&&e.target!==window){const s=e.target.src||e.target.href||'';
+    /* Vídeo/foto escolhido no aparelho (blob:) que o celular não consegue abrir: o app já mostra a orientação (gravar em H.264), então fica só como aviso. */
+    if(/^blob:/.test(s)&&/^(VIDEO|AUDIO|IMG|SOURCE)$/.test(e.target.tagName)){logErr('aviso','Um vídeo ou foto escolhido no aparelho não abriu (formato não suportado pelo celular). O app pediu para gravar de novo em H.264.',{src:'arquivo local'});return}
+    logErr('recurso','Não carregou: '+(s.split('/').pop()||e.target.tagName),{src:s});return}
   logErr('erro',e.message,{src:(e.filename||'').split('/').pop(),line:e.lineno+':'+e.colno,stack:e.error&&e.error.stack});
 },true);
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('erro',(r&&r.message)||String(r),{stack:r&&r.stack})});

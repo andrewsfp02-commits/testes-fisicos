@@ -323,7 +323,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 20/12/2026 (25) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 21/12/2026 (26) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -508,7 +508,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)sto
 
 /* ---------- câmera ---------- */
 let stream=null,loopStop=null;
-function stopCam(){J.run++;if(typeof accOn==='function'&&accOn)accOn();if(loopStop){loopStop();loopStop=null}jv.pause();jv.onended=null;if(jv.src){URL.revokeObjectURL(jv.src);jv.removeAttribute('src');jv.load()}$('#jRe').hidden=true;$('#sOff').hidden=true;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$$('.cam video').forEach(v=>{v.srcObject=null});$('#jGo').textContent='Abrir câmera';$('#sGo').textContent='Abrir câmera';$('#mGo').textContent='Abrir câmera';$('#mShot').disabled=true}
+function stopCam(){J.run++;if(typeof accOn==='function'&&accOn)accOn();if(loopStop){loopStop();loopStop=null}jv.pause();jv.onended=null;if(jv.src){const u=jv.src;jv.onerror=null;jv.removeAttribute('src');jv.load();if(u.startsWith('blob:'))URL.revokeObjectURL(u)}$('#jRe').hidden=true;$('#sOff').hidden=true;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$$('.cam video').forEach(v=>{v.srcObject=null});$('#jGo').textContent='Abrir câmera';$('#sGo').textContent='Abrir câmera';$('#mGo').textContent='Abrir câmera';$('#mShot').disabled=true}
 async function openCam(video,fps=120){
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('sem-camera');
   stopCam();
