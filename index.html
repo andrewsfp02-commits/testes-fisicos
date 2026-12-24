@@ -14,6 +14,7 @@
 <script src="assistente.js"></script>
 <script src="video-rapido.js"></script>
 <script src="salto-chao.js"></script>
+<script src="relatorio-salto.js"></script>
 <script src="ambiente.js"></script>
 <meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Visual monocromático preto e branco, modo claro e escuro, números grandes em fonte condensada, barra de navegação embaixo (Testes, Atletas, Assistente).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,6 +128,7 @@ label.f.inl input{width:116px;flex:none;text-align:center;font-weight:700;font-s
 .cam .empty::before{content:"";width:64px;height:64px;border-radius:50%;flex:none;border:1px solid #ffffff2e;background:#ffffff12 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5e5e5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3.6'/%3E%3C/svg%3E") center/30px no-repeat}
 .cam+.row,#jCamBox>.row{margin-top:12px}
 #jVidOpt label.f,#cVidOpt label.f{flex:1}
+#cRel table{margin:8px 0}#cRel td{padding:9px 8px;vertical-align:top}#cRel td:first-child{width:34%;font-weight:700}#cRel th{padding:12px 8px 6px}#cRel details .note{margin:8px 0}#cRel td.note{font-weight:400}
 #cAtt{margin-top:8px}#cAtt:empty{display:none}#cAtt>table td:first-child{font:800 15px var(--fd);color:var(--mut);width:36px}#cAtt .card table{margin:10px 0;border-radius:12px;overflow:hidden}#cAtt .card td{padding:9px 10px}
 #cShot img{display:block;width:100%;margin-top:12px;border-radius:12px}#cShot .note{margin:6px 0 0}
 #mGo{flex:1 1 100%;white-space:nowrap}#mShot,#medidas label.btn{flex:1}
@@ -415,6 +417,8 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
     <div class="row" id="cAllRow" hidden><button id="cClr">Limpar lista</button></div>
     <details><summary>Como a câmera mede</summary><p class="note">Com o celular rente ao chão, a câmera funciona como um tapete de contato. O app compara cada quadro com o fundo visto durante o voo e acha a sola do tênis no ar. A sola sobe e desce numa parábola: o app ajusta essa parábola aos quadros perto da decolagem e do pouso e acha o instante em que o pé sai e volta ao chão, mesmo entre dois quadros. Altura = g·t²/8, a mesma conta dos tapetes de contato e do app My Jump. Não usa o detector de corpo, então aceita câmera lenta de 120 ou 240 q/s, que é o mais preciso. Em 48 saltos simulados em 3D (de frente e de lado, 30 a 240 q/s), os medidos ficaram a até 3 cm da verdade, quase todos a menos de 1 cm; com o celular deitado e a lente rente ao chão, de −1,3 a +0,3 cm. Quando a parábola não fecha (pé borrado, poucos quadros, sombra forte), o app não dá número. Para a tabela da idade valer, salte e caia do mesmo jeito sempre: mãos no quadril e pernas estendidas no pouso. Com uma perna a conta é a mesma; a assimetria compara a média das duas pernas.</p></details>
   </div>
+  <div class="step"><i>5</i><b>Análise e treino</b></div>
+  <div class="card" id="cRel"></div>
 </section>
 
 <!-- SPRINT -->
@@ -1182,6 +1186,23 @@ function cUniSave(){const q=C.uni;if(!q)return;const all=[...q.D.atts,...q.E.att
     saltos_direita_cm:q.D.v.map(x=>f1(x)).join(' / '),saltos_esquerda_cm:q.E.v.map(x=>f1(x)).join(' / '),variacao_dir_pct:+q.D.cv.toFixed(1),variacao_esq_pct:+q.E.cv.toFixed(1),dois_pes_cm:q.bi?+q.bi.m.toFixed(1):'',
     medida:'tempo de voo, celular no chão',tipo:'uma perna',q_s:Math.round(all[0].fps)||'',metodo:'chão'});
   all.forEach(a=>a.saved=true);for(const t of['D','E']){const k=cSk(t);C.ser[k]=(C.ser[k]||0)+1}cList()}
+/* fase 3: análise com referências e treino de 6 semanas (relatorio-salto.js), pelos resultados salvos do atleta */
+function cRelData(){const a=curA();if(!a)return null;const rs=S.results.filter(r=>r.aid===S.cur&&r.test==='salto'&&r.values&&r.values.metodo==='chão');
+  const bis=rs.filter(r=>r.values.tipo==='dois pés'&&+r.values.media_cm>0),unis=rs.filter(r=>r.values.tipo==='uma perna'&&+r.values.direita_cm>0&&+r.values.esquerda_cm>0);
+  const age=Math.floor(+a.idade)||null,sx=a.sexo,R=age&&(sx==='M'||sx==='F')&&CMJ_REF.find(r=>age>=r[0]&&age<=r[1]);
+  const cls=m=>{if(!R)return null;const mu=sx==='M'?R[2]:R[4],sd=sx==='M'?R[3]:R[5],z=(Math.round(m*10)/10-mu)/sd,c=CLS.find(c=>z>=c[1]&&z<c[2]);
+    return{nivel:c[0],faixa:c[3],z,grupo:`${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')} de ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}`}};
+  const B=bis.at(-1),Bp=bis.at(-2),U=unis.at(-1),Up=unis.at(-2),v=U&&U.values,cvM=v?Math.max(+v.variacao_dir_pct||0,+v.variacao_esq_pct||0):0;
+  return{nome:a.nome,idade:age,sexo:sx,
+    bi:B?{m:+B.values.media_cm,cv:+B.values.variacao_pct||0,date:B.date,cls:cls(+B.values.media_cm)}:null,
+    biPrev:Bp?{m:+Bp.values.media_cm,cv:+Bp.values.variacao_pct||0,date:Bp.date}:null,
+    uni:U?{D:+v.direita_cm,E:+v.esquerda_cm,as:+v.assimetria_pct,nivel:v.assimetria_nivel,cvM,real:v.assimetria_real?v.assimetria_real==='sim':+v.assimetria_pct>cvM,date:U.date}:null,
+    uniPrev:Up?{as:+Up.values.assimetria_pct,date:Up.date}:null}}
+function cRel(){const el=$('#cRel');if(!el)return;if(typeof RS==='undefined'){el.innerHTML='<p class="note">A análise precisa do arquivo relatorio-salto.js: abra o app uma vez com internet.</p>';return}
+  try{el.innerHTML=RS.html(cRelData())}catch(e){el.innerHTML='<p class="note">Não foi possível montar a análise.</p>';console.error(e)}}
+$('#cRel').onclick=e=>{if(e.target.id!=='cRelCopy'||typeof RS==='undefined')return;const t=RS.texto(cRelData()),done=()=>toast('Copiado: cole no WhatsApp ou nas notas');
+  const fb=()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(err){toast('Não foi possível copiar')}x.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()};
 const cSaveBtn=()=>C.res&&C.res.atts.every(a=>a.saved)?'<p class="note">Resultado salvo no histórico do atleta.</p>':'<div class="row"><button class="go" id="cRes">Salvar resultado</button></div>';
 $('#cAtt').onclick=e=>{if(e.target.id==='cUniRes')return cUniSave();if(e.target.dataset.tipo)return cSetTipo(e.target.dataset.tipo);if(e.target.id!=='cRes'||!C.res)return;const q=C.res;
   addResult('salto',`Salto no chão ${f1(q.m)} cm${q.nivel?' · '+q.nivel:''} (média de 3)`,{media_cm:+q.m.toFixed(1),medida:'tempo de voo, celular no chão',tipo:'dois pés',classificacao:q.nivel,grupo:q.grupo,norma:q.norma,saltos_cm:q.v.map(x=>f1(x)).join(' / '),variacao_pct:+q.cv.toFixed(1),voo_media_ms:Math.round(q.atts.reduce((s,a)=>s+a.tf,0)/q.atts.length*1000),q_s:Math.round(q.atts[0].fps)||'',metodo:'chão'});
@@ -1323,7 +1344,7 @@ const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',i
 function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
   $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),r=S.results.filter(r=>r.aid===S.cur&&ks.includes(r.test)).at(-1);e.textContent=r?'Último: '+r.summary.replace(/\s*\(média de 3\)/,''):''});
   const n=S.athletes.length;$('#athCount').textContent=n?n+(n>1?' atletas':' atleta')+(a?' · medindo '+a.nome:''):'';$$('#aList .arow').forEach((r,i)=>r.classList.toggle('on',S.athletes[i]&&S.athletes[i].id===S.cur));const rs=S.results.filter(r=>r.aid===S.cur).slice().reverse();
-  $('#hTb').innerHTML=rs.length?rs.map(r=>`<tr><td class="note">${esc(r.date)}</td><td><b>${esc(TN[r.test]||r.test)}</b><br>${esc(r.summary)}</td><td><button data-rd="${esc(r.id)}" aria-label="Apagar">✕</button></td></tr>`).join(''):`<tr><td class="note">${a?'Sem resultados ainda.':'Escolha um atleta no topo.'}</td></tr>`;renderHero()}
+  $('#hTb').innerHTML=rs.length?rs.map(r=>`<tr><td class="note">${esc(r.date)}</td><td><b>${esc(TN[r.test]||r.test)}</b><br>${esc(r.summary)}</td><td><button data-rd="${esc(r.id)}" aria-label="Apagar">✕</button></td></tr>`).join(''):`<tr><td class="note">${a?'Sem resultados ainda.':'Escolha um atleta no topo.'}</td></tr>`;renderHero();cRel()}
 /* tela inicial: resumo do atleta (só exibição) */
 function renderHero(){const a=curA(),rs=S.results.filter(r=>r.aid===S.cur),last=rs.at(-1);
   $('#hAv').textContent=a?(a.nome.trim()[0]||'?').toUpperCase():'+';$('#hName').textContent=a?a.nome:'Nenhum atleta';$('#hCta').hidden=!!a;
