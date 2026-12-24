@@ -34,7 +34,7 @@ function parse(v){
     else if(hvcC){codec=hevcCodec(v,hvcC.s,fourcc==='hev1'?'hev1':'hvc1');desc=new Uint8Array(v.buffer,v.byteOffset+hvcC.s,hvcC.e-hvcC.s).slice()}
     else throw new Error('formato de vídeo '+fourcc);
     // tabelas de amostras
-    const sz=box('stsz'),fixed=v.getUint32(sz.s+4),n=v.getUint32(sz.s+8),size=new Array(n);for(let i=0;i<n;i++)size[i]=fixed||v.getUint32(sz.s+12+4*i);
+    const sz=box('stsz'),fixed=v.getUint32(sz.s+4),n=v.getUint32(sz.s+8);if(!n)throw new Error('vídeo em fragmentos');const size=new Array(n);for(let i=0;i<n;i++)size[i]=fixed||v.getUint32(sz.s+12+4*i);
     const co=box('stco')||box('co64'),c64=co.type==='co64',nc=v.getUint32(co.s+4),chunk=new Array(nc);for(let i=0;i<nc;i++)chunk[i]=c64?Number(v.getBigUint64(co.s+8+8*i)):v.getUint32(co.s+8+4*i);
     const sc=box('stsc'),nsc=v.getUint32(sc.s+4),offs=new Array(n);let si=0;
     for(let e=0;e<nsc;e++){const f=v.getUint32(sc.s+8+12*e)-1,per=v.getUint32(sc.s+12+12*e),l=e+1<nsc?v.getUint32(sc.s+8+12*(e+1))-1:nc;
