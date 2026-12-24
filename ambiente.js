@@ -290,8 +290,9 @@ function protoPanel(){const box=$('#ambProtoRes');if(!box)return;const pr=st.pr,
   else if(pm&&!pm.person){$('#ambProtoH').textContent=m2(pm.h);$('#ambProtoS').textContent=ptName(pm.o.cls)+' na marca de '+f2(st.protoD,st.protoD%1?1:0)+' m'}
   else{$('#ambProtoH').textContent='—';$('#ambProtoS').textContent=pr.hint||'Aguardando ficar parado na marca…'}
   const cal=Mem.d.cal||[];$('#ambProtoCal').textContent=cal.length?`Lente calibrada com ${cal.length} medida${cal.length>1?'s':''} real${cal.length>1?'is':''} (fator ${f2(Mem.d.fk,3)}).`:'Lente ainda não calibrada: faça 1 vez com uma altura conhecida (abaixo) para ficar no centímetro.';
-  $('#ambProtoReal').placeholder=A?String(A.est):'ex.: 178';$('#ambProtoSave').hidden=!(L&&typeof curA==='function'&&curA());
-  if(L&&typeof curA==='function'&&curA())$('#ambProtoSave').textContent='Salvar como estatura de '+curA().nome}
+  $('#ambProtoReal').placeholder=A?String(A.est):'ex.: 178';const a=appAth();$('#ambProtoSave').hidden=!(L&&a);
+  if(L&&a)$('#ambProtoSave').textContent='Salvar como estatura de '+a.nome}
+const appAth=()=>root.KN?root.KN.curA():null;// atleta em avaliação no app (index.html)
 
 /* altura real conhecida (fita/estadiômetro) → amostra de calibração da lente deste celular */
 function protoCalibrate(real){const L=st.pr.lock||(st.frozen&&st.pr.last);const pm=st.res&&st.res.pm;
@@ -374,22 +375,24 @@ function loop(){if(!st.running)return;st.raf=requestAnimationFrame(loop);
   if(st.protoD){poseTick(t);if(t-(st.pp||0)>400){st.pp=t;protoPanel()}}
   draw(vid,W,H)}
 function msg(t){$('#ambMsg').textContent=t||''}
+let camReq=0;// pedido de câmera que responde depois de sair da tela (ou de um toque duplo) é desligado
 async function openCam(){if(st.stream){stop();return}
-  css();msg('Abrindo câmera…');unfreeze();
-  try{st.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){msg('Sem acesso à câmera. Use "Da galeria".');return}
-  vid.srcObject=st.stream;await vid.play().catch(()=>{});$('#ambEmpty').hidden=true;$('#ambGo').textContent='Fechar câmera';$('#ambFreeze').disabled=false;
+  const my=++camReq;css();msg('Abrindo câmera…');unfreeze();
+  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){if(my===camReq)msg('Sem acesso à câmera. Use "Da galeria".');return}
+  if(my!==camReq){s.getTracks().forEach(t=>t.stop());return}st.stream=s;
+  vid.srcObject=st.stream;await vid.play().catch(()=>{});if(my!==camReq)return;$('#ambEmpty').hidden=true;$('#ambGo').textContent='Fechar câmera';$('#ambFreeze').disabled=false;
   addEventListener('devicemotion',onMotion);st.running=true;loop();
   msg('Carregando a IA…');loadDet(msg).then(()=>msg('')).catch(()=>msg('IA de objetos indisponível agora (sem internet na 1ª vez). As medidas por toque funcionam.'))}
-function stop(){st.running=false;cancelAnimationFrame(st.raf);removeEventListener('devicemotion',onMotion);
+function stop(){camReq++;if(/^Abrindo/.test($('#ambMsg')?.textContent||''))msg('');st.running=false;cancelAnimationFrame(st.raf);removeEventListener('devicemotion',onMotion);
   if(st.stream){st.stream.getTracks().forEach(t=>t.stop());st.stream=null}if(vid)vid.srcObject=null;
   const g=$('#ambGo');if(g)g.textContent='Abrir câmera';const fz=$('#ambFreeze');if(fz)fz.disabled=true}
 function freezeFrom(src,W,H,f35,manualPitch){const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(src,0,0,W,H);
   setK(W,H,f35);if(manualPitch!=null){st.pitchMan=manualPitch;}st.U=curU();
-  st.frozen={c,dets:[],W,H};st.sel=-1;st.manual=[];st.taps=[];$('#ambEmpty').hidden=true;$('#ambPitchRow').hidden=false;
+  const fr=st.frozen={c,dets:[],W,H};st.sel=-1;st.manual=[];st.taps=[];$('#ambEmpty').hidden=true;$('#ambPitchRow').hidden=false;
   $('#ambPitch').value=Math.round(Geo.pitchOf(st.U));$('#ambPitchV').textContent=Math.round(Geo.pitchOf(st.U))+'°';
   recompute();draw(c,W,H);
-  msg('Analisando…');loadDet(msg).then(det=>{try{st.frozen.dets=det.detectForVideo(c,performance.now()+1).detections||[]}catch(e){}
-    recompute();draw(c,W,H);return refinePeople(st.frozen)}).then(()=>{if(!st.frozen)return;recompute();autoLearn();draw(c,W,H);msg(st.res.objs.length?'Toque num objeto para ensinar a medida real':'Nenhum objeto reconhecido: meça por toque')}).catch(()=>msg('IA indisponível: meça por toque'))}
+  msg('Analisando…');loadDet(msg).then(det=>{if(st.frozen!==fr)return;try{fr.dets=det.detectForVideo(c,performance.now()+1).detections||[]}catch(e){}
+    recompute();draw(c,W,H);return refinePeople(fr)}).then(()=>{if(st.frozen!==fr)return;recompute();autoLearn();draw(c,W,H);msg(st.res.objs.length?'Toque num objeto para ensinar a medida real':'Nenhum objeto reconhecido: meça por toque')}).catch(()=>{if(st.frozen===fr)msg('IA indisponível: meça por toque')})}
 /* esqueleto das pessoas na cena congelada (o modelo de pose já vem no app) */
 let poseP=null;
 function poseTs(){return st.pr.poseT=Math.max(st.pr.poseT+1,performance.now())}// modo VIDEO exige tempo sempre crescente
@@ -409,7 +412,7 @@ async function refinePeople(fr){const ps=fr.dets.filter(d=>d.categories[0].categ
     const d=ps.find(d=>{const b=d.boundingBox;return hx>=b.originX&&hx<=b.originX+b.width&&hy>=b.originY&&hy<=b.originY+b.height});
     if(d){d.fix={top:fy-(fy-ey)/0.936,bottom:fy};k++}}
   return k>0}
-function unfreeze(){st.frozen=null;st.pitchMan=null;$('#ambPitchRow').hidden=true}
+function unfreeze(){st.frozen=null;$('#ambFreeze').textContent='Congelar';st.pitchMan=null;$('#ambPitchRow').hidden=true}
 /* aprendizado automático: quando a escala está bem amarrada (altura digitada ou medida ensinada), cada objeto
    coerente vira uma observação de peso pequeno para o tipo dele neste ambiente. */
 function autoLearn(){const R=st.res;if(!R||R.fus.rel>.04)return;let k=0;
@@ -452,7 +455,7 @@ function build(){const sec=$('#ambiente');if(!sec||sec.dataset.ok)return;sec.dat
   $('#ambFreeze').onclick=()=>{if(st.frozen){unfreeze();$('#ambFreeze').textContent='Congelar';st.sel=-1;st.manual=[];msg('');return}freezeFromVideo(null)};
   $('#ambFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;stop();const buf=await f.arrayBuffer(),f35=exif35(buf);
     const img=new Image();img.onload=()=>{const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,1600/Math.max(W,H));
-      freezeFromFile(img,Math.round(W*k),Math.round(H*k),f35)};img.src=URL.createObjectURL(f);e.target.value=''};
+      freezeFromFile(img,Math.round(W*k),Math.round(H*k),f35)};img.onerror=()=>msg('Esta foto não abriu. Use JPG ou PNG.');img.src=URL.createObjectURL(f);e.target.value=''};
   cv.addEventListener('pointerdown',tap);
   sec.querySelectorAll('#ambModes button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.k;st.taps=[];sec.querySelectorAll('#ambModes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     msg(st.mode==='altura'?'Toque no pé da coisa (no chão) e depois no topo':st.mode==='dist'?'Toque em 2 pontos do chão':'Toque num objeto para ensinar a medida real')});
@@ -469,14 +472,15 @@ function build(){const sec=$('#ambiente');if(!sec||sec.dataset.ok)return;sec.dat
     msg(st.protoD?'Marca de '+st.protoD+' m: calcanhares na linha amarela, de frente, braços ao lado do corpo':'')});
   $('#ambProtoCalGo').onclick=()=>{const v=parseFloat(String($('#ambProtoReal').value||$('#ambProtoReal').placeholder).replace(',','.'));if(!(v>0))return;
     if(protoCalibrate(v>10?v/100:v)){$('#ambProtoReal').value='';recompute();learnPanel();protoPanel();if(st.frozen)draw(st.frozen.c,st.frozen.W,st.frozen.H);msg('Lente calibrada. As próximas medidas já saem corrigidas.')}else msg('Espere a medida travar (fique parado na marca) antes de calibrar')};
-  $('#ambProtoSave').onclick=()=>{const L=st.pr.lock,a=typeof curA==='function'&&curA();if(!L||!a)return;const cm=+(L.h*100).toFixed(1);a.est=cm;
-    try{save();if(typeof pAmbSaved==='function')pAmbSaved(cm);else if(typeof syncStat==='function')syncStat();if(typeof addResult==='function')addResult('medidas','altura '+String(cm).replace('.',',')+' cm (câmera a '+st.protoD+' m)',{altura_cm:cm,distancia_m:st.protoD,metodo:'protocolo de distância'})}catch(e){}msg('Estatura salva: '+m2(L.h))};
+  $('#ambProtoSave').onclick=()=>{const L=st.pr.lock,a=appAth();if(!L||!a)return;const cm=+(L.h*100).toFixed(1),[lo,hi]=root.KN.PLIM.alt;
+    if(!(cm>=lo&&cm<=hi)){msg('Altura fora do possível para uma pessoa: confira a distância da marca');return}
+    root.KN.addResult('medidas','altura '+String(cm).replace('.',',')+' cm (câmera a '+st.protoD+' m)',{altura_cm:cm,distancia_m:st.protoD,metodo:'protocolo de distância'});root.KN.ambSaved(cm);msg('Estatura salva: '+m2(L.h))};
   learnPanel()}
 let resetArm=0;function confirmReset(){const b=$('#ambReset');if(Date.now()-resetArm<4000){b.textContent='Apagar aprendizado';return true}resetArm=Date.now();b.textContent='Toque de novo para apagar';setTimeout(()=>b.textContent='Apagar aprendizado',4000);return false}
 function freezeFromFile(img,W,H,f35){freezeFrom(img,W,H,f35,st.pitchMan??0);$('#ambFreeze').textContent='Congelar';$('#ambFreeze').disabled=true}
 
 function onRoute(){if(location.hash==='#ambiente'){build()}else stop()}
-addEventListener('hashchange',onRoute);
+addEventListener('hashchange',onRoute);addEventListener('kinetra:atleta',()=>{if(cv)protoPanel()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',onRoute);else onRoute();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 })(typeof window!=='undefined'?window:globalThis);
