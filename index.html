@@ -1170,14 +1170,15 @@ function cUni(){C.uni=null;const t=C.tipo,o=t==='D'?'E':'D',me=cLeg(t),ot=cLeg(o
   let h=`<p style="margin:0">Perna ${nm(t)}, média dos 3 (${me.v.map(x=>f1(x)).join(' · ')}): <b style="font-size:22px">${f1(me.m)} cm</b>${pc(me.m)} <span class="note">variação ${f1(me.cv)}% (ok)</span></p>`;
   if(!ot.ok)return box(h+`<p class="note" style="margin-top:8px">${ot.n>=3?`A perna ${nm(o)} tem saltos muito diferentes (variação de ${f1(ot.cv)}%): faça mais um com ela.`:`Falta a perna ${nm(o)}${ot.n?` (${ot.n} de 3)`:''} para ver a assimetria.`}</p><div class="row"><button data-tipo="${o}">Medir a perna ${nm(o)}</button></div>`);
   const D=t==='D'?me:ot,E=t==='D'?ot:me,mx=Math.max(D.m,E.m),as=(mx-Math.min(D.m,E.m))/mx*100,c=ASY.find(c=>as>=c[1]&&as<c[2]),forte=D.m>=E.m?'direita':'esquerda';
-  C.uni={D,E,as,nivel:c[0],forte,bi};
+  const cvM=Math.max(D.cv,E.cv),real=as>cvM;C.uni={D,E,as,nivel:c[0],forte,bi,cvM,real};
   return box(`<p style="margin:0">Direita <b>${f1(D.m)} cm</b>${pc(D.m)} · Esquerda <b>${f1(E.m)} cm</b>${pc(E.m)}</p>
     <p style="margin:8px 0">Assimetria: <b style="font-size:22px;color:var(--acc)">${f1(as)}%</b> <b>${c[0]}</b> <span class="note">· perna mais forte: ${as<.05?'nenhuma':forte}</span></p>
+    <p class="note" style="margin:0 0 8px">${real?`Maior que a variação entre os seus saltos (até ${f1(cvM)}%): a diferença é real.`:`Menor que a variação entre os seus saltos (até ${f1(cvM)}%): pode ser só oscilação. Repita o teste em outro dia antes de mudar o treino.`}</p>
     <table><tbody>${ASY.map(k=>`<tr${k===c?' style="background:var(--acc);color:var(--on-acc)"':''}><td>${k[0]}</td><td>${!Number.isFinite(k[1])?'até 3,3%':!Number.isFinite(k[2])?'15% ou mais':f1(k[1]+.05)+' a '+f1(k[2]-.05)+'%'}</td></tr>`).join('')}</tbody></table>
     <p class="note">Assimetria = (maior − menor) ÷ maior. Faixas de Read et al. (J Athl Train, 2021): quartis de 203 jogadores profissionais de futebol no salto com uma perna.${bi?` Salto com os dois pés de referência: ${f1(bi.m)} cm (${bi.de}).`:''}</p>
     ${[D,E].every(L=>L.atts.every(a=>a.saved))?'<p class="note">Resultado salvo no histórico do atleta.</p>':'<div class="row"><button class="go" id="cUniRes">Salvar resultado</button></div>'}`)}
 function cUniSave(){const q=C.uni;if(!q)return;const all=[...q.D.atts,...q.E.atts];
-  addResult('salto',`Salto no chão em uma perna: direita ${f1(q.D.m)} · esquerda ${f1(q.E.m)} cm · assimetria ${f1(q.as)}% (${q.nivel})`,{direita_cm:+q.D.m.toFixed(1),esquerda_cm:+q.E.m.toFixed(1),assimetria_pct:+q.as.toFixed(1),assimetria_nivel:q.nivel,perna_forte:q.as<.05?'':q.forte,norma_assimetria:'Read et al., 2021',
+  addResult('salto',`Salto no chão em uma perna: direita ${f1(q.D.m)} · esquerda ${f1(q.E.m)} cm · assimetria ${f1(q.as)}% (${q.nivel})`,{direita_cm:+q.D.m.toFixed(1),esquerda_cm:+q.E.m.toFixed(1),assimetria_pct:+q.as.toFixed(1),assimetria_nivel:q.nivel,perna_forte:q.as<.05?'':q.forte,assimetria_real:q.real?'sim':'não',norma_assimetria:'Read et al., 2021',
     saltos_direita_cm:q.D.v.map(x=>f1(x)).join(' / '),saltos_esquerda_cm:q.E.v.map(x=>f1(x)).join(' / '),variacao_dir_pct:+q.D.cv.toFixed(1),variacao_esq_pct:+q.E.cv.toFixed(1),dois_pes_cm:q.bi?+q.bi.m.toFixed(1):'',
     medida:'tempo de voo, celular no chão',tipo:'uma perna',q_s:Math.round(all[0].fps)||'',metodo:'chão'});
   all.forEach(a=>a.saved=true);for(const t of['D','E']){const k=cSk(t);C.ser[k]=(C.ser[k]||0)+1}cList()}
