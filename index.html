@@ -16,6 +16,7 @@
 <script src="salto-chao.js"></script>
 <script src="relatorio-salto.js"></script>
 <script src="ambiente.js"></script>
+<script src="treinos.js"></script>
 <meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Visual monocromático preto e branco, modo claro e escuro, números grandes em fonte condensada, barra de navegação embaixo (Testes, Atletas, Assistente).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +58,7 @@ header select option{color:#0a0a0a;background:#fff}
 
 /* ---------- estrutura ---------- */
 main{max-width:960px;margin:0 auto;padding:18px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
-body[data-scr=inicio] main,body[data-scr=atletas] main{padding-bottom:calc(108px + var(--sb))}
+body[data-scr=inicio] main,body[data-scr=treino] main,body[data-scr=atletas] main{padding-bottom:calc(108px + var(--sb))}
 section{display:none;scroll-margin-top:calc(120px + var(--st))}section.on{display:block;animation:in .22s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 h2{font-size:clamp(30px,8.4vw,44px);line-height:.98;letter-spacing:-.005em;margin:4px 0 8px;text-transform:uppercase}
@@ -258,12 +259,12 @@ details>.kv{margin:4px 0 12px}
 
 /* barra de navegação inferior (Testes / Atletas / Assistente) */
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:center;gap:6px;padding:8px calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));background:var(--pan);background:color-mix(in srgb,var(--pan) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line)}
-body[data-scr=inicio] #tabbar,body[data-scr=atletas] #tabbar{display:flex}
+body[data-scr=inicio] #tabbar,body[data-scr=treino] #tabbar,body[data-scr=atletas] #tabbar{display:flex}
 #tabbar a,#tabbar button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:4px 0;border:0;border-radius:16px;background:transparent;color:var(--mut);font:700 12px/1 var(--ff);letter-spacing:.02em;text-decoration:none;box-shadow:none}
 #tabbar .ic{display:grid;place-items:center;width:56px;height:32px;border-radius:999px;transition:background .15s}
 #tabbar svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body[data-scr=inicio] #tabbar [data-tab=inicio],body[data-scr=atletas] #tabbar [data-tab=atletas]{color:var(--ink)}
-body[data-scr=inicio] #tabbar [data-tab=inicio] .ic,body[data-scr=atletas] #tabbar [data-tab=atletas] .ic{background:var(--acc);color:var(--on-acc)}
+body[data-scr=inicio] #tabbar [data-tab=inicio],body[data-scr=treino] #tabbar [data-tab=treino],body[data-scr=atletas] #tabbar [data-tab=atletas]{color:var(--ink)}
+body[data-scr=inicio] #tabbar [data-tab=inicio] .ic,body[data-scr=treino] #tabbar [data-tab=treino] .ic,body[data-scr=atletas] #tabbar [data-tab=atletas] .ic{background:var(--acc);color:var(--on-acc)}
 
 /* ---------- atletas ---------- */
 #aForm{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end;margin:0}
@@ -293,7 +294,7 @@ body[data-scr=inicio] #tabbar [data-tab=inicio] .ic,body[data-scr=atletas] #tabb
 
 /* ---------- avisos ---------- */
 .toast{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);background:var(--acc);color:var(--on-acc);padding:13px 20px;border-radius:999px;font-weight:700;z-index:9;max-width:92vw;display:none;box-shadow:0 12px 30px #00000040}
-body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + var(--sb))}
+body[data-scr=inicio] .toast,body[data-scr=treino] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + var(--sb))}
 #lock{font-family:var(--ff)}#lock .big{font-size:clamp(120px,40vw,200px)}#lockT{font:800 26px/1.2 var(--fd);font-stretch:85%;text-transform:uppercase;letter-spacing:.03em;margin:16px 0}
 
 /* ---------- telas ---------- */
@@ -338,6 +339,9 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
     <a id="hCta" href="#atletas" hidden>Cadastrar atleta</a>
     <div class="stats"><div><b id="stN">0</b><span>Resultados</span></div><div><b id="stLast">—</b><span id="stLastD">Último teste</span></div><div><b id="stAth">0</b><span>Atletas</span></div></div>
   </div>
+  <div class="tiles" style="margin-top:12px">
+    <a class="tile wide" href="#treino"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 9.5v5M6 6.5v11M18 6.5v11M21 9.5v5M6 12h12"/></svg></span><span class="tx"><b id="tTile">Meu treino</b><span id="tTileS">Treino individual montado por um personal</span><em id="tTileE"></em></span></a>
+  </div>
   <div class="sh"><h3>Testes</h3><span>5 protocolos</span></div>
   <div class="tiles">
     <a class="tile feat" href="#salto"><span class="top"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v8M8.5 6.5 12 3l3.5 3.5M4 21h16M8 17.5l4-4 4 4"/></svg></span><span class="tag">Câmera ao vivo</span></span><span class="tx"><b>Salto e alcance</b><span>A câmera detecta chão, voo e alcance</span><em data-last="salto"></em></span><span class="go-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
@@ -354,7 +358,7 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   <div class="tiles">
     <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 25/12/2026 (39) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 26/12/2026 (40) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -547,9 +551,14 @@ body[data-scr=inicio] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + va
   </div>
 </section>
 
+<!-- TREINO INDIVIDUAL (treinos.js): treino = aluno ou lista do personal; aluno = resultados e montagem do treino de um aluno -->
+<section id="treino"><div id="tBox"></div></section>
+<section id="aluno"><div id="uBox"></div></section>
+
 </main>
 <nav id="tabbar" aria-label="Navegação principal">
   <a href="#inicio" data-tab="inicio"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Testes</a>
+  <a href="#treino" data-tab="treino"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9.5v5M6 6.5v11M18 6.5v11M21 9.5v5M6 12h12"/></svg></span>Treino</a>
   <a href="#atletas" data-tab="atletas"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span>Atletas</a>
   <button type="button" data-tab="ax" onclick="var b=document.getElementById('axBtn');if(b)b.click()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h6M9 12.5h4"/></svg></span>Assistente</button>
 </nav>
@@ -576,14 +585,14 @@ try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch(e
     results:(Array.isArray(s.results)?s.results:[]).filter(r=>r&&r.id).map(r=>({...r,date:String(r.date||''),summary:String(r.summary||'')})),cur:s.athletes.some(a=>a&&a.id===s.cur)?s.cur:''}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){setTimeout(()=>toast('Não salvou: a memória do app está cheia. Copie o CSV em Atletas e apague resultados antigos.'),0);return false}};
 const curA=()=>S.athletes.find(a=>a.id===S.cur);
-function addResult(test,summary,values,aid=S.cur){S.results.push({id:uid(),aid,test,date:now(),summary,values});save();renderHist();toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'))}
+function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,date:now(),summary,values};S.results.push(r);save();renderHist();toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'));dispatchEvent(new CustomEvent('kinetra:resultado',{detail:r}))}
 
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas'};
+const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno'};
 function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';closeCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(location.hash.slice(1)))setTimeout(()=>loadPose().catch(()=>{}),300)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});$('#back').onclick=()=>{location.hash='inicio'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});$('#back').onclick=()=>{location.hash=location.hash==='#aluno'?'treino':'inicio'};
 
 /* ---------- câmera ---------- */
 let stream=null,loopStop=null,camReq=0;// camReq: número do último pedido de câmera; um pedido antigo que responde tarde é desligado
@@ -1419,7 +1428,7 @@ $('#hCsv').onclick=()=>{const nm=id=>(S.athletes.find(a=>a.id===id)||{}).nome||'
   const L=[['data','atleta','teste','resumo',...keys].map(q).join(';'),...S.results.map(r=>[r.date,nm(r.aid),TN[r.test]||r.test,r.summary,...keys.map(k=>{const v=r.values?.[k]??'';return typeof v==='number'?String(v).replace('.',','):v})].map(q).join(';'))];// vírgula decimal: o Excel em português lê como número
   copyText(L.join('\n'),()=>toast('CSV copiado'))};
 
-window.KN={curA,addResult,ambSaved:pAmbSaved,PLIM};// o que ambiente.js usa (const daqui de dentro não aparece fora do bloco)
+window.KN={curA,addResult,ambSaved:pAmbSaved,PLIM,S:()=>S,save,uid,now,toast,copyText,TN,aUpdate,relData:cRelData,sync:()=>{renderAth();athSync()}};// o que ambiente.js e treinos.js usam (const daqui de dentro não aparece fora do bloco)
 renderAth();renderHist();syncStat();cSync();$('#cSteps').innerHTML=cSteps();route();
 }
 </script>
