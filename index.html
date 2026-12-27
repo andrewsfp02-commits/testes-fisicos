@@ -11,24 +11,30 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Kinetra · Avaliação física com a câmera do celular</title>
+<script src="figuras.js"></script>
+<script src="resultado.js"></script>
 <script src="assistente.js"></script>
 <script src="video-rapido.js"></script>
 <script src="salto-chao.js"></script>
 <script src="relatorio-salto.js"></script>
 <script src="ambiente.js"></script>
 <script src="treinos.js"></script>
-<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Visual monocromático preto e branco, modo claro e escuro, números grandes em fonte condensada, barra de navegação embaixo (Testes, Atletas, Assistente).">
+<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
-/* ===== Kinetra · interface v21 (monocromática, claro e escuro) ===== */
+/* ===== Kinetra · interface v41 =====
+   Base neutra (claro e escuro) e uma cor por teste, como cartaz de esporte: --c-… = fundo do cartaz (sempre com texto preto);
+   --g-… = a mesma cor nos gráficos, ajustada para cada modo e conferida para daltonismo. O treino é o palco preto da abertura. */
 :root{color-scheme:light dark;
   --bg:light-dark(#f2f2f2,#050505);--pan:light-dark(#ffffff,#131313);--pan2:light-dark(#ebebeb,#1f1f1f);--field:light-dark(#f5f5f5,#1a1a1a);
   --ink:light-dark(#0a0a0a,#f5f5f5);--mut:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#e3e3e3,#252525);--line2:light-dark(#cdcdcd,#3a3a3a);
   --acc:light-dark(#0a0a0a,#f5f5f5);--on-acc:light-dark(#ffffff,#0a0a0a);--acc-soft:light-dark(#ececec,#242424);--segon:light-dark(#ffffff,#3a3a3a);
   --band:#0a0a0a;--hero:light-dark(#0a0a0a,#151515);--heroline:light-dark(#0a0a0a,#2a2a2a);
   --shc:light-dark(#0000000a,#0000);--shc2:light-dark(#00000010,#0000);--sh:0 1px 2px var(--shc),0 10px 30px var(--shc2);
+  --c-salto:#ff7a3d;--c-chao:#ffc53d;--c-sprint:#4da3ff;--c-vv:#2fd6a0;--c-med:#b39bff;
+  --g-salto:light-dark(#e4521b,#f0692c);--g-chao:light-dark(#b87700,#c98d10);--g-sprint:light-dark(#1f78e0,#3f95f5);--g-vv:light-dark(#0c9a6e,#1fae82);--g-med:light-dark(#7a5ae0,#a288f5);
   --r:22px;--r2:16px;
   --ff:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --fd:"Archivo","sans-serif-condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
@@ -44,21 +50,23 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;color:var(--ink);
   padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));min-height:calc(62px + var(--st));
   background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
-header h1{flex:1;margin:0 0 0 2px;font-size:22px;line-height:1.1;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{flex:1;margin:0 0 0 2px;font-size:clamp(17px,5.6vw,22px);line-height:1.1;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-scr=inicio] header h1{letter-spacing:.16em;font-size:21px}
 .mark{display:none;width:34px;height:34px;flex:none}
 #back[hidden]~.mark{display:block}
 .mark rect{fill:var(--acc)}.mark path{fill:none;stroke:var(--on-acc);stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}.mark circle{fill:var(--on-acc)}
 #back{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
 #back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-header select{appearance:none;-webkit-appearance:none;min-height:44px;max-width:min(46vw,260px);flex:0 1 auto;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:700;text-overflow:ellipsis;padding:0 38px 0 42px;
-  background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-5 14.5-5 16 0'/%3E%3C/svg%3E") no-repeat 13px 50%/19px}
-header select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-5 14.5-5 16 0'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:13px 50%,right 13px center;background-size:19px,18px}
+/* escolha do atleta: o seletor do celular fica por cima da foto (transparente) */
+#athSel{appearance:none;-webkit-appearance:none;position:absolute;right:calc(8px + var(--sr));bottom:5px;width:54px;height:52px;min-height:0;padding:0;border:0;opacity:0;cursor:pointer;z-index:2}
+#chAv{position:relative;width:44px;height:44px;font-size:19px;background:var(--acc);color:var(--on-acc);margin-left:2px}
+#chAv::after{content:"";position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;border:2px solid var(--bg);background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/11px no-repeat}
+#athSel:focus-visible~#chAv{outline:3px solid var(--acc);outline-offset:2px}
 header select option{color:#0a0a0a;background:#fff}
 
 /* ---------- estrutura ---------- */
 main{max-width:960px;margin:0 auto;padding:18px calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
-body[data-scr=inicio] main,body[data-scr=treino] main,body[data-scr=atletas] main{padding-bottom:calc(108px + var(--sb))}
+body[data-tab] main{padding-bottom:calc(108px + var(--sb))}
 section{display:none;scroll-margin-top:calc(120px + var(--st))}section.on{display:block;animation:in .22s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 h2{font-size:clamp(30px,8.4vw,44px);line-height:.98;letter-spacing:-.005em;margin:4px 0 8px;text-transform:uppercase}
@@ -214,57 +222,102 @@ details>.kv{margin:4px 0 12px}
 #iRule{margin:10px 0 0}
 
 /* ---------- início ---------- */
-.home-h{margin:6px 2px 16px}
-.home-h small{display:block;margin-top:10px;font:500 15px/1.4 var(--ff);letter-spacing:0;text-transform:none;color:var(--mut)}
-.hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;border:1px solid var(--heroline);border-radius:26px;padding:20px 18px 6px;box-shadow:0 18px 40px light-dark(#00000026,#0000)}
-.hero .arc{position:absolute;right:-30px;top:-14px;width:230px;height:150px;fill:none;stroke:#ffffff2b;stroke-width:1.6;stroke-dasharray:2 7;stroke-linecap:round;pointer-events:none}
-.hero .arc circle{fill:#fff;stroke:none;opacity:.85}
+@keyframes sobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pula{0%{transform:scale(.7)}100%{transform:none}}
+@keyframes conta{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+.oi{margin:2px 2px 14px}
+.oi h2{margin:0;text-transform:none;font-size:clamp(30px,8.6vw,42px);letter-spacing:-.012em;line-height:1.02;overflow-wrap:anywhere}
+.oi p{margin:6px 0 0;font-size:16px;line-height:1.4;color:var(--mut)}
+/* quadro preto da nota: um anel com um arco por qualidade */
+.hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;border:1px solid var(--heroline);border-radius:26px;padding:18px;box-shadow:0 18px 40px light-dark(#00000026,#0000)}
 .eyebrow{margin:0 0 12px;font:700 11.5px var(--ff);letter-spacing:.16em;text-transform:uppercase;color:#a8a8a8}
-.who{display:flex;align-items:center;gap:14px;position:relative}
-.who .av{width:54px;height:54px;font-size:24px;background:#fff;color:#0a0a0a}
-.who>div{display:flex;flex-direction:column;min-width:0}
-.who b{font:800 30px/1 var(--fd);font-stretch:78%;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who span{font-size:14px;color:#bdbdbd;margin-top:4px}
-#hCta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:#0a0a0a;font-weight:700;text-decoration:none}
-.stats{position:relative;background:var(--hero);display:grid;grid-template-columns:repeat(3,1fr);margin:18px -18px 0;border-top:1px solid #ffffff1f}
-.stats div{padding:14px 14px 14px 18px;display:flex;flex-direction:column;gap:3px}
-.stats div+div{border-left:1px solid #ffffff1f}
-.stats b{font-size:30px;line-height:1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.stats span{font:600 11px/1.3 var(--ff);letter-spacing:.08em;text-transform:uppercase;color:#a8a8a8}
+.hl{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13.5px;color:#bdbdbd}
+.hl b{color:#fff;font-weight:700;font-size:15px}.anel a{position:absolute;inset:0;border-radius:50%}
+.hl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hg{display:grid;grid-template-columns:minmax(0,156px) minmax(0,1fr);gap:18px;align-items:center;margin:14px 0 4px}
+.anel{position:relative;aspect-ratio:1}
+.anel svg{display:block;width:100%;height:100%;overflow:visible}
+.anel path{fill:none;stroke-linecap:round;stroke-width:11}
+.anel .t{stroke:#ffffff1f}.anel .t.f{stroke:#ffffff3d;stroke-width:2.4;stroke-dasharray:.1 5.4}
+.anel .v{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.anel .m{stroke:#0a0a0a;stroke-width:2;stroke-linecap:butt;opacity:.55}
+.anel div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 26px}
+.anel div b{font:800 clamp(44px,14vw,58px)/.86 var(--fd);font-stretch:75%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.anel div span{margin-top:6px;font:600 11.5px/1.2 var(--ff);color:#bdbdbd}
+.hq{display:grid;gap:0}
+.hq a{display:flex;align-items:center;gap:9px;min-height:40px;text-decoration:none;color:#fff;border-top:1px solid #ffffff17}
+.hq a:first-child{border-top:0}
+.hq i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hq span{flex:1;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}
+.hq b{font:800 23px/1 var(--fd);font-stretch:78%;font-variant-numeric:tabular-nums}
+.hq em{font:600 13px var(--ff);color:#bdbdbd;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffffff4d}
+.hq a.vz i{background:transparent;box-shadow:inset 0 0 0 1.5px #ffffff73}
+.hm{margin:12px 0 0;font-size:14.5px;line-height:1.42;color:#dcdcdc}
+.hm b{color:#fff}
+#hCta{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:50px;padding:0 18px;border-radius:15px;background:#fff;color:#0a0a0a;font-weight:700;text-decoration:none;text-align:center;transition:transform .1s}
+#hCta:active{transform:scale(.98)}
+#hCta svg,.tt svg,.tcard svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* cartazes dos testes */
+.testes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tt{position:relative;display:flex;flex-direction:column;min-height:226px;border-radius:var(--r);overflow:hidden;background:var(--c);color:#0a0a0a;text-decoration:none;transition:transform .14s;box-shadow:0 8px 22px color-mix(in srgb,var(--c) 26%,transparent)}
+.tt:active{transform:scale(.975)}
+.tt canvas{display:block;width:100%;height:136px}
+.tt .tx{display:flex;flex-direction:column;gap:3px;padding:10px 14px 13px;flex:1;min-width:0}
+.tt .tx>b{font:800 21px/1.02 var(--fd);font-stretch:80%;text-transform:uppercase;letter-spacing:.005em}
+.nw{white-space:nowrap}
+.tt .tx>span{font-size:13.5px;line-height:1.3;color:#0a0a0ac9}
+.tt em{margin-top:auto;padding-top:7px;font-style:normal;font-size:13.5px;line-height:1.25;font-weight:600;display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 7px}
+.tt em:empty{display:none}
+.tt em b{font:800 26px/1 var(--fd);font-stretch:78%;font-variant-numeric:tabular-nums}
+.tt.g{grid-column:1/-1;min-height:0}
+.tt.g canvas{height:clamp(196px,54vw,300px)}
+.tt.g .tx{padding:8px 18px 18px;padding-right:86px}
+.tt.g .tx>b{font-size:clamp(26px,8.1vw,34px);line-height:.98}
+.tt.g .tx>span{font-size:15px}
+.tt.g em{font-size:15px;padding-top:9px}.tt.g em b{font-size:32px}
+.tt .vai{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:50%;background:#0a0a0a;color:var(--c);display:grid;place-items:center}
+.tt .vai svg{width:22px;height:22px}
+/* o treino é o palco da abertura do app: preto, luz de cima e metal */
+.palco{position:relative;overflow:hidden;color:#fff;border-radius:26px;isolation:isolate;border:1px solid transparent;
+  background:linear-gradient(#0d0d0e,#070708) padding-box,linear-gradient(160deg,#f4f4f6 0%,#6f7278 22%,#c9ccd2 38%,#3b3d42 60%,#aeb2b9 82%,#54575d 100%) border-box}
+.palco::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(#0000,#0000),conic-gradient(from 166deg at 50% -30%,#0000 0deg,#ffffff24 14deg,#0000 28deg),conic-gradient(from 138deg at 14% -34%,#0000 0deg,#ffffff1c 13deg,#0000 26deg),conic-gradient(from 196deg at 86% -34%,#0000 0deg,#ffffff1c 13deg,#0000 26deg);
+  -webkit-mask:linear-gradient(#000 8%,#0000 94%);mask:linear-gradient(#000 8%,#0000 94%)}
+.metal{background:linear-gradient(178deg,#fff 12%,#c4c7cd 46%,#80848b 58%,#eceef1 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tcard{display:flex;align-items:center;margin-top:26px;min-height:200px;text-decoration:none;transition:transform .14s}
+.tcard:active{transform:scale(.985)}
+.tcard canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.tcard .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 0 22px 18px;width:58%}
+.tcard small{font:700 11.5px var(--ff);letter-spacing:.14em;text-transform:uppercase;color:#a8abb1}
+.tcard .tx>b{font:800 clamp(27px,8vw,34px)/.98 var(--fd);font-stretch:78%;text-transform:uppercase}
+.tcard .tx>span{font-size:14.5px;line-height:1.4;color:#d0d2d6}
+.tcard em{font-style:normal;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;margin-top:4px;color:#fff}
+.tcard em:empty{display:none}
+/* ferramentas: linhas simples */
 .tiles{display:grid;grid-template-columns:1fr;gap:10px}
-.tile{position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:14px 16px;border-radius:var(--r);background:var(--pan);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;transition:transform .12s}
+.tile{position:relative;display:flex;align-items:center;gap:14px;min-height:78px;padding:12px 16px;border-radius:var(--r);background:var(--pan);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;transition:transform .12s}
 .tile:active{transform:scale(.985)}
-.tile .ti{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--pan2);color:var(--ink)}
-.tile svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile .ti{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--pan2);color:var(--ink)}
+.tile svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile .tx{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-.tile b{font:800 22px/1.05 var(--fd);font-stretch:80%;text-transform:uppercase;letter-spacing:.01em}
-.tile b .nw{white-space:nowrap}
+.tile b{font:800 20px/1.05 var(--fd);font-stretch:80%;text-transform:uppercase;letter-spacing:.01em}
 .tile .tx>span{font-size:14px;line-height:1.35;color:var(--mut)}
-.tile em{font-style:normal;font:700 12.5px/1.35 var(--ff);margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--pan2);color:var(--ink);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tile em:empty{display:none}
+.tile em{font-style:normal;font-size:14px;line-height:1.35;color:var(--mut)}.tile em:empty{display:none}
 .tile::after{content:"";flex:none;width:22px;height:22px;background:currentColor;opacity:.45;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-.tile.feat{flex-direction:column;align-items:stretch;min-height:200px;padding:18px;background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
-.tile.feat .ti{background:color-mix(in srgb,var(--on-acc) 14%,transparent);color:var(--on-acc)}
-.tile.feat .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.tile.feat .tag{font:700 11.5px var(--ff);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--on-acc) 35%,transparent)}
-.tile.feat .tx{margin-top:auto;padding-top:22px}
-.tile.feat b{font-size:34px}
-.tile.feat .tx>span{color:color-mix(in srgb,var(--on-acc) 72%,transparent);font-size:15px}
-.tile.feat em{background:color-mix(in srgb,var(--on-acc) 14%,transparent);color:var(--on-acc)}
-.tile.feat::after{position:absolute;right:18px;bottom:20px;width:46px;height:46px;opacity:1;background:var(--on-acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='white'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='white'/%3E%3C/svg%3E") center/contain no-repeat}
-.tile.feat .go-ic{position:absolute;right:18px;bottom:20px;width:46px;height:46px;display:grid;place-items:center;z-index:1;color:var(--acc)}
-.tile.feat .go-ic svg{width:22px;height:22px;stroke-width:2.6}
-.tile.feat .tx{padding-right:56px}
+/* entrada em sequência, uma vez por abertura da tela */
+#inicio.on>*{animation:sobe .5s both cubic-bezier(.2,.8,.2,1)}
+#inicio.on>:nth-child(2){animation-delay:.05s}#inicio.on>:nth-child(3){animation-delay:.1s}#inicio.on>:nth-child(4){animation-delay:.14s}#inicio.on>:nth-child(n+5){animation-delay:.2s}
 #ver{margin:22px 2px 0;font-size:13px}
 
-/* barra de navegação inferior (Testes / Atletas / Assistente) */
+/* barra de navegação inferior (Testes / Resultados / Treino / Atletas) */
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:center;gap:6px;padding:8px calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));background:var(--pan);background:color-mix(in srgb,var(--pan) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line)}
-body[data-scr=inicio] #tabbar,body[data-scr=treino] #tabbar,body[data-scr=atletas] #tabbar{display:flex}
+body[data-tab] #tabbar{display:flex}
 #tabbar a,#tabbar button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:4px 0;border:0;border-radius:16px;background:transparent;color:var(--mut);font:700 12px/1 var(--ff);letter-spacing:.02em;text-decoration:none;box-shadow:none}
 #tabbar .ic{display:grid;place-items:center;width:56px;height:32px;border-radius:999px;transition:background .15s}
 #tabbar svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body[data-scr=inicio] #tabbar [data-tab=inicio],body[data-scr=treino] #tabbar [data-tab=treino],body[data-scr=atletas] #tabbar [data-tab=atletas]{color:var(--ink)}
-body[data-scr=inicio] #tabbar [data-tab=inicio] .ic,body[data-scr=treino] #tabbar [data-tab=treino] .ic,body[data-scr=atletas] #tabbar [data-tab=atletas] .ic{background:var(--acc);color:var(--on-acc)}
+#tabbar [aria-current]{color:var(--ink)}
+#tabbar [aria-current] .ic{background:var(--acc);color:var(--on-acc);animation:pula .38s cubic-bezier(.3,1.6,.5,1)}
 
 /* ---------- atletas ---------- */
 #aForm{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end;margin:0}
@@ -294,13 +347,13 @@ body[data-scr=inicio] #tabbar [data-tab=inicio] .ic,body[data-scr=treino] #tabba
 
 /* ---------- avisos ---------- */
 .toast{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);background:var(--acc);color:var(--on-acc);padding:13px 20px;border-radius:999px;font-weight:700;z-index:9;max-width:92vw;display:none;box-shadow:0 12px 30px #00000040}
-body[data-scr=inicio] .toast,body[data-scr=treino] .toast,body[data-scr=atletas] .toast{bottom:calc(92px + var(--sb))}
+body[data-tab] .toast{bottom:calc(92px + var(--sb))}
 #lock{font-family:var(--ff)}#lock .big{font-size:clamp(120px,40vw,200px)}#lockT{font:800 26px/1.2 var(--fd);font-stretch:85%;text-transform:uppercase;letter-spacing:.03em;margin:16px 0}
 
 /* ---------- telas ---------- */
-@media(max-width:460px){header{flex-wrap:wrap;row-gap:8px}header select{order:9;flex:1 1 100%;max-width:none;min-height:44px}}
-@media(max-width:360px){#ambProtoD button{font-size:13px;padding:0 4px}#ambProtoD button[data-d="0"]{flex:1.5}main{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}.card{padding:14px}button,.btn{padding:0 12px}.tile{padding:12px}.tile .ti{width:46px;height:46px}.tile b{font-size:20px}.stats div{padding:12px 12px}.stats b{font-size:26px}.stats{margin:16px -18px 0}label.f.inl input{width:96px}.hero{padding:18px 18px 4px}}
-@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tile.feat{grid-column:1/-1;min-height:220px}.tile:not(.feat):not(.wide){flex-direction:column;align-items:flex-start;min-height:190px}.tile:not(.feat):not(.wide)::after{position:absolute;right:16px;top:18px}.tile:not(.feat):not(.wide) .tx{margin-top:auto}.tile.wide{grid-column:1/-1}.home-h{max-width:640px}}
+@media(max-width:360px){#ambProtoD button{font-size:13px;padding:0 4px}#ambProtoD button[data-d="0"]{flex:1.5}main{padding-left:calc(12px + var(--sl));padding-right:calc(12px + var(--sr))}.card{padding:14px}button,.btn{padding:0 12px}label.f.inl input{width:96px}
+  .tile{padding:12px}.hg{grid-template-columns:112px minmax(0,1fr);gap:12px}.anel div{padding:0 14px}.anel div b{font-size:38px}.anel div span{font-size:10.5px;margin-top:4px}.hq a{gap:7px}.hq span{font-size:13px}.hq b{font-size:20px}.hq em{font-size:12.5px}.tt .tx{padding:9px 11px 12px}.tt .tx>b{font-size:19px}}
+@media(min-width:700px){.testes{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hg{grid-template-columns:200px minmax(0,1fr);gap:34px}.anel div b{font-size:72px}.hq a{min-height:48px}.tcard{min-height:250px}.tcard .tx{padding-left:28px}#hCta{max-width:360px}}
 @media(orientation:landscape) and (max-height:500px){header{min-height:calc(50px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 50px)}.cam .empty{min-height:220px}}
 /* Intro de abertura (Convergência): uma vez por abertura do app; toca em 2x, sem pular */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
@@ -327,38 +380,32 @@ body[data-scr=inicio] .toast,body[data-scr=treino] .toast,body[data-scr=atletas]
     if(!b||fim){done();return}
     v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.defaultPlaybackRate=2;v.playbackRate=2;
     v.play().then(function(){v.playbackRate=2}).catch(function(){v.muted=true;v.playbackRate=2;return v.play()}).catch(done)}).catch(done)})();</script>
-<header><button id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 7.8v16.4M20.2 10.6l-6.4 6 7.4 7.6"/><circle cx="23.2" cy="7.9" r="2.5"/></svg><h1 id="ttl">Kinetra</h1><select id="athSel" aria-label="Atleta"></select></header>
+<header><button id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 7.8v16.4M20.2 10.6l-6.4 6 7.4 7.6"/><circle cx="23.2" cy="7.9" r="2.5"/></svg><h1 id="ttl">Kinetra</h1><select id="athSel" aria-label="Atleta em avaliação"></select><i class="av" id="chAv" aria-hidden="true">+</i></header>
 <main>
 
 <section id="inicio">
-  <h2 class="home-h">Mede. Compara. Evolui.<small>Avaliação física com a câmera do celular</small></h2>
+  <div class="oi"><h2><span id="oiH">Olá</span><span id="hName"></span></h2><p id="oiP">Avaliação física com a câmera do celular.</p></div>
   <div class="hero" id="hero">
-    <svg class="arc" viewBox="0 0 230 150" aria-hidden="true"><path d="M8 150C60 -10 170 -10 222 150"/><circle cx="115" cy="31" r="4"/></svg>
-    <p class="eyebrow">Atleta em avaliação</p>
-    <div class="who"><i class="av" id="hAv" aria-hidden="true">+</i><div><b id="hName">Nenhum atleta</b><span id="hMeta">Escolha no topo ou cadastre em Atletas</span></div></div>
-    <a id="hCta" href="#atletas" hidden>Cadastrar atleta</a>
-    <div class="stats"><div><b id="stN">0</b><span>Resultados</span></div><div><b id="stLast">—</b><span id="stLastD">Último teste</span></div><div><b id="stAth">0</b><span>Atletas</span></div></div>
+    <div class="hl"><b id="hTit">Nota geral</b><span id="hMeta"></span></div>
+    <div class="hg"><div class="anel" id="hAnel"></div><div class="hq" id="hQual"></div></div>
+    <p class="hm" id="hMsg" hidden></p>
+    <a id="hCta" href="#atletas"><span>Cadastrar atleta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
-  <div class="tiles" style="margin-top:12px">
-    <a class="tile wide" href="#treino"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 9.5v5M6 6.5v11M18 6.5v11M21 9.5v5M6 12h12"/></svg></span><span class="tx"><b id="tTile">Meu treino</b><span id="tTileS">Treino individual montado por um personal</span><em id="tTileE"></em></span></a>
+  <div class="sh"><h3>Testes</h3><span>com a câmera do celular</span></div>
+  <div class="testes">
+    <a class="tt g" href="#salto" style="--c:var(--c-salto)"><canvas data-fig="salto" aria-hidden="true"></canvas><span class="tx"><b>Salto e alcance</b><span>De frente para a câmera, 3 saltos</span><em data-last="salto"></em></span><span class="vai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="tt" href="#chao" style="--c:var(--c-chao)"><canvas data-fig="chao" aria-hidden="true"></canvas><span class="tx"><b>Salto no chão</b><span>Dois pés e uma perna</span><em data-last="chao"></em></span></a>
+    <a class="tt" href="#sprint" style="--c:var(--c-sprint)"><canvas data-fig="sprint" aria-hidden="true"></canvas><span class="tx"><b>Sprint</b><span>Câmera na linha de chegada</span><em data-last="sprint"></em></span></a>
+    <a class="tt" href="#intermitente" style="--c:var(--c-vv)"><canvas data-fig="vaivem" aria-hidden="true"></canvas><span class="tx"><b>Vai e vem e <span class="nw">Yo-Yo</span></b><span>Bipes, nível e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
+    <a class="tt" href="#medidas" style="--c:var(--c-med)"><canvas data-fig="medidas" aria-hidden="true"></canvas><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
   </div>
-  <div class="sh"><h3>Testes</h3><span>5 protocolos</span></div>
-  <div class="tiles">
-    <a class="tile feat" href="#salto"><span class="top"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3v8M8.5 6.5 12 3l3.5 3.5M4 21h16M8 17.5l4-4 4 4"/></svg></span><span class="tag">Câmera ao vivo</span></span><span class="tx"><b>Salto e alcance</b><span>A câmera detecta chão, voo e alcance</span><em data-last="salto"></em></span><span class="go-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="tile wide" href="#chao"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2.5 20.5h19"/><rect x="3" y="15" width="7" height="3.6" rx="1.2"/><path d="M15.5 13V6.5M12.8 9.2l2.7-2.7 2.7 2.7"/></svg></span><span class="tx"><b>Salto no chão</b><span>Celular no chão, encostado na parede: tapete de contato</span></span></a>
-    <a class="tile" href="#sprint"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 14V10.5M10 3h4M12 3v4M18.5 6.5l1.5-1.5"/></svg></span><span class="tx"><b>Sprint</b><span>Câmera na linha de chegada</span><em data-last="sprint"></em></span></a>
-    <a class="tile" href="#intermitente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 8.5h15M15.5 5 19 8.5 15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19"/></svg></span><span class="tx"><b>Shuttle e <span class="nw">Yo-Yo</span></b><span>Bipes e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
-    <a class="tile" href="#medidas"><span class="ti"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4"/></svg></span><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
-  </div>
+  <a class="palco tcard" href="#treino"><canvas data-fig="treino" aria-hidden="true"></canvas><span class="tx"><small>Treino individual</small><b id="tTile" class="metal">Meu treino</b><span id="tTileS">Feito em cima dos seus resultados</span><em id="tTileE"></em></span></a>
   <div class="sh"><h3>Ferramentas</h3></div>
   <div class="tiles">
-    <a class="tile wide" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>A IA mede altura, tamanho e distância de tudo</span></span></a>
+    <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
+    <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
   </div>
-  <div class="sh"><h3>Equipe</h3></div>
-  <div class="tiles">
-    <a class="tile wide" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e histórico</span><em id="athCount"></em></span></a>
-  </div>
-  <p class="note" id="ver">Versão 26/12/2026 (40) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 27/12/2026 (41) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -551,6 +598,10 @@ body[data-scr=inicio] .toast,body[data-scr=treino] .toast,body[data-scr=atletas]
   </div>
 </section>
 
+<!-- RESULTADOS (resultado.js): resultados = perfil do atleta; resultado/<id> = um resultado em detalhe -->
+<section id="resultados"><div id="pfBox"></div></section>
+<section id="resultado"><div id="rBox"></div></section>
+
 <!-- TREINO INDIVIDUAL (treinos.js): treino = aluno ou lista do personal; aluno = resultados e montagem do treino de um aluno -->
 <section id="treino"><div id="tBox"></div></section>
 <section id="aluno"><div id="uBox"></div></section>
@@ -558,9 +609,9 @@ body[data-scr=inicio] .toast,body[data-scr=treino] .toast,body[data-scr=atletas]
 </main>
 <nav id="tabbar" aria-label="Navegação principal">
   <a href="#inicio" data-tab="inicio"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Testes</a>
+  <a href="#resultados" data-tab="resultados"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></span>Resultados</a>
   <a href="#treino" data-tab="treino"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 9.5v5M6 6.5v11M18 6.5v11M21 9.5v5M6 12h12"/></svg></span>Treino</a>
   <a href="#atletas" data-tab="atletas"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span>Atletas</a>
-  <button type="button" data-tab="ax" onclick="var b=document.getElementById('axBtn');if(b)b.click()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h6M9 12.5h4"/></svg></span>Assistente</button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <div id="lock" hidden style="position:fixed;inset:0;z-index:20;background:#0a0a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + var(--st)) calc(24px + var(--sr)) calc(24px + var(--sb)) calc(24px + var(--sl));touch-action:none"><div class="big" id="lockN" style="color:#fff">5</div><p id="lockT"></p><p class="note" style="color:#bdbdbd">Para cancelar, segure o dedo na tela por 2 segundos.</p></div>
@@ -588,11 +639,15 @@ const curA=()=>S.athletes.find(a=>a.id===S.cur);
 function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,date:now(),summary,values};S.results.push(r);save();renderHist();toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'));dispatchEvent(new CustomEvent('kinetra:resultado',{detail:r}))}
 
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Shuttle e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno'};
-function route(){const h=location.hash.slice(1),t=T[h]?h:'inicio';$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;$('#ttl').textContent=T[t];$('#back').hidden=t==='inicio';closeCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
+const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
+const ABAS=['inicio','resultados','treino','atletas'],tela=()=>{const h=location.hash.slice(1).split('/')[0];return T[h]?h:'inicio'};// a rota pode ter um id: #resultado/<id>
+let volta='resultados';// de onde veio quem abriu um resultado
+function route(){const t=tela(),aba=ABAS.includes(t);$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;if(aba)document.body.dataset.tab=t;else document.body.removeAttribute('data-tab');
+  $$('#tabbar a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(t!=='resultado')volta=t;
+  $('#ttl').textContent=T[t];$('#back').hidden=aba;closeCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
 if('scrollRestoration'in history)history.scrollRestoration='manual';
-addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(location.hash.slice(1)))setTimeout(()=>loadPose().catch(()=>{}),300)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});$('#back').onclick=()=>{location.hash=location.hash==='#aluno'?'treino':'inicio'};
+addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(tela()))setTimeout(()=>loadPose().catch(()=>{}),300)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});$('#back').onclick=()=>{const t=tela();location.hash=t==='aluno'?'treino':t==='resultado'?volta:'inicio'};
 
 /* ---------- câmera ---------- */
 let stream=null,loopStop=null,camReq=0;// camReq: número do último pedido de câmera; um pedido antigo que responde tarde é desligado
@@ -1414,21 +1469,25 @@ $('#aList').onclick=e=>{if(e.target.dataset.ed){aEdit(e.target.dataset.ed);scrol
   const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';if(aEd===id)aEdit('');I.sel.delete(id);save();renderAth();athSync()};
 const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2'};
 function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
-  $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),r=S.results.filter(r=>r.aid===S.cur&&ks.includes(r.test)).at(-1);e.textContent=r?'Último: '+r.summary.replace(/\s*\(média de 3\)/,''):''});
-  const n=S.athletes.length;$('#athCount').textContent=n?n+(n>1?' atletas':' atleta')+(a?' · medindo '+a.nome:''):'';$$('#aList .arow').forEach((r,i)=>r.classList.toggle('on',S.athletes[i]&&S.athletes[i].id===S.cur));const rs=S.results.filter(r=>r.aid===S.cur).slice().reverse();
+  $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),chao=r=>r.test==='salto'&&(r.values||{}).metodo==='chão',r=S.results.filter(r=>r.aid===S.cur&&(ks.includes('chao')?chao(r):ks.includes(r.test)&&!chao(r))).at(-1);
+    e.innerHTML=!r?'':window.RES&&RES.ultimo?RES.ultimo(r,a):esc(r.summary.replace(/\s*\(média de 3\)/,''))});
+  const n=S.athletes.length;$('#athCount').textContent=n?n+(n>1?' atletas cadastrados':' atleta cadastrado'):'';$$('#aList .arow').forEach((r,i)=>r.classList.toggle('on',S.athletes[i]&&S.athletes[i].id===S.cur));const rs=S.results.filter(r=>r.aid===S.cur).slice().reverse();
   $('#hTb').innerHTML=rs.length?rs.map(r=>`<tr><td class="note">${esc(r.date)}</td><td><b>${esc(TN[r.test]||r.test)}</b><br>${esc(r.summary)}</td><td><button data-rd="${esc(r.id)}" aria-label="Apagar">✕</button></td></tr>`).join(''):`<tr><td class="note">${a?'Sem resultados ainda.':'Escolha um atleta no topo.'}</td></tr>`;renderHero();cRel()}
-/* tela inicial: resumo do atleta (só exibição) */
-function renderHero(){const a=curA(),rs=S.results.filter(r=>r.aid===S.cur),last=rs.at(-1);
-  $('#hAv').textContent=a?(a.nome.trim()[0]||'?').toUpperCase():'+';$('#hName').textContent=a?a.nome:'Nenhum atleta';$('#hCta').hidden=!!a;
-  $('#hMeta').textContent=a?([a.idade&&a.idade+' anos',a.sexo,a.est&&a.est+' cm',a.massa&&a.massa+' kg'].filter(Boolean).join(' · ')||'Complete o cadastro em Atletas'):'Escolha no topo ou cadastre em Atletas';
-  $('#stN').textContent=rs.length;$('#stAth').textContent=S.athletes.length;$('#stLast').textContent=last?(TN[last.test]||last.test):'—';
-  $('#stLastD').textContent=last&&/^\d{4}-\d\d-\d\d/.test(last.date)?'Em '+last.date.slice(8,10)+'/'+last.date.slice(5,7):'Último teste'}
+/* tela inicial: saudação e quadro de notas (resultado.js). Sem o arquivo, fica só o nome */
+function renderHero(){const a=curA();$('#chAv').textContent=a?(a.nome.trim()[0]||'?').toUpperCase():'+';
+  $('#hMeta').textContent=a?[a.idade&&a.idade+' anos',a.sexo,a.est&&f1(+a.est,a.est%1?1:0)+' cm',a.massa&&f1(+a.massa,a.massa%1?1:0)+' kg'].filter(Boolean).join(' · '):'';
+  if(window.RES&&RES.inicio)RES.inicio();else{$('#oiH').textContent=a?'Olá, '+a.nome:'Olá';$('#hCta').hidden=!!a}figuras()}
+/* atletas em movimento nos cartazes dos testes (figuras.js); a altura do salto é a do último resultado */
+const CORES={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vaivem:'#2fd6a0',medidas:'#b39bff',treino:'#0d0d0e'};
+function figuras(){if(!window.FIG)return;const u=(f,k)=>{const r=S.results.filter(r=>r.aid===S.cur&&r.test==='salto'&&f(r.values||{})&&+(r.values||{})[k]>0).at(-1);return r?+r.values[k]:0};
+  const V={salto:u(v=>v.metodo!=='chão','media_cm'),chao:u(v=>v.metodo==='chão','media_cm')};
+  $$('canvas[data-fig]').forEach((c,i)=>{const k=c.dataset.fig,g=c.closest('.tt.g'),o={c:CORES[k],v:V[k]||0,rot:false,pe:g?16:k==='treino'?20:10,laco:c.hasAttribute('data-laco'),atraso:Math.min(i,4)*.35,...(k==='treino'?{escuro:true,fx:.8,topo:18}:{})};if(c._fg)c._fg.muda(o);else c._fg=FIG.vivo(c,k,o)})}
 $('#hTb').onclick=e=>{const id=e.target.dataset.rd;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Apagar?';return}S.results=S.results.filter(r=>r.id!==id);save();renderHist()};
 $('#hCsv').onclick=()=>{const nm=id=>(S.athletes.find(a=>a.id===id)||{}).nome||'',q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',keys=[...new Set(S.results.flatMap(r=>Object.keys(r.values||{})))];
   const L=[['data','atleta','teste','resumo',...keys].map(q).join(';'),...S.results.map(r=>[r.date,nm(r.aid),TN[r.test]||r.test,r.summary,...keys.map(k=>{const v=r.values?.[k]??'';return typeof v==='number'?String(v).replace('.',','):v})].map(q).join(';'))];// vírgula decimal: o Excel em português lê como número
   copyText(L.join('\n'),()=>toast('CSV copiado'))};
 
-window.KN={curA,addResult,ambSaved:pAmbSaved,PLIM,S:()=>S,save,uid,now,toast,copyText,TN,aUpdate,relData:cRelData,sync:()=>{renderAth();athSync()}};// o que ambiente.js e treinos.js usam (const daqui de dentro não aparece fora do bloco)
+window.KN={NORM:{CMJ_REF,CLS,SARGENT,SNIV,ASY},vo2,tela,editar:id=>{const f=()=>{aEdit(id);scrollTo(0,0)};if(tela()==='atletas')f();else{addEventListener('hashchange',f,{once:true});location.hash='atletas'}},curA,addResult,ambSaved:pAmbSaved,PLIM,S:()=>S,save,uid,now,toast,copyText,TN,aUpdate,relData:cRelData,sync:()=>{renderAth();athSync()}};// o que ambiente.js e treinos.js usam (const daqui de dentro não aparece fora do bloco)
 renderAth();renderHist();syncStat();cSync();$('#cSteps').innerHTML=cSteps();route();
 }
 </script>

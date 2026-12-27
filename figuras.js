@@ -81,14 +81,14 @@ function atleta(g,m,p,x,y,o={}){const J=ossos(p),q=[x,y-J.base],E=v=>[m.x(q[0]+v
     g.fillStyle=o.pontos;for(const k of['p1','t1','j1','q','o','e1','m1']){const v=V(k);g.beginPath();g.arc(v[0],v[1],Math.max(1.5,m.s*.015),0,7);g.fill()}}
   return{mao:E(J.d1),quadril:E(J.q),ombro:E(J.o),cabeca:h,pe:E(J.p1),J}}
 
-/* atleta de frente (medidas): ab = abertura dos braços em graus a partir de baixo (90 = na horizontal) */
-function frente(g,m,x,y,ab,o={}){const E=v=>[m.x(x+v[0]),m.y(y+v[1])];E.s=m.s;const c=o.cor||'#0a0a0a',q=.53,om=.812;g.fillStyle=c;
+/* atleta de frente (medidas): ab = abertura dos braços em graus a partir de baixo (90 = na horizontal); o.bra = braço em relação ao comum */
+function frente(g,m,x,y,ab,o={}){const E=v=>[m.x(x+v[0]),m.y(y+v[1])];E.s=m.s;const c=o.cor||'#0a0a0a',q=.53,om=.812,bk=o.bra||1;g.fillStyle=c;
   for(const d of[-1,1]){g.beginPath();cadeia(g,E,[[[d*.05,q-.01],.056],[[d*.06,q-.12],.05],[[d*.064,.33],.036],[[d*.065,.286],.0325],[[d*.069,.21],.0375],[[d*.067,.12],.026],[[d*.066,.05],.0185]]);cadeia(g,E,[[[d*.069,.032],.0195],[[d*.088,.0145],.0145]]);g.fill()}
   // tronco: contorno desenhado de um lado e espelhado
   const T=[[.026,.9],[.028,.868],[.06,.85],[.112,.832],[.128,.8],[.116,.74],[.104,.69],[.088,.625],[.09,.58],[.106,.53],[.104,.49]];g.beginPath();
   const v0=E([0,.9]);g.moveTo(...v0);const liga=A=>{for(let i=1;i<A.length-1;i++){const a=E(A[i]),b=E([(A[i][0]+A[i+1][0])/2,(A[i][1]+A[i+1][1])/2]);g.quadraticCurveTo(a[0],a[1],b[0],b[1])}const z=E(A.at(-1));g.lineTo(...z)};
   liga([[0,.9],...T]);liga(T.map(v=>[-v[0],v[1]]).reverse());g.closePath();g.fill();
-  const M=[];for(const d of[-1,1]){const a=ab*RAD,s=l=>[d*Math.sin(a)*l,-Math.cos(a)*l],O=[d*.104,om-.012],e=[O[0]+s(L.ua)[0],O[1]+s(L.ua)[1]],p=[e[0]+s(L.fa)[0],e[1]+s(L.fa)[1]],k=[p[0]+s(L.ha+.02)[0],p[1]+s(L.ha+.02)[1]];
+  const M=[];for(const d of[-1,1]){const a=ab*RAD,s=l=>[d*Math.sin(a)*l,-Math.cos(a)*l],O=[d*.104,om-.012],e=[O[0]+s(L.ua*bk)[0],O[1]+s(L.ua*bk)[1]],p=[e[0]+s(L.fa*bk)[0],e[1]+s(L.fa*bk)[1]],k=[p[0]+s((L.ha+.02)*bk)[0],p[1]+s((L.ha+.02)*bk)[1]];
     g.beginPath();cadeia(g,E,[[O,.036],[entre(O,e,.45),.031],[e,.0235],[entre(e,p,.3),.026],[p,.0145]]);cadeia(g,E,[[p,.0145],[entre(p,k,.5),.0185],[k,.012]]);g.fill();M.push(E(k),E(e),E(O))}
   if(o.pano){g.fillStyle=o.pano;g.beginPath();const S=[[0,.6],[.094,.6],[.108,.53],[.122,.375],[.018,.375],[0,.47],[-.018,.375],[-.122,.375],[-.108,.53],[-.094,.6]];S.forEach((v,i)=>{const e=E(v);i?g.lineTo(e[0],e[1]):g.moveTo(e[0],e[1])});g.closePath();g.fill();g.fillStyle=c}
   const h=E([0,.937]);g.beginPath();g.ellipse(h[0],h[1],.048*m.s,.062*m.s,0,0,7);g.fill();
@@ -161,13 +161,16 @@ const CENA={
     for(const a of[12,38,64])frente(g,m,0,0,a,{cor:tinta(o.c,INK,.1+.08*u)});const F=frente(g,m,0,0,mix(12,90,u),{cor:INK,pano:LUZ,pontos:LUZ});
     const v=entra(t,.7,.6)*(1-entra(t,3.4,.5));if(v>0){const ye=y0-S*.93;g.globalAlpha=v;cota(g,mix(x-S*.1,x-S*.505,v),ye,x-S*.1,ye);cota(g,x+S*.1,ye,mix(x+S*.1,x+S*.505,v),ye);const xa=x-S*.36;cota(g,xa,y0-1,xa,mix(y0,y0-S*.66,v));g.globalAlpha=1}}},
   /* treino: levantamento terra, da barra no chão até em pé */
-  treino:{dur:3.6,ini:1.45,ciclo:1,des(g,w,h,t,o){t=t%3.6;const y0=h-(o.pe??18),S=(y0-(o.topo??16))/1.03,x=o.cx??w/2,N=o.escuro,est=N?estiloN:estilo(o.c),base=N?'#0f0f0f':o.c,ec=k=>N?{cor:tinta(base,LUZ,k),longe:tinta(base,LUZ,k*.6)}:eco(base,k),y=o.anel||(N?'#f5f5f5':INK);
+  treino:{dur:3.6,ini:1.45,ciclo:1,des(g,w,h,t,o){t=t%3.6;const y0=h-(o.pe??18),S=(y0-(o.topo??16))/1.03,x=w*(o.fx??.5),N=o.escuro,est=N?estiloN:estilo(o.c),base=N?'#0f0f0f':o.c,ec=k=>N?{cor:tinta(base,LUZ,k),longe:tinta(base,LUZ,k*.6)}:eco(base,k),y=o.anel||(N?'#f5f5f5':INK);
     chao(g,w,y0,N?'#4a4a4a':INK);const des=(q,e,k)=>{const p=quadros(TERRA,q),J=ossos(p),m=mapa(S,x-J.t1[0]*S,y0),R=atleta(g,m,p,0,0,e),a=J.m1,b=J.d1,c=[m.x((a[0]+b[0])/2),m.y((a[1]+b[1])/2-J.base)],r=S*.136;c[1]=Math.min(c[1],y0-r+1);
       if(!k){g.strokeStyle=e.cor;g.lineWidth=S*.03;g.beginPath();g.arc(c[0],c[1],r-S*.015,0,7);g.stroke();return}
       g.fillStyle=N?'#0f0f0f':INK;g.globalAlpha=N?.55:.32;g.beginPath();g.arc(c[0],c[1],r,0,7);g.fill();g.globalAlpha=1;g.strokeStyle=y;g.lineWidth=S*.034;g.beginPath();g.arc(c[0],c[1],r-S*.017,0,7);g.stroke();g.lineWidth=S*.008;g.beginPath();g.arc(c[0],c[1],r*.52,0,7);g.stroke();g.fillStyle=y;g.beginPath();g.arc(c[0],c[1],S*.026,0,7);g.fill()};
     for(const q of[.1,.62,1.3])des(q,ec(.13));des(t,est,1)}}
 };
 Object.assign(POSE,{terra:P({tr:67,hd:42,t1:76,s1:-15,t2:72,s2:-17,u1:-4,a1:-4,u2:-4,a2:-4}),joelho:P({tr:52,hd:30,t1:44,s1:-6,t2:41,s2:-8,u1:-6,a1:-6,u2:-6,a2:-6}),coxa:P({tr:30,hd:16,t1:24,s1:-6,t2:21,s2:-8,u1:-2,a1:-2,u2:-2,a2:-2}),topo:P({tr:-1,hd:0,t1:1,s1:-1,t2:-3,s2:-5,u1:14,a1:14,u2:12,a2:12})});
+const uma={u1:-34,a1:42,u2:-30,a2:44};
+Object.assign(POSE,{uPe:P({...uma,tr:3,t1:5,s1:-4,t2:12,s2:-76,f2:14}),uFundo:P({...uma,tr:31,hd:14,t1:60,s1:-31,t2:26,s2:-84,f2:6,u1:-12,a1:70,u2:-8,a2:74}),uSai:P({...uma,tr:5,t1:5,s1:-7,f1:38,t2:16,s2:-72,f2:18}),uVoo:P({...uma,tr:2,t1:2,s1:-4,f1:20,t2:8,s2:-80,f2:10})});
+const UMA=[[0,'uPe'],[.25,'uPe'],[.6,'uFundo'],[.86,'uSai'],[1.1,'uVoo'],[1.6,'uVoo']];
 const TERRA=[[0,'terra'],[.2,'terra'],[.72,'joelho'],[1.02,'coxa'],[1.35,'topo'],[2.0,'topo'],[2.4,'coxa'],[2.8,'joelho'],[3.35,'terra'],[3.6,'terra']];
 
 /* ---------- vida na tela ----------
@@ -195,6 +198,6 @@ function vivo(el,tipo,o={}){if(!el||!el.getContext)return null;const C=typeof ti
   return{muda(n){Object.assign(q.o,n);if(q.vis)pinta(q)},toca(){q.t=q.t0;q.toca=!calmo();if(!q.toca)q.t=q.t1;pinta(q);acorda()},solta(){solta(q)}}}
 if(root.document){document.addEventListener('visibilitychange',()=>{if(!document.hidden){ult=0;acorda()}});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const q of vivos)if(q.vis&&!q.toca)pinta(q)})}
 
-const API={L,POSE,CENA,vivo,calmo,atleta,frente,corre,quadros,mapa,ossos,SALTO,QUAD,T0,T1,arco,lim,mix,suave,entra,elo,tinta,cota,rotulo,caminho,estilo,estiloN,eco,chao};
+const API={L,POSE,CENA,vivo,calmo,atleta,frente,corre,quadros,mapa,ossos,SALTO,QUAD,UMA,T0,T1,arco,lim,mix,suave,entra,elo,tinta,cota,rotulo,caminho,estilo,estiloN,eco,chao};
 root.FIG=API;
 })(window);

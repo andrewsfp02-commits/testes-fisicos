@@ -269,5 +269,5 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement
   addEventListener('kinetra:atleta',()=>{form=false;ses=0;render()});
   addEventListener('kinetra:resultado',e=>{render();oferece(e)});
   render()});
-window.TREINO={codifica,decodifica,msgAluno,msgPersonal,render,SERV};// usado nos testes
+window.TREINO={codifica,decodifica,msgAluno,msgPersonal,render,papel,SERV};// usado nos testes
 })();

@@ -12,7 +12,7 @@ const EKEY='ftlab.assist.err',SEEN='ftlab.assist.seen',SND='ftlab.assist.som';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const screen=()=>location.hash.slice(1)||'inicio';
+const screen=()=>location.hash.slice(1).split('/')[0]||'inicio';
 
 /* ---------- 1. Registro de erros (começa antes do app carregar) ---------- */
 const ERR=ls.get(EKEY,[]);let onNewErr=null;
