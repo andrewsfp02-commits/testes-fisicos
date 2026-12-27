@@ -23,11 +23,11 @@ const umaPerna=()=>{const b=$('#cTipo [aria-pressed=true]');return!!b&&b.dataset
 /* a cena ocupa a direita; o chão atravessa a capa inteira */
 const aoLado=(C,q=.41)=>({...C,des(g,w,h,t,o){const x=w*(w>560?.5:w<330?q+.06:q);root.FIG.chao(g,w,h-(o.pe??18));g.save();g.translate(x,0);C.des(g,w-x,h,t,o);g.restore()}});
 function ultimo(k){const R=root.RES,a=root.KN&&KN.curA();if(!a||!R||!R.ler)return null;const L=KN.S().results;
-  for(let i=L.length-1;i>=0;i--){if(L[i].aid!==a.id)continue;const o=R.ler(L[i],a);if(o.rota===k&&o.t!=='solto'&&(k!=='chao'||(o.t==='uni')===umaPerna()))return o}return null}
+  for(let i=L.length-1;i>=0;i--){if(L[i].aid!==a.id)continue;const o=R.ler(L[i],a);if(o.rota===k&&o.t!=='solto'&&(o.t!=='med'||o.h||o.e||o.al)&&(k!=='chao'||(o.t==='uni')===umaPerna()))return o}return null}
 function texto(k){const C=CAPAS[k],B=$('#'+k+' .capa .cx');if(!B)return;const o=ultimo(k),R=root.RES;
   if(!o||!R.curto){const t=k==='chao'&&umaPerna()?['Uma perna','3 saltos com cada perna. O app compara as duas.']:[C.tit,C.diz];B.innerHTML=`<strong class="p">${t[0]}</strong><span>${t[1]}</span>`;return}
-  const med=o.t==='med',[n,un]=med?[String(Math.round(o.h||o.e||o.al)),'cm']:R.curto(o),alvo=med?'':R.alvo(o),nivel=med&&o.h&&o.e?`Envergadura ${Math.round(o.e)} cm`:o.nivel,quem=root.TREINO&&TREINO.papel()==='personal'?esc(String(o.a.nome).trim().split(/\s+/)[0]):'Último';
-  B.innerHTML=`<a href="#resultado/${encodeURIComponent(o.r.id)}"><small>${quem}${o.dia?', '+o.dia:''}</small><strong${n.length>5?' class="q"':''}>${esc(n)}<i>${esc(un)}</i></strong>${nivel?`<b>${esc(nivel.replace(' (acima da média)',''))}</b>`:''}</a>${alvo?`<em>Meta: ${esc(alvo)}</em>`:med&&o.al?`<em>Alcance em pé ${(o.al/100).toFixed(2).replace('.',',')} m</em>`:''}`}
+  const med=o.t==='med',[n,un]=med?[String(Math.round(o.h||o.e||o.al)),'cm']:R.curto(o),alvo=med?'':R.alvo(o),nivel=med?o.h&&o.e?`Envergadura ${Math.round(o.e)} cm`:o.h?'Altura':o.e?'Envergadura':'Alcance em pé':o.nivel,quem=root.TREINO&&TREINO.papel()==='personal'?esc(String(o.a.nome).trim().split(/\s+/)[0]):'Último';
+  B.innerHTML=`<a href="#resultado/${encodeURIComponent(o.r.id)}"><small>${quem}${o.dia?', '+o.dia:''}</small><strong${n.length>5?' class="q"':''}>${esc(n)}<i>${esc(un)}</i></strong>${nivel?`<b>${esc(nivel.replace(' (acima da média)',''))}</b>`:''}</a>${alvo?`<em>Meta: ${esc(alvo)}</em>`:med&&o.al&&(o.h||o.e)?`<em>Alcance em pé ${(o.al/100).toFixed(2).replace('.',',')} m</em>`:''}`}
 function capas(){for(const k in CAPAS){const s=doc.getElementById(k);if(!s||$('.capa',s))continue;const C=CAPAS[k],d=doc.createElement('div');d.className='capa';
     s.style.setProperty('--c',`var(--c-${C.cor})`);s.style.setProperty('--g',`var(--g-${C.cor})`);
     d.innerHTML=`<canvas aria-hidden="true"></canvas><div class="cx"></div><button type="button">${k==='chao'?'Passo a passo':PLAY+'Como fazer'}</button>`;

@@ -8,6 +8,7 @@ App de celular para testes físicos: salto e alcance com câmera ao vivo (MediaP
 - `capas.js` põe a capa colorida em cada tela de teste (último resultado, próxima meta, como fazer) e o desenho do que a câmera precisa ver.
 - Cores: cada teste tem a sua, igual em todas as telas. Salto e alcance laranja, Salto no chão amarelo, Sprint azul, Vai e vem verde, Altura e envergadura roxo. Texto nunca usa a cor do teste.
 - Se algum desses arquivos não carregar (primeira abertura sem internet, por exemplo), os testes continuam funcionando.
+- `archivo.woff2` é a fonte Archivo (The Archivo Project Authors, licença SIL OFL 1.1 em `archivo-OFL.txt`), só com letras latinas. Vai junto para o visual ser o mesmo sem internet.
 - `mp/` contém o MediaPipe Tasks Vision 0.10.21 (Apache 2.0) e o modelo pose_landmarker_lite.
 - `assistente.js` é o assistente do app (ícone de balão no topo): tira dúvidas sem internet, mostra demonstrações animadas de cada teste antes de aplicar, registra erros e confere câmera, detector e dados, e abre um pedido no GitHub (issue com título `[App] ...`) para o Claude corrigir e publicar em main.
 - `video-rapido.js` lê o vídeo do salto em sequência com o decodificador do celular (WebCodecs) e entrega cada quadro reduzido (lado maior 1024 px). O app analisa ~12 quadros/s com o atleta parado e todos os quadros perto de cada salto. Se o celular não tiver WebCodecs ou não ler o formato, o app usa a leitura compatível (pula de quadro em quadro no vídeo).

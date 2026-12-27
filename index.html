@@ -21,10 +21,9 @@
 <script src="ambiente.js"></script>
 <script src="treinos.js"></script>
 <meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}/* vai junto com o app: o visual é o mesmo sem internet */
 /* ===== Kinetra · interface v41 =====
    Base neutra (claro e escuro) e uma cor por teste, como cartaz de esporte: --c-… = fundo do cartaz (sempre com texto preto);
    --g-… = a mesma cor nos gráficos, ajustada para cada modo e conferida para daltonismo. O treino é o palco preto da abertura. */
@@ -602,11 +601,11 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
   <div id="hTb"></div>
   <div class="row"><button id="hCsv">Copiar tudo (CSV)</button></div>
 </section>
-<section id="resultado"><div id="rBox"></div></section>
+<section id="resultado"><div id="rBox"><p class="card">Esta parte não carregou. Feche o app e abra de novo com internet.</p></div></section>
 
 <!-- TREINO INDIVIDUAL (treinos.js): treino = aluno ou lista do personal; aluno = resultados e montagem do treino de um aluno -->
-<section id="treino"><div id="tBox"></div></section>
-<section id="aluno"><div id="uBox"></div></section>
+<section id="treino"><div id="tBox"><p class="card">Esta parte não carregou. Feche o app e abra de novo com internet.</p></div></section>
+<section id="aluno"><div id="uBox"><p class="card">Esta parte não carregou. Feche o app e abra de novo com internet.</p></div></section>
 
 </main>
 <nav id="tabbar" aria-label="Navegação principal">
