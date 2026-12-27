@@ -644,11 +644,12 @@ const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+enco
 /* ---------- navegação ---------- */
 const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
 const ABAS=['inicio','resultados','treino','atletas'],tela=()=>{const h=location.hash.slice(1).split('/')[0];return T[h]?h:'inicio'};// a rota pode ter um id: #resultado/<id>
-let volta='resultados';// de onde veio quem abriu um resultado
+let volta='resultados',rotaAnt='';// volta: de onde veio quem abriu um resultado
 // título comprido encolhe até caber; em tela muito estreita quebra em duas linhas
 function ttlFit(){const h=$('#ttl'),cabe=()=>h.scrollWidth<=h.clientWidth;h.style.cssText='';for(let f=21;f>15&&!cabe();f--)h.style.fontSize=f+'px';if(!cabe())h.style.cssText='font-size:16px;line-height:1.05;white-space:normal'}
 if(document.fonts)document.fonts.addEventListener('loadingdone',ttlFit);addEventListener('resize',ttlFit);
-function route(){const t=tela(),aba=ABAS.includes(t);$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;if(aba)document.body.dataset.tab=t;else document.body.removeAttribute('data-tab');
+function route(){const t=tela(),aba=ABAS.includes(t),base=location.hash.split('/').slice(0,2).join('/'),mesma=t==='resultado'&&base===rotaAnt;rotaAnt=base;if(mesma)return;// abriu ou fechou o cartão: continua no mesmo ponto da tela
+  $$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;if(aba)document.body.dataset.tab=t;else document.body.removeAttribute('data-tab');
   $$('#tabbar a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(t!=='resultado')volta=t;
   $('#ttl').textContent=T[t];ttlFit();
   $('#back').hidden=aba;if(t==='sprint')sTab();closeCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
