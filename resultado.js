@@ -90,12 +90,13 @@ function ler(r,a){const v=r.values||{},t=tipoDe(r),p=posicao(r,a),o={r,a,t,v,p,c
     Object.assign(o,{nome:'Salto em uma perna',x:as,txt:f1(as),un:'% de diferença',D,E,as,cv,real,i:iUni(as),nivel:'Diferença '+NIVU[iUni(as)].toLowerCase(),nota:notaUni(as),fraca:D===E?'':D>E?'esquerda':'direita',rota:'chao'})}
   else if(t==='sprint')Object.assign(o,{nome:'Sprint'+(+v.distancia_m>0?` de ${f1(v.distancia_m,+v.distancia_m%1?1:0)} m`:''),x:+v.tempo_s,txt:+v.tempo_s>0?f1(v.tempo_s,2):'—',un:'s',d:+v.distancia_m,kmh:+v.tempo_s>0&&+v.distancia_m>0?v.distancia_m/v.tempo_s*3.6:NaN,nivel:p?p.n[p.i]:'',nota:p&&p.nota,rota:'sprint'});
   else if(t==='vo2')Object.assign(o,{nome:{leger:'Vai e vem de 20 m',ir1:'Yo-Yo nível 1',ir2:'Yo-Yo nível 2'}[r.test],x:+v.vo2max,txt:+v.vo2max>0?f1(v.vo2max):'—',un:'ml/kg/min',est:/^\d+\.\d+$/.test(v.nivel||'')?v.nivel.split('.').map(Number):null,dist:+v.distancia_m||0,nivel:p?p.n[p.i]:'',nota:p&&p.nota,rota:'intermitente'});
-  else if(t==='med'){const h=+v.altura_cm,e=+v.envergadura_cm,al=+v.alcance_em_pe_cm||+v.alcance_cm;Object.assign(o,{nome:'Altura e envergadura',h,e,al,x:h||e||al,txt:f1(h||e||al,h||e?1:0),un:'cm',nivel:'',rota:'medidas'})}
-  else{const s=+v.salto_alcance_cm||+v.salto_cm||0;Object.assign(o,{nome:'Um salto',x:s,txt:s?f1(s,+v.salto_alcance_cm?0:1):'—',un:'cm',nivel:'',rota:'salto'})}
+  else if(t==='med'){const h=+v.altura_cm,e=+v.envergadura_cm,al=+v.alcance_em_pe_cm||+v.alcance_cm;Object.assign(o,{nome:h&&e?'Altura e envergadura':h?'Altura':e?'Envergadura':'Alcance em pé',h,e,al,x:h||e||al,txt:f1(h||e||al,h||e?1:0),un:'cm',nivel:'',rota:'medidas'})}
+  else{const s=+v.salto_alcance_cm||+v.salto_cm||+v.altura_cm||+v.voo_cm||0;/* altura_cm: altura do salto nas primeiras versões */Object.assign(o,{nome:'Um salto',x:s,txt:s?f1(s,+v.salto_alcance_cm?0:1):'—',un:'cm',nivel:'',rota:'salto'})}
   o.dia=/^\d{4}-\d\d-\d\d/.test(r.date)?r.date.slice(8,10)+'/'+r.date.slice(5,7):'';return o}
 /* resultados que dá para comparar com este: mesma medida, mesma distância, mesmo protocolo */
 const chave=r=>{const v=r.values||{},t=tipoDe(r);return[r.test,t,t==='cmj'?noChao(r):'',t==='sprint'?Math.round(+v.distancia_m||0):''].join('|')};
-const serie=(r,L)=>{const k=chave(r);return L.filter(q=>q.aid===r.aid&&chave(q)===k&&tipoDe(q)!=='solto')};
+const tem=r=>{const v=r.values||{},t=tipoDe(r);return t==='sprint'?+v.tempo_s>0:t==='vo2'?+v.vo2max>0:t!=='solto'};// parou antes do primeiro nível: sem número para comparar
+const serie=(r,L)=>{const k=chave(r);return L.filter(q=>q.aid===r.aid&&chave(q)===k&&tem(q))};
 
 /* as quatro qualidades do atleta, com a medida mais recente de cada uma */
 const QUAL=[['pot','Potência','salto','salto'],['vel','Velocidade','sprint','sprint'],['res','Resistência','vv','intermitente'],['equ','Equilíbrio','chao','chao']];
@@ -279,7 +280,8 @@ function frase(o){const{V,v,seu}=voz(o),p=o.p,M=meta(o);
   if(o.t==='uni'){const d=Math.abs(o.D-o.E),f=o.fraca==='esquerda'?'direita':'esquerda';return!o.fraca?[`${cx(seu('salto',0))} é igual nas duas pernas.`,'Continue medindo as duas a cada 8 semanas.']
     :o.real?[`${cx(seu('perna '+f,1))} salta ${f1(d)} cm mais que a ${o.fraca}.`,o.i>=2?'É uma diferença que vale a pena treinar.':'É uma diferença comum entre atletas.']
     :['As duas pernas saltam quase igual.',`A diferença de ${f1(d)} cm cabe na oscilação de um salto para o outro.`]}
-  if(o.t==='med'){const d=Math.round(o.e-o.h);return[o.h&&o.e?d>0?`Os braços abertos passam a altura em ${d} cm.`:d<0?`Os braços abertos ficam ${-d} cm abaixo da altura.`:'Os braços abertos têm a mesma medida da altura.':'Medida salva no cadastro.','A altura é a régua da câmera em todos os saltos.']}
+  if(o.t==='med'){const d=Math.round(o.e-o.h);return[o.h&&o.e?d>0?`Os braços abertos passam a altura em ${d} cm.`:d<0?`Os braços abertos ficam ${-d} cm abaixo da altura.`:'Os braços abertos têm a mesma medida da altura.':'Medida salva no histórico.',o.h?'A altura é a régua da câmera em todos os saltos.':o.e?'Meça também a altura para comparar os braços com o corpo.':'O salto e alcance conta a partir daqui.']}
+  if(o.t==='vo2'&&!(o.x>0)&&!o.est)return['O teste parou antes do primeiro nível.','Faça de novo e siga os bipes até onde der.'];
   if(o.t==='solto')return['Um salto só ainda não dá classificação.','Faça os 3 saltos do protocolo e salve a média.'];
   if(!p){const id=idadeDe(o.a);if(!o.a)return['Resultado salvo sem atleta.','Com nome, idade e sexo, o app mostra onde ele fica.'];if(!id||!o.a.sexo)return['Falta pouco para saber onde este resultado fica.','Complete idade e sexo no cadastro.'];
     return o.t==='sprint'?[`${V} fez uma média de ${f1(o.kmh)} km/h.`,`Não há tabela publicada para ${f1(o.d,o.d%1?1:0)} m nesta idade. Com ${id<18?20:30} m, o app classifica.`]:['Resultado salvo no histórico.','Não há tabela publicada para esta idade. Compare com os seus próprios resultados.']}
@@ -292,10 +294,11 @@ function frase(o){const{V,v,seu}=voz(o),p=o.p,M=meta(o);
 
 /* o que os números querem dizer: número grande e uma frase */
 const PROF={cmj:34.8,uni:17.4};// 203 jogadores profissionais de futebol, Read et al., 2021
-function achados(o){const v=o.v,a=o.a||{},id=idadeDe(a),{V}=voz(o),A=[],ad=(n,u,t,d)=>A.push({n,u,t,d}),voo=(+v.voo_media_ms||0)/1000,homem=a.sexo==='M'&&id>=18&&id<=35;
+function achados(o){const v=o.v,a=o.a||{},id=idadeDe(a),{V}=voz(o),A=[],ad=(n,u,t,d)=>A.push({n,u,t,d}),voo=(+v.voo_media_ms||+v.voo_ms||0)/1000,homem=a.sexo==='M'&&id>=18&&id<=35;
   const ar=()=>{if(voo>.1)ad(f1(voo,2),'s','No ar',`${V} sai do chão a ${f1(9.81*voo/2*3.6,0)} km/h.`)},cv=()=>{if(v.saltos_cm&&+v.variacao_pct>=0)ad(f1(v.variacao_pct),'%','Variação entre os saltos',`Foram ${esc(lista(v.saltos_cm).replace(/,(?=\d)/g,'\u2060,'))} cm. Quanto mais parecidos, mais confiável é a média.`)};
   if(o.t==='sa'){const al=alcance(o);if(al){const mx=Math.round(al+o.x),M=marcos(o),ab=M.filter(m=>m[0]<=mx).at(-1),ac=M.find(m=>m[0]>mx);
       ad(f1(mx/100,2),'m','Ponto mais alto',[ab&&`Passa ${mx-ab[0]} cm ${ab[2]} (${f1(ab[0]/100,2)} m).`,ac&&`${falta(ac[0]-mx,ac[0]-mx)} cm para chegar ${ac[2].replace(/^da /,'à ').replace(/^do /,'ao ')} (${f1(ac[0]/100,2)} m).`].filter(Boolean).join(' '))}ar();cv()}
+  if(o.t==='solto')ar();
   if(o.t==='cmj'){ar();if(homem){const d=o.x-PROF.cmj;ad(f1(PROF.cmj),'cm','Futebol profissional',`É a média de 203 jogadores neste mesmo salto. ${Math.abs(d)<.3?`${V} está igual.`:`${V} está ${f1(Math.abs(d))} cm ${d>0?'acima':'abaixo'}.`}`)}cv()}
   if(o.t==='uni'){const b=+v.dois_pes_cm;if(b>0)ad(f1((o.D+o.E)/b*100,0),'%','As duas pernas somadas',`Direita ${f1(o.D)} e esquerda ${f1(o.E)} cm, contra ${f1(b)} cm com os dois pés juntos.`);
     if(homem)ad(f1(PROF.uni),'cm','Futebol profissional',`É a média de 203 jogadores em uma perna. ${V} faz ${f1(Math.max(o.D,o.E))} cm na perna mais forte.`);
@@ -314,7 +317,7 @@ function achados(o){const v=o.v,a=o.a||{},id=idadeDe(a),{V}=voz(o),A=[],ad=(n,u,
 const sec=(t,x='')=>`<div class="sh"><h3>${t}</h3>${x}</div>`,ini=r=>r.date.slice(8,10)+'/'+r.date.slice(5,7)+'/'+r.date.slice(0,4);
 const PES='<svg viewBox="0 0 26 82" aria-hidden="true"><circle cx="13" cy="6.6" r="5.6"/><path d="M7 14.6h12a3.6 3.6 0 0 1 3.6 3.6v20a2 2 0 0 1-4 0V21h-.9v57.6a2.2 2.2 0 0 1-4.4 0V47h-.6v31.6a2.2 2.2 0 0 1-4.4 0V21h-.9v17.2a2 2 0 0 1-4 0v-20A3.6 3.6 0 0 1 7 14.6z"/></svg>';
 /* número do cartaz: valor, casas para a contagem e a palavra que vai embaixo */
-function placa(o){if(o.t==='vo2'&&o.est)return[o.v.nivel,null,'nível em que parou'];if(o.t==='vo2')return[o.txt,o.x,'ml/kg/min'];if(o.t==='uni')return[o.txt,o.x,'% de diferença'];if(o.t==='sprint')return[o.txt,o.x,'segundos'];if(o.t==='med')return[f1(o.h||o.e||o.al,0),o.h||o.e||o.al,'centímetros'+(o.h?' de altura':'')];return[o.txt,o.x,'centímetros']}
+function placa(o){if(o.t==='vo2'&&o.est)return[o.v.nivel,null,'nível em que parou'];if(o.t==='vo2')return[o.txt,o.x,o.x>0?'ml/kg/min':'nenhum nível completo'];if(o.t==='uni')return[o.txt,o.x,'% de diferença'];if(o.t==='sprint')return[o.txt,o.x,'segundos'];if(o.t==='med')return[f1(o.h||o.e||o.al,0),o.h||o.e||o.al,'centímetros'+(o.h&&o.e?' de altura':'')];return[o.txt,o.x,'centímetros']}
 /* escada das faixas: serve de gráfico e de tabela */
 function escada(o){const p=o.p;if(o.t==='uni'){const R=[['Pequena','até 3,3%'],['Moderada','3,4 a 8,7%'],['Grande','8,8 a 14,9%'],['Muito grande','15% ou mais']],E=[0,3.35,8.75,14.95,25];
     return`<ol class="esc">${R.map(([n,f],i)=>`<li${i===o.i?` class="on" style="--p:${f1(100-lim((o.as-E[i])/(E[i+1]-E[i]),.04,.96)*100,0)}%"`:''}><span>${n}</span><b>${f}</b>${i===o.i?`<em><i></i></em>`:''}</li>`).join('')}</ol>`}
@@ -390,7 +393,7 @@ function quadro(x,a){const o=x.o,cs=`--c:var(--c-${x.cor})`;if(!o)return`<a clas
   return`<a class="ql" href="#resultado/${encodeURIComponent(o.r.id)}" style="${cs}" data-ap><b>${x.nome}</b>${x.nota?`<i class="nt"><u data-n="${x.nota}">${x.nota}</u><small>de 100</small></i>`:''}<strong>${esc(curto(o)[0])}<small>${esc(curto(o)[1])}</small></strong><span>${esc(o.nome)}${o.nivel?` · ${esc(o.nivel.replace(' (acima da média)',''))}`:''}</span>
     ${x.nota?`<div class="tr"><u style="--v:${x.nota}%"></u></div>`:''}<div class="ev">${faisca(T,o.t==='sprint'||o.t==='uni')}<em class="${bom?'up':''}">${evo}</em></div></a>`}
 /* de cada resultado, o anterior que dá para comparar com ele (L em ordem de data) */
-function antesDe(L){const M=new Map(),A=new Map();for(const r of L){if(tipoDe(r)==='solto'||tipoDe(r)==='med')continue;const k=r.aid+'|'+chave(r);if(M.has(k))A.set(r,M.get(k));M.set(k,r)}return A}
+function antesDe(L){const M=new Map(),A=new Map();for(const r of L){if(tipoDe(r)==='med'||!tem(r))continue;const k=r.aid+'|'+chave(r);if(M.has(k))A.set(r,M.get(k));M.set(k,r)}return A}
 const mudou=(o,r0)=>{if(!r0)return'';const d=o.x-ler(r0,o.a).x,z=fmt(o,Math.abs(d));if(!Number.isFinite(d)||/^0(,0+)?$/.test(z))return'';return`<em${(o.t==='sprint'||o.t==='uni'?d<0:d>0)?' class="up"':''}>${d>0?'+':'−'}${z}${o.t==='uni'?'%':o.t==='vo2'?' VO₂máx':' '+o.un}</em>`};
 const linhaH=(r,a,ant)=>{const o=ler(r,a);return`<a class="hi" href="#resultado/${encodeURIComponent(r.id)}" style="--g:var(--g-${o.cor})"><i></i><span><b>${esc(o.nome)}</b><small>${ini(r)}${o.nivel?' · '+esc(o.nivel.replace(' (acima da média)','')):''}</small></span><strong>${o.t==='vo2'&&o.est?esc(o.v.nivel):o.t==='med'&&o.h&&o.e?f1(o.h,0)+' × '+f1(o.e,0):o.txt+(o.t==='uni'?'%':o.txt==='—'?'':' '+esc(o.un))}${mudou(o,ant)}</strong></a>`};
 const linhas=(L,a)=>{const A=antesDe(S().results);return`<div class="card hl2">${L.map(r=>linhaH(r,a,A.get(r))).join('')}</div>`};
