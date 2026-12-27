@@ -221,18 +221,9 @@ const AC={
   limpa:b=>{if(!conf(b))return;const a=cur();delete a.tr;delete a.mod;delete a.env;KN.save();render()},
   envia:async()=>{const a=cur(),t=tratoPronto(a);if(!t)return;const m=await msgPersonal(a,t);enviado(a);whats(a.ped&&a.ped.tel,m)},
   copia:async()=>{const a=cur(),t=tratoPronto(a);if(!t)return;KN.copyText(await msgPersonal(a,t),()=>{enviado(a);KN.toast('Copiado: cole na conversa com o aluno')})},
-  ofsim:()=>{fecha();const a=cur();form=!!a&&!a.ped&&!a.tr;if(location.hash==='#treino')render();else location.hash='treino'},ofnao:()=>fecha()};
+  ofsim:()=>{const a=cur();form=!!a&&!a.ped&&!a.tr;if(location.hash==='#treino')render();else location.hash='treino'}};
 // treino em andamento: guardado a cada toque, para não se perder se o app fechar no meio
 function and(a){if(!a.and||a.and.tr!==a.tr.id||a.and.i!==ses)a.and={tr:a.tr.id,i:ses,ok:{},c:{},esf:'',o:''};return a.and}
-
-/* ---------- oferta depois de salvar um resultado ---------- */
-function fecha(){const o=$('#tOf');if(o)o.remove()}
-function oferece(ev){const a=cur(),r=ev.detail;if(papel()==='personal'||!a||r.aid!==a.id||S().ofd===hoje())return;
-  S().ofd=hoje();KN.save();fecha();const v=r.values||{},d=document.createElement('div');d.id='tOf';d.setAttribute('role','dialog');d.setAttribute('aria-label','Resultado salvo');
-  d.innerHTML=`<div class="tofc"><p class="lbl">Resultado salvo</p><h3>${esc(KN.TN[r.test]||r.test)}</h3><p style="margin:6px 0 14px">${esc(r.summary)}</p>${v.classificacao?`<p style="margin:0 0 14px">Classificação: <b>${esc(v.classificacao)}</b></p>`:''}
-    <p style="margin:0 0 14px"><b>${a.tr?'Quer mandar este resultado ao personal?':'Quer melhorar este resultado?'}</b> <span class="note">${a.tr?'Ele ajusta seu treino pela sua evolução.':`${esc(SERV.personal)} monta um treino só para você a partir dos seus testes.`}</span></p>
-    <button class="go" data-t="ofsim">${a.tr?'Ver meu treino':'Quero meu treino'}</button><button data-t="ofnao">Agora não</button></div>`;
-  document.body.appendChild(d);$('#toast').style.display='none';d.querySelector('.go').focus({focusVisible:false})}
 
 const CSS=`
 #tBox textarea,#uBox textarea{font:500 16px/1.4 var(--ff);padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--field);color:var(--ink);width:100%;resize:vertical;letter-spacing:0;text-transform:none}
@@ -250,12 +241,11 @@ const CSS=`
 .tit{border-top:1px solid var(--line);padding:14px 0;margin-top:14px}
 .tlist{padding:6px}.tlist button{display:flex;width:100%;gap:12px;text-align:left;justify-content:flex-start;border:0;background:transparent;padding:10px;min-height:68px}.tlist button+button{border-top:1px solid var(--line);border-radius:0}.tlist span{flex:1;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}.tlist small{font:400 13.5px var(--ff);color:var(--mut)}.tlist em{flex:none;max-width:38%;font:700 12px/1.3 var(--ff);padding:5px 10px;border-radius:12px;background:var(--pan2);text-align:center}.tlist em.n{background:var(--acc);color:var(--on-acc)}
 .tav{border:2px solid var(--acc)}
-#tOf{position:fixed;inset:0;z-index:8;background:#0009;display:flex;align-items:flex-end;justify-content:center}.tofc{width:100%;max-width:560px;background:var(--pan);border-radius:26px 26px 0 0;padding:22px 18px calc(18px + var(--sb));max-height:88dvh;overflow:auto}.tofc h3{font-size:28px}.tofc button{width:100%;margin-top:8px}
 `;
 const eAluno=()=>papel()!=='personal';
 document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
   const dl=document.createElement('datalist');dl.id='tEx';dl.innerHTML=[...new Set([...(typeof RS!=='undefined'?Object.values(RS.EX).map(x=>x[0]):[]),'Supino reto','Supino inclinado','Desenvolvimento de ombros','Remada curvada','Remada baixa','Puxada na frente','Barra fixa','Flexão de braço','Rosca direta','Tríceps na polia','Elevação lateral','Leg press','Cadeira extensora','Mesa flexora','Levantamento terra','Tiros de 20 m','Tiros de 40 m','Corrida leve','Bicicleta','Mobilidade de quadril'])].map(x=>`<option value="${esc(x)}">`).join('');document.body.appendChild(dl);
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled&&AC[b.dataset.t]){const r=AC[b.dataset.t](b);if(r&&r.catch)r.catch(x=>{console.error(x);KN.toast('Não deu certo. Tente de novo.')})}else if(e.target.id==='tOf')fecha()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled&&AC[b.dataset.t]){const r=AC[b.dataset.t](b);if(r&&r.catch)r.catch(x=>{console.error(x);KN.toast('Não deu certo. Tente de novo.')})}});
   $('#tBox').addEventListener('submit',async e=>{e.preventDefault();const a=cur(),d=Object.fromEntries(new FormData(e.target));if(!a)return;
     const tel=String(d.tel||'').replace(/\D/g,'');if(tel&&tel.length<10)return KN.toast('Confira o WhatsApp: DDD e número');
     a.ped=limpaPed({...d,tel,d:KN.now()});form=false;KN.save();const m=await msgAluno(a);render();whats(SERV.whats,m)});
@@ -265,9 +255,9 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement
     if(el.dataset.p&&a.tr){const p=el.dataset.p.split('.'),k=p.pop();let o=a.tr;for(const x of p)o=o[x];o[k]=k==='sem'?(+el.value||''):el.value;mexeu(a);return}
     if(!eAluno()||!a.tr)return;const n=and(a);if(el.dataset.ok!==undefined)n.ok[el.dataset.ok]=el.checked;else if(el.dataset.cg!==undefined)n.c[el.dataset.cg]=el.value;else if(el.id==='tEsf')n.esf=el.value;else if(el.id==='tCom')n.o=el.value;else return;KN.save()};
   for(const id of['#tBox','#uBox'])for(const t of['input','change'])$(id).addEventListener(t,guarda);
-  addEventListener('hashchange',()=>{if(location.hash!=='#treino'){form=false;espera=null}fecha();render()});
+  addEventListener('hashchange',()=>{if(location.hash!=='#treino'){form=false;espera=null}render()});
   addEventListener('kinetra:atleta',()=>{form=false;ses=0;render()});
-  addEventListener('kinetra:resultado',e=>{render();oferece(e)});
+  addEventListener('kinetra:resultado',render);
   render()});
 window.TREINO={codifica,decodifica,msgAluno,msgPersonal,render,papel,SERV};// usado nos testes
 })();

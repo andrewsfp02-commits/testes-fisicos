@@ -71,14 +71,14 @@ function atleta(g,m,p,x,y,o={}){const J=ossos(p),q=[x,y-J.base],E=v=>[m.x(q[0]+v
   const braco=n=>{const om=n===1?entre(J.o,J.q,.03,-.004):entre(J.o,J.q,.04,.01),e=J['e'+n],mm=J['m'+n];g.beginPath();
     cadeia(g,E,[[om,.041],[entre(om,e,.4),.0325],[entre(om,e,.75),.0265],[e,.0225],[entre(e,mm,.28),.0255],[entre(e,mm,.7),.0175],[mm,.0135]]);cadeia(g,E,[[mm,.0135],[entre(mm,J['d'+n],.5),.0175],[J['d'+n],.0115]]);g.fill()};
   const calcao=n=>{const j=J['j'+n];g.beginPath();elo(g,E([0,.004]),.0605*m.s,E(entre(J.q,j,.2,.001)),.0605*m.s);g.fill();g.beginPath();pano1(g,E,entre(J.q,j,.02),.0605,entre(J.q,j,.56,.001),.058);g.fill()};
-  g.fillStyle=longe;braco(2);g.fillStyle=longe;perna(2);if(pano){const a=g.globalAlpha;g.fillStyle=o.pano2||longe;calcao(2);g.globalAlpha=a}
+  g.fillStyle=longe;braco(2);g.fillStyle=longe;if(!o.uma)perna(2);if(pano&&!o.uma){const a=g.globalAlpha;g.fillStyle=o.pano2||longe;calcao(2);g.globalAlpha=a}
   g.fillStyle=cor;g.beginPath();cadeia(g,E,[[J.q,.057],[entre(J.q,J.o,.3,.003),.051],[entre(J.q,J.o,.55,.008),.058],[entre(J.q,J.o,.78,.012),.066],[entre(J.q,J.o,.95,.002),.05]]);cadeia(g,E,[[entre(J.q,J.o,.98),.034],[entre(J.o,J.c,.55),.0265],[J.c,.028]]);g.fill();
   const hr=p.hd*RAD,cx=J.c[0]+Math.sin(hr)*.014,cy=J.c[1]+Math.cos(hr)*.014,h=E([cx,cy]);g.beginPath();g.ellipse(h[0],h[1],.051*m.s,.061*m.s,hr,0,7);g.fill();
   g.beginPath();elo(g,E([cx+.014*Math.cos(hr)-.028*Math.sin(hr),cy-.014*Math.sin(hr)-.028*Math.cos(hr)]),.03*m.s,E([cx+.026*Math.cos(hr)-.036*Math.sin(hr),cy-.026*Math.sin(hr)-.036*Math.cos(hr)]),.02*m.s);g.fill();
   perna(1);if(pano){g.fillStyle=pano;calcao(1);g.beginPath();pano1(g,E,entre(J.q,J.o,-.06),.0605,entre(J.q,J.o,.19,.002),.0545);g.fill();g.fillStyle=cor}braco(1);
   if(o.pontos){const V=k=>E(J[k]),linha=ks=>{g.beginPath();ks.forEach((k,i)=>{const v=V(k);i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])});g.stroke()},a=g.globalAlpha;
-    g.strokeStyle=o.pontos;g.lineWidth=Math.max(1,m.s*.0075);g.lineJoin='round';g.globalAlpha=a*.75;linha(['p1','t1','j1','q','o','e1','m1']);g.globalAlpha=a;
-    g.fillStyle=o.pontos;for(const k of['p1','t1','j1','q','o','e1','m1']){const v=V(k);g.beginPath();g.arc(v[0],v[1],Math.max(1.5,m.s*.015),0,7);g.fill()}}
+    g.strokeStyle=o.pontos;g.lineWidth=lim(m.s*.0075,1,3.5);g.lineJoin='round';g.globalAlpha=a*.75;linha(['p1','t1','j1','q','o','e1','m1']);g.globalAlpha=a;
+    g.fillStyle=o.pontos;for(const k of['p1','t1','j1','q','o','e1','m1']){const v=V(k);g.beginPath();g.arc(v[0],v[1],lim(m.s*.015,1.5,6.5),0,7);g.fill()}}
   return{mao:E(J.d1),quadril:E(J.q),ombro:E(J.o),cabeca:h,pe:E(J.p1),J}}
 
 /* atleta de frente (medidas): ab = abertura dos braços em graus a partir de baixo (90 = na horizontal); o.bra = braço em relação ao comum */
