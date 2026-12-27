@@ -142,15 +142,15 @@ function linhas(o){const L=[],bi=o.bi,u=o.uni,adultM=o.sexo==='M'&&o.idade>=18&&
   if(u&&o.uniPrev)L.push(['Assimetria antes',`${f1(o.uniPrev.as)}%`,`Em ${dm(o.uniPrev.date)}.`]);
   return L}
 
-function html(o){
+function html(o,plan=true){
   if(!o)return'<p class="note">Escolha o atleta no topo para ver a análise.</p>';
-  if(!o.bi&&!o.uni)return'<p class="note">Salve o salto com os dois pés e o de uma perna (direita e esquerda): aqui aparece a análise com referências e um treino de 6 semanas para o atleta.</p>';
+  if(!o.bi&&!o.uni)return`<p class="note">Salve o salto com os dois pés e o de uma perna (direita e esquerda): aqui aparece a análise com referências${plan?' e um treino de 6 semanas para o atleta':''}.</p>`;
   const p=plano(o),L=linhas(o),tb=rows=>`<table><tbody>${rows}</tbody></table>`;
   const ex=fs=>fs.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.txt)}</td></tr>`).join('');
   return`<p class="lbl">Análise de ${esc(o.nome)}</p>
   ${tb(L.map(([a,b,c])=>`<tr><td>${a}</td><td><b>${b}</b>${c?`<br><span class="note">${c}</span>`:''}</td></tr>`).join(''))}
   ${!o.bi?'<p class="note">Falta o salto com os dois pés para comparar.</p>':''}${!o.uni?'<p class="note">Falta o salto com uma perna (Direita e Esquerda) para ver a assimetria.</p>':''}
-  <p class="lbl" style="margin-top:18px">Treino de 6 semanas</p>
+  ${!plan?`<details><summary>Fontes</summary>${FONTES.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</details>`:`<p class="lbl" style="margin-top:18px">Treino de 6 semanas</p>
   <p style="margin:0 0 6px"><b style="font-size:20px">${esc(p.nome)}</b></p>
   ${p.why.map(w=>`<p class="note" style="margin:4px 0">${w}</p>`).join('')}
   ${p.fases.map(F=>`<p style="margin:16px 0 0"><b>Semanas ${F.sem}</b> · ${F.foco} <span class="note">· cerca de ${F.contatos} saltos por sessão</span></p>
@@ -159,7 +159,7 @@ function html(o){
   <details><summary>Regras do treino</summary>${p.notas.map(n=>`<p class="note">${n}</p>`).join('')}</details>
   <p class="lbl" style="margin-top:18px">Reteste</p>${p.ret.map(n=>`<p class="note" style="margin:4px 0">${n}</p>`).join('')}
   <details><summary>Fontes</summary>${FONTES.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</details>
-  <div class="row"><button id="cRelCopy">Copiar análise e treino</button></div>`}
+  <div class="row"><button id="cRelCopy">Copiar análise e treino</button></div>`}`}
 
 function texto(o){if(!o||(!o.bi&&!o.uni))return'';const p=plano(o),L=linhas(o),out=[];
   out.push(`KINETRA · Salto no chão · ${o.nome}${o.idade?` · ${o.idade} anos`:''}${o.sexo?` · ${o.sexo}`:''}`,'');
