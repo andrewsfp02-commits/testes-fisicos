@@ -111,6 +111,10 @@ function meta(o){if(o.t==='uni')return{sem:true,inv:true,c:1,un:'%',prox:null};c
   if(p&&p.i<4){const alvo=p.cortes[p.i]+(p.corr||0),falta=inv?o.x-alvo:alvo-o.x;M.prox={nome:p.n[p.i+1],v:alvo,falta:Math.max(inv?.01:o.t==='sa'?1:.1,falta),alcanca:inv?val(2)<=alvo:val(2)>=alvo}}return M}
 const soma=(d,n)=>{const x=new Date(d.slice(0,10)+'T12:00');x.setDate(x.getDate()+n);return isNaN(x)?null:x};
 
+/* resultado em duas partes curtas (número e unidade) e a próxima meta em poucas palavras */
+const curto=o=>o.t==='med'?[o.h&&o.e?f1(o.h,0)+' × '+f1(o.e,0):o.txt,'cm']:o.t==='uni'?[o.txt,'%']:o.t==='vo2'&&o.est?[o.v.nivel,'nível']:[o.txt,o.txt==='—'?'':o.un];
+function alvo(o){if(o.t==='uni')return o.i>0?`até ${f1([3.3,8.7,14.9][o.i-1])}%`:'';const M=meta(o);return M&&M.prox?`${o.t==='vo2'?'VO₂máx ':''}${f1(M.prox.v,o.t==='sa'?0:o.t==='sprint'?2:1)}${o.t==='vo2'?'':' '+o.un}`:''}
+
 /* o que um treino para este atleta deve trabalhar (prévia; quem decide é o personal) */
 function focos(o,q,a){const id=idadeDe(a),F=[],poe=(k,t,d,cor)=>{if(!F.some(x=>x.k===k))F.push({k,t,d,cor})},P=k=>q.Q.find(x=>x.k===k),uni=P('equ').o;
   const perna=uni&&uni.real&&uni.i>=2&&uni.fraca,kid=id&&id<12,vet=id>=50;
@@ -119,15 +123,17 @@ function focos(o,q,a){const id=idadeDe(a),F=[],poe=(k,t,d,cor)=>{if(!F.some(x=>x
     poe('pot',vet?'Potência sem impacto':'Saltos no máximo',vet?'Subidas rápidas no caixote e saltos baixos, com mais descanso.':'Poucos saltos por série, todos com esforço total e descanso completo.','salto')};
   const vel=()=>poe('vel','Arrancada','Tiros de 10 a 30 m com descanso completo e força para empurrar o chão para trás.','sprint');
   const res=()=>{const e=P('res').o,V=e&&e.est?(e.r.test==='leger'?8+.5*e.est[0]:VYY(e.r.test,e.est[0])):0;poe('hiit','Tiros longos',V?`Intervalos de 3 a 4 min perto de ${f1(Math.round(V*.9*2)/2)} km/h, com trote no meio.`:'Intervalos de 3 a 4 min em ritmo forte, com trote no meio.','vv');poe('cont','Corrida leve','Ritmo de conversa, para montar a base do fôlego.','vv')};
-  if(perna)poe('uni',`Perna ${uni.fraca} primeiro`,`Exercícios em uma perna começando pela ${uni.fraca}, com 1 série a mais nela.`,'chao');
-  if(o){if(o.t==='sprint')vel();else if(o.t==='vo2')res();else if(o.t!=='med')pot()}
-  if(q.fraca)({pot,vel,res,equ:()=>{}})[q.fraca.k]();
+  const lado=()=>{if(perna)poe('uni',`Perna ${uni.fraca} primeiro`,`Exercícios em uma perna começando pela ${uni.fraca}, com 1 série a mais nela.`,'chao')};
+  // primeiro o que este teste mede; depois a perna mais fraca e a qualidade com a menor nota
+  if(o){if(o.t==='sprint')vel();else if(o.t==='vo2')res();else if(o.t==='uni')lado();else if(o.t!=='med')pot()}
+  if(!o&&q.fraca)({pot,vel,res,equ:lado})[q.fraca.k]();lado();
+  if(q.fraca)({pot,vel,res,equ:lado})[q.fraca.k]();
   if(F.length<3)pot();if(F.length<3)vel();if(F.length<3)res();return F.slice(0,3)}
 const YYV={ir1:{5:10,9:12,11:13,12:13.5,13:14,14:14.5,15:15,16:15.5,17:16,18:16.5,19:17,20:17.5,21:18,22:18.5,23:19},ir2:{11:13,15:15,17:16,18:16.5,19:17,20:17.5,21:18,22:18.5,23:19,24:19.5,25:20,26:20.5,27:21}},VYY=(t,n)=>(YYV[t]||{})[n]||0;
 /* tempo do Bolt numa distância (interpolado entre as parciais da final de 2009) */
 const bolt=d=>d>0&&d<=100?reta(BOLT.map(q=>q[0]),BOLT.map(q=>q[1]),d):NaN;
 
-const NUCLEO={posicao,ler,qualidades,meta,focos,serie,tipoDe,chave,bolt,notaUni,Phi,zP,reta,f1,quem,leGrupo,VYY,OMS,MARCOS,BIPE,SEMANAS,GANHO,CLP,CLF,soma,idadeDe};
+const NUCLEO={posicao,ler,curto,alvo,qualidades,meta,focos,serie,tipoDe,chave,bolt,notaUni,Phi,zP,reta,f1,quem,leGrupo,VYY,OMS,MARCOS,BIPE,SEMANAS,GANHO,CLP,CLF,soma,idadeDe};
 if(!root.document){root.RES=NUCLEO;return}
 
 /* ================= 3. TELAS ================= */
@@ -337,7 +343,7 @@ function metaTxt(o){const M=meta(o),T=serie(o.r,S().results).filter(r=>r.date<=o
 function perfil(q,o){const at=o&&{sa:'pot',cmj:'pot',sprint:'vel',vo2:'res',uni:'equ'}[o.t];return`<div class="card pf" data-ap>${q.Q.map(x=>`<a class="pfl${x.k===at?' eu':''}" href="#${x.o?'resultado/'+encodeURIComponent(x.o.r.id):x.rota}" style="--g:var(--g-${x.cor});--c:var(--c-${x.cor})"><span>${x.nome}</span>${x.nota?`<i><u style="--v:${x.nota}%"></u></i><b>${x.nota}</b>`:x.o?`<em>${x.o.txt} ${esc(x.o.un)}, sem tabela</em>`:'<em class="md">medir agora</em>'}</a>`).join('')}<p class="note">A linha no meio é a média da idade (50).${q.geral?` ${q.n<4?'Nota parcial':'Nota geral'}: <b>${q.geral}</b>.`:''}</p></div>`}
 /* convite: o que trabalhar, em três linhas, e o botão. O treino em si é o serviço do personal */
 function palco(o,q,a){const pe=perso(),M=o&&meta(o),L=focos(o,q,a),n=prim(a),T=root.TREINO,preco=T&&T.SERV.preco,pr=M&&M.prox&&M.prox.nome.replace(' (acima da média)','');
-  const tit=pe?`O que trabalhar com ${esc(n)}`:o&&o.t==='uni'&&o.i?'Como igualar as pernas':pr?`Como chegar ao nível ${esc(pr)}`:'Como ir além',tr=a&&a.tr,ped=a&&a.ped;
+  const tit=pe?`O que trabalhar com ${esc(n)}`:o&&o.t==='uni'&&o.i?'Como igualar as pernas':pr?`Como chegar ao nível ${esc(pr)}`:o?'Como ir além':'Como subir a sua nota',tr=a&&a.tr,ped=a&&a.ped;
   const bot=!a?`<a class="btn bco" href="#atletas">Fazer meu cadastro</a>`:pe?`<a class="btn bco" href="#aluno">${tr?'Abrir o treino':'Montar o treino'} de ${esc(n)}</a>`:tr?`<a class="btn bco" href="#treino">Abrir meu treino</a><button class="cz2" data-t="manda">Enviar este resultado ao personal</button>`:ped?`<button class="btn bco" data-t="manda">Enviar resultado ao personal</button><p class="pq">Seu pedido foi feito em ${ped.d.slice(8,10)}/${ped.d.slice(5,7)}.</p>`:`<button class="btn bco" data-t="ofsim">Quero meu treino</button><p class="pq">${preco?esc(preco):`Valor combinado direto com ${esc(PERSONAL())}`}</p>`;
   return`<div class="palco of" id="rOf"><canvas data-cena="treino" aria-hidden="true"></canvas><div class="ofx"><small>Treino individual</small><h3 class="metal">${tit}</h3></div>
     <ol>${L.map(f=>`<li style="--c:var(--c-${f.cor})"><b>${esc(f.t)}</b><span>${esc(f.d)}</span></li>`).join('')}</ol>
@@ -380,21 +386,28 @@ const faisca=(T,inv)=>{if(T.length<2)return'';const V=T.map(q=>q.x*(inv?-1:1)),a
 function quadro(x,a){const o=x.o,cs=`--c:var(--c-${x.cor})`;if(!o)return`<a class="ql vz" href="#${x.rota}" style="${cs}"><b>${x.nome}</b><span>${{pot:'3 saltos com a câmera',vel:'Um tiro de 10 a 100 m',res:'Vai e vem ou Yo-Yo, com bipes',equ:'3 saltos em cada perna'}[x.k]}</span><em>Medir agora${SETA}</em></a>`;
   const T=serie(o.r,S().results).map(r=>ler(r,a)).filter(q=>q.x>0).slice(-8),p0=T[0],d=T.length>1?o.x-p0.x:0,z=fmt(o,Math.abs(d)),u=o.t==='uni'?'%':' '+o.un,bom=o.t==='sprint'||o.t==='uni'?d<0:d>0;
   const evo=T.length<2?'Primeiro teste':/^0(,0+)?$/.test(z)?`Igual a ${p0.dia}`:`${d>0?'+':'−'}${z}${u} desde ${p0.dia}`;
-  return`<a class="ql" href="#resultado/${encodeURIComponent(o.r.id)}" style="${cs}" data-ap><b>${x.nome}</b>${x.nota?`<i class="nt"><u data-n="${x.nota}">${x.nota}</u><small>de 100</small></i>`:''}<strong>${o.t==='vo2'&&o.est?esc(o.v.nivel):o.txt}<small>${o.t==='uni'?'%':o.t==='vo2'&&o.est?'nível':esc(o.un)}</small></strong><span>${esc(o.nome)}${o.nivel?` · ${esc(o.nivel.replace(' (acima da média)',''))}`:''}</span>
+  return`<a class="ql" href="#resultado/${encodeURIComponent(o.r.id)}" style="${cs}" data-ap><b>${x.nome}</b>${x.nota?`<i class="nt"><u data-n="${x.nota}">${x.nota}</u><small>de 100</small></i>`:''}<strong>${esc(curto(o)[0])}<small>${esc(curto(o)[1])}</small></strong><span>${esc(o.nome)}${o.nivel?` · ${esc(o.nivel.replace(' (acima da média)',''))}`:''}</span>
     ${x.nota?`<div class="tr"><u style="--v:${x.nota}%"></u></div>`:''}<div class="ev">${faisca(T,o.t==='sprint'||o.t==='uni')}<em class="${bom?'up':''}">${evo}</em></div></a>`}
-const linhaH=(r,a)=>{const o=ler(r,a);return`<a class="hi" href="#resultado/${encodeURIComponent(r.id)}" style="--g:var(--g-${o.cor})"><i></i><span><b>${esc(o.nome)}</b><small>${ini(r)}${o.nivel?' · '+esc(o.nivel.replace(' (acima da média)','')):''}</small></span><strong>${o.t==='vo2'&&o.est?esc(o.v.nivel):o.t==='med'&&o.h&&o.e?f1(o.h,0)+' × '+f1(o.e,0):o.txt+(o.t==='uni'?'%':o.txt==='—'?'':' '+esc(o.un))}</strong></a>`};
+/* de cada resultado, o anterior que dá para comparar com ele (L em ordem de data) */
+function antesDe(L){const M=new Map(),A=new Map();for(const r of L){if(tipoDe(r)==='solto'||tipoDe(r)==='med')continue;const k=r.aid+'|'+chave(r);if(M.has(k))A.set(r,M.get(k));M.set(k,r)}return A}
+const mudou=(o,r0)=>{if(!r0)return'';const d=o.x-ler(r0,o.a).x,z=fmt(o,Math.abs(d));if(!Number.isFinite(d)||/^0(,0+)?$/.test(z))return'';return`<em${(o.t==='sprint'||o.t==='uni'?d<0:d>0)?' class="up"':''}>${d>0?'+':'−'}${z}${o.t==='uni'?'%':o.t==='vo2'?' VO₂máx':' '+o.un}</em>`};
+const linhaH=(r,a,ant)=>{const o=ler(r,a);return`<a class="hi" href="#resultado/${encodeURIComponent(r.id)}" style="--g:var(--g-${o.cor})"><i></i><span><b>${esc(o.nome)}</b><small>${ini(r)}${o.nivel?' · '+esc(o.nivel.replace(' (acima da média)','')):''}</small></span><strong>${o.t==='vo2'&&o.est?esc(o.v.nivel):o.t==='med'&&o.h&&o.e?f1(o.h,0)+' × '+f1(o.e,0):o.txt+(o.t==='uni'?'%':o.txt==='—'?'':' '+esc(o.un))}${mudou(o,ant)}</strong></a>`};
+const linhas=(L,a)=>{const A=antesDe(S().results);return`<div class="card hl2">${L.map(r=>linhaH(r,a,A.get(r))).join('')}</div>`};
 let todos=false;
-function historico(L,a){const n=L.length;return n?`<div class="card hl2">${(todos?L:L.slice(0,8)).map(r=>linhaH(r,a)).join('')}${n>8&&!todos?`<button data-r="todos">Mostrar os ${n} resultados</button>`:''}</div>`:`<div class="card"><p class="note" style="margin:0">${a?'Nenhum resultado ainda. Escolha um teste na tela Testes.':'Escolha um atleta no topo.'}</p></div>`}
+function historico(L,a){const n=L.length,A=antesDe(S().results);return n?`<div class="card hl2">${(todos?L:L.slice(0,8)).map(r=>linhaH(r,a,A.get(r))).join('')}${n>8&&!todos?`<button data-r="todos">Mostrar os ${n} resultados</button>`:''}</div>`:`<div class="card"><p class="note" style="margin:0">${a?'Nenhum resultado ainda. Escolha um teste na tela Testes.':'Escolha um atleta no topo.'}</p></div>`}
 function painel(){const B=$('#pfBox');if(!B)return;larga();const a=cur(),L=S().results,pe=perso();
   if(!a){B.innerHTML=`<div class="card avs"><b>Cadastre o atleta para ver a nota</b><p class="note">A nota compara cada teste com pessoas da mesma idade e do mesmo sexo.</p><div class="row"><a class="btn pri" href="#atletas">Fazer cadastro</a></div></div>`;return}
-  const q=qualidades(a,L),med=q.Q.filter(x=>x.o).length,semCad=!idadeDe(a)||!a.sexo,M=L.filter(r=>r.aid===a.id&&tipoDe(r)==='med').at(-1),m=M&&ler(M,a),g=q.geral,grp=(a.sexo==='F'?'das ':'dos ')+(a.sexo==='F'?idadeDe(a)<18?'meninas':'mulheres':idadeDe(a)<18?'meninos':'homens')+' da '+(pe?'mesma':'sua')+' idade';
-  const diz=semCad&&med?'Complete idade e sexo no cadastro para calcular a nota.':!med?(pe?'Faça o primeiro teste com este atleta.':'Faça o primeiro teste e veja onde você está.'):!g?'Com duas medidas o app calcula a nota geral.':`50 é a média ${grp}. ${g>=58?(pe?'Está acima dela.':'Você está acima dela.'):g>=43?(pe?'Está perto dela.':'Você está perto dela.'):'Ainda dá para subir bastante.'}`;
-  B.innerHTML=`<div class="oi"><h2>${esc(a.nome)}</h2><p>${[a.idade&&a.idade+' anos',a.sexo&&(a.sexo==='F'?'feminino':'masculino'),a.est&&f1(+a.est,a.est%1?1:0)+' cm',a.massa&&f1(+a.massa,a.massa%1?1:0)+' kg'].filter(Boolean).map(esc).join(' · ')||'Cadastro sem dados'}</p></div>
-    <div class="hero ph"><div class="anel">${anel(q.Q)}<div><b${g?` data-n="${g}"`:''}>${g||med+'/4'}</b><span>${g?'nota geral':'medidas feitas'}</span></div></div><div class="phx"><h3>${g?q.n<4?`Nota parcial, com ${q.n} de 4 medidas`:'Nota geral de 0 a 100':'Sua nota ainda não saiu'}</h3><p>${diz}</p>${semCad?'<button class="btn bco" data-r="cad">Completar cadastro</button>':''}</div></div>
+  const q=qualidades(a,L),med=q.Q.filter(x=>x.o).length,M=L.filter(r=>r.aid===a.id&&tipoDe(r)==='med').at(-1),m=M&&ler(M,a);
+  B.innerHTML=topo(a,q)+`
     ${sec('As quatro qualidades')}<div class="qls">${q.Q.map(x=>quadro(x,a)).join('')}</div>
     ${m&&(m.h||m.e)?`<a class="ql co" href="#resultado/${encodeURIComponent(M.id)}" style="--c:var(--c-med)"><b>Corpo</b><strong>${f1(m.h||m.e,0)}${m.h&&m.e?` × ${f1(m.e,0)}`:''}<small>cm</small></strong><span>${m.h&&m.e?'Altura e envergadura':'Medida'}${m.al?` · alcance em pé ${f1(m.al/100,2)} m`:''}</span></a>`:''}
     ${med?`<div style="margin-top:26px">${palco(null,q,a)}</div>`:''}`;
   for(const x of $$('canvas[data-cena=treino]',B))prende(x,'treino',{c:'#0d0d0e',escuro:true,fx:.8,topo:18,pe:16});liga(B)}
+/* nome, anel e nota geral */
+function topo(a,q=qualidades(a,S().results)){const pe=perso(),med=q.Q.filter(x=>x.o).length,semCad=!idadeDe(a)||!a.sexo,g=q.geral,grp=(a.sexo==='F'?'das ':'dos ')+(a.sexo==='F'?idadeDe(a)<18?'meninas':'mulheres':idadeDe(a)<18?'meninos':'homens')+' da '+(pe?'mesma':'sua')+' idade';
+  const diz=semCad&&med?'Complete idade e sexo no cadastro para calcular a nota.':!med?(pe?'Faça o primeiro teste com este atleta.':'Faça o primeiro teste e veja onde você está.'):!g?'Com duas medidas o app calcula a nota geral.':`50 é a média ${grp}. ${g>=58?(pe?'Está acima dela.':'Você está acima dela.'):g>=43?(pe?'Está perto dela.':'Você está perto dela.'):'Ainda dá para subir bastante.'}`;
+  return`<div class="oi"><h2>${esc(a.nome)}</h2><p>${[a.idade&&a.idade+' anos',a.sexo&&(a.sexo==='F'?'feminino':'masculino'),a.est&&f1(+a.est,a.est%1?1:0)+' cm',a.massa&&f1(+a.massa,a.massa%1?1:0)+' kg'].filter(Boolean).map(esc).join(' · ')||'Cadastro sem dados'}</p></div>
+    <div class="hero ph"><div class="anel">${anel(q.Q)}<div><b${g?` data-n="${g}"`:''}>${g||med+'/4'}</b><span>${g?'nota geral':'medidas feitas'}</span></div></div><div class="phx"><h3>${g?q.n<4?`Nota parcial, com ${q.n} de 4 medidas`:'Nota geral de 0 a 100':'Sua nota ainda não saiu'}</h3><p>${diz}</p>${semCad?'<button class="btn bco" data-r="cad">Completar cadastro</button>':''}</div></div>`}
 
 /* ---------- cartão para postar: imagem 9:16 feita na hora, com o mesmo desenho do cartaz ---------- */
 function quebra(g,s,w){const L=[];let l='';for(const p of s.split(' ')){const t=l?l+' '+p:p;if(g.measureText(t).width>w&&l){L.push(l);l=p}else l=t}L.push(l);return L}
@@ -480,7 +493,7 @@ const CSS=`
 .of li b{display:block;font-size:16.5px}.of li span{font-size:14.5px;line-height:1.42;color:#c4c6ca}
 .ofp{margin:6px 0 16px;padding-top:14px;border-top:1px solid #ffffff21;font-size:15px;line-height:1.45;color:#e2e3e6}
 .btn.bco{width:100%;min-height:58px;background:#fff;color:#0a0a0a;border-color:#fff;font-size:17.5px;text-decoration:none}.cz2{width:100%;margin-top:9px;background:transparent;color:#fff;border-color:#ffffff57}.of .pq{margin:10px 0 0;text-align:center;font-size:13.5px;color:#a8abb1}
-.acs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}.acs .btn{text-decoration:none}.ft{padding:4px 18px;border-top:1px solid var(--line)}.ft .note{margin:0 0 12px}
+.acs{display:grid;grid-template-columns:1fr 1.32fr;gap:10px;margin:14px 0 12px}.acs .btn{text-decoration:none}.ft{padding:4px 18px;border-top:1px solid var(--line)}.ft .note{margin:0 0 12px}
 #rFita{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:12px;padding:10px calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl));background:var(--pan);border-top:1px solid var(--line);animation:sobe .3s both}#rFita span{flex:1;font-weight:700;font-size:15.5px}#rFita button{min-height:46px;background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 /* perfil */
 .ph{display:grid;grid-template-columns:minmax(0,138px) minmax(0,1fr);gap:18px;align-items:center}.ph .anel div b{font-size:clamp(40px,12vw,54px)}.phx h3{color:#fff;font-size:20px;line-height:1.1;text-transform:none;letter-spacing:0}.phx p{margin:7px 0 0;font-size:14.5px;line-height:1.42;color:#cfcfcf}.phx .btn{margin-top:12px;min-height:48px;font-size:15.5px}
@@ -491,7 +504,7 @@ const CSS=`
 .ql .ev{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:22px}.ql em{font-style:normal;font-size:14px;font-weight:700}.fa{width:108px;height:33px;flex:none}.fa polyline{fill:none;stroke:#0a0a0a;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.fa circle{fill:#0a0a0a}
 .ql.vz{background:transparent;color:var(--ink);border:2px dashed var(--line2);box-shadow:none}.ql.vz span{color:var(--mut)}.ql.vz em{display:flex;align-items:center;gap:6px;margin-top:10px}.ql.vz svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ql.vz::before{content:"";position:absolute;right:18px;top:19px;width:14px;height:14px;border-radius:50%;background:var(--c)}
 .ql.co{margin-top:10px}
-.hl2{padding:4px 6px}.hi{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 12px;text-decoration:none;border-bottom:1px solid var(--line)}.hi:last-child{border-bottom:0}.hi i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--g)}.hi span{flex:1}.hi span b{display:block;font-size:16px;line-height:1.25}.hi small{font-size:13.5px;color:var(--mut)}.hi strong{font:800 22px/1 var(--fd);font-stretch:80%;white-space:nowrap}.hl2 button{width:100%;margin:6px 0;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.hl2{padding:4px 6px}.hi{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 12px;text-decoration:none;border-bottom:1px solid var(--line)}.hi:last-child{border-bottom:0}.hi i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--g)}.hi span{flex:1}.hi span b{display:block;font-size:16px;line-height:1.25}.hi small{font-size:13.5px;color:var(--mut)}.hi strong{font:800 22px/1 var(--fd);font-stretch:80%;white-space:nowrap;text-align:right}.hi strong em{display:block;margin-top:3px;font:500 13px/1.2 var(--ff);font-stretch:100%;letter-spacing:0;color:var(--mut)}.hi strong em.up{font-weight:700;color:var(--ink)}.hl2 button{width:100%;margin:6px 0;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
 /* cartão para postar */
 #rCart{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;padding:calc(10px + var(--st)) 12px calc(12px + var(--sb));gap:10px}#rCart img{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:18px}.ct{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;color:#fff}.ct p{flex:1;margin:0;font-size:14.5px;line-height:1.35}.ct .btn{width:auto;min-height:48px;font-size:15.5px;color:#fff;background:transparent;border-color:#ffffff57}.ct .btn.bco{background:#fff;color:#0a0a0a}
 @media(max-width:360px){.ach>div{grid-template-columns:94px minmax(0,1fr)}.ach b{font-size:32px}.pfl{grid-template-columns:92px minmax(0,1fr) 32px}.ph{grid-template-columns:112px minmax(0,1fr);gap:14px}.pe2{padding:16px 16px 18px}.pl{left:16px}.esc li{font-size:14.5px;padding:0 9px}.of{padding:20px 16px 16px}}
@@ -512,5 +525,5 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement
   addEventListener('hashchange',rota);addEventListener('kinetra:atleta',()=>{const t=KN.tela();if(t==='resultados')painel();else if(t==='resultado'){const r=S().results.find(x=>x.id===decodeURIComponent(feito));if(!r||r.aid!==S().cur)location.hash='resultados'}});
   let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{const B=$('#rBox');if(KN.tela()==='resultado'&&B&&Math.abs(B.clientWidth-largura)>8){relatorio()}},250)});rota()});
 
-root.RES=Object.assign(NUCLEO,{inicio,ultimo,anel,liga,cena,frase,faixas,achados,relatorio,painel,historico,cartao});
+root.RES=Object.assign(NUCLEO,{inicio,ultimo,anel,liga,cena,frase,faixas,achados,relatorio,painel,topo,linhas,historico,cartao});
 })(typeof window!=='undefined'?window:globalThis);

@@ -81,14 +81,14 @@ function atleta(g,m,p,x,y,o={}){const J=ossos(p),q=[x,y-J.base],E=v=>[m.x(q[0]+v
     g.fillStyle=o.pontos;for(const k of['p1','t1','j1','q','o','e1','m1']){const v=V(k);g.beginPath();g.arc(v[0],v[1],lim(m.s*.015,1.5,6.5),0,7);g.fill()}}
   return{mao:E(J.d1),quadril:E(J.q),ombro:E(J.o),cabeca:h,pe:E(J.p1),J}}
 
-/* atleta de frente (medidas): ab = abertura dos braços em graus a partir de baixo (90 = na horizontal); o.bra = braço em relação ao comum */
+/* atleta de frente (medidas): ab = abertura dos braços em graus a partir de baixo (90 = na horizontal); o.ab2 = o outro braço, se for diferente; o.bra = braço em relação ao comum */
 function frente(g,m,x,y,ab,o={}){const E=v=>[m.x(x+v[0]),m.y(y+v[1])];E.s=m.s;const c=o.cor||'#0a0a0a',q=.53,om=.812,bk=o.bra||1;g.fillStyle=c;
   for(const d of[-1,1]){g.beginPath();cadeia(g,E,[[[d*.05,q-.01],.056],[[d*.06,q-.12],.05],[[d*.064,.33],.036],[[d*.065,.286],.0325],[[d*.069,.21],.0375],[[d*.067,.12],.026],[[d*.066,.05],.0185]]);cadeia(g,E,[[[d*.069,.032],.0195],[[d*.088,.0145],.0145]]);g.fill()}
   // tronco: contorno desenhado de um lado e espelhado
   const T=[[.026,.9],[.028,.868],[.06,.85],[.112,.832],[.128,.8],[.116,.74],[.104,.69],[.088,.625],[.09,.58],[.106,.53],[.104,.49]];g.beginPath();
   const v0=E([0,.9]);g.moveTo(...v0);const liga=A=>{for(let i=1;i<A.length-1;i++){const a=E(A[i]),b=E([(A[i][0]+A[i+1][0])/2,(A[i][1]+A[i+1][1])/2]);g.quadraticCurveTo(a[0],a[1],b[0],b[1])}const z=E(A.at(-1));g.lineTo(...z)};
   liga([[0,.9],...T]);liga(T.map(v=>[-v[0],v[1]]).reverse());g.closePath();g.fill();
-  const M=[];for(const d of[-1,1]){const a=ab*RAD,s=l=>[d*Math.sin(a)*l,-Math.cos(a)*l],O=[d*.104,om-.012],e=[O[0]+s(L.ua*bk)[0],O[1]+s(L.ua*bk)[1]],p=[e[0]+s(L.fa*bk)[0],e[1]+s(L.fa*bk)[1]],k=[p[0]+s((L.ha+.02)*bk)[0],p[1]+s((L.ha+.02)*bk)[1]];
+  const M=[];for(const d of[-1,1]){const a=(d>0?o.ab2??ab:ab)*RAD,s=l=>[d*Math.sin(a)*l,-Math.cos(a)*l],O=[d*.104,om-.012],e=[O[0]+s(L.ua*bk)[0],O[1]+s(L.ua*bk)[1]],p=[e[0]+s(L.fa*bk)[0],e[1]+s(L.fa*bk)[1]],k=[p[0]+s((L.ha+.02)*bk)[0],p[1]+s((L.ha+.02)*bk)[1]];
     g.beginPath();cadeia(g,E,[[O,.036],[entre(O,e,.45),.031],[e,.0235],[entre(e,p,.3),.026],[p,.0145]]);cadeia(g,E,[[p,.0145],[entre(p,k,.5),.0185],[k,.012]]);g.fill();M.push(E(k),E(e),E(O))}
   if(o.pano){g.fillStyle=o.pano;g.beginPath();const S=[[0,.6],[.094,.6],[.108,.53],[.122,.375],[.018,.375],[0,.47],[-.018,.375],[-.122,.375],[-.108,.53],[-.094,.6]];S.forEach((v,i)=>{const e=E(v);i?g.lineTo(e[0],e[1]):g.moveTo(e[0],e[1])});g.closePath();g.fill();g.fillStyle=c}
   const h=E([0,.937]);g.beginPath();g.ellipse(h[0],h[1],.048*m.s,.062*m.s,0,0,7);g.fill();
@@ -135,7 +135,7 @@ const CENA={
       cota(g,xc,ya,xc,mix(ya,yp,u));if(o.v&&o.rot!==false){g.globalAlpha*=u;rotulo(g,o.rot||Math.round(o.v)+' cm',xc+10,(ya+yp)/2+S*.055,Math.max(13,S*.17))}g.globalAlpha=1}}},
   /* salto no chão: o que a câmera do celular deitado vê, com a sola marcada em cada quadro */
   chao:{dur:3.6,fim:3.6,des(g,w,h,t,o){const y0=h-(o.pe??18),S=o.S||h*1.72,alt=lim((o.v||32)/175,.1,.26),D=.62,xw=w-6,X=u=>mix(w*.2,w*.52,lim(u/1.9,0,1)),QT=u=>u<.3?mix(.2,.62,u/.3):u<.3+D?mix(.8,1.44,(u-.3)/D):mix(1.44,2.1,lim((u-.3-D)/.6,0,1)),al=u=>{const q=(u-.3)/D;return q<=0||q>=1?0:4*alt*q*(1-q)};
-    chao(g,w,y0);g.fillRect(xw,y0-S*.36,2,S*.36);const des=(u,e)=>atleta(g,mapa(S,X(u),y0),quadros(QUAD,QT(u)),0,al(u),e),fim=t>1.7,volta=1-lim(t/.3,0,1);
+    chao(g,w,y0);g.fillRect(xw,y0-S*.36,2,S*.36);const des=(u,e)=>atleta(g,mapa(S,X(u),y0),quadros(o.perna?UMA:QUAD,QT(u)),0,al(u),{...e,uma:o.perna}),fim=t>1.7,volta=1-lim(t/.3,0,1);
     for(const f of[.02,.3,.46,.61,.76,.92])des(f,eco(o.c,f===.61&&volta>0?mix(.08,1,volta):fim||t>f+.05?.17:mix(.08,.17,volta)));
     // celular deitado no chão, encostado na parede, e o campo de visão dele
     const cw=S*.098,ch=S*.05,cx=xw-cw-1,vis=.55+.45*Math.sin(Math.min(t,3.4)*5);g.fillStyle=LUZ;g.globalAlpha=.16+.1*vis;g.beginPath();g.moveTo(cx+4,y0-ch*.4);g.lineTo(X(0)-S*.06,y0-S*.3);g.lineTo(X(0)-S*.06,y0);g.lineTo(cx+4,y0);g.fill();g.globalAlpha=1;
@@ -170,7 +170,7 @@ const CENA={
 Object.assign(POSE,{terra:P({tr:67,hd:42,t1:76,s1:-15,t2:72,s2:-17,u1:-4,a1:-4,u2:-4,a2:-4}),joelho:P({tr:52,hd:30,t1:44,s1:-6,t2:41,s2:-8,u1:-6,a1:-6,u2:-6,a2:-6}),coxa:P({tr:30,hd:16,t1:24,s1:-6,t2:21,s2:-8,u1:-2,a1:-2,u2:-2,a2:-2}),topo:P({tr:-1,hd:0,t1:1,s1:-1,t2:-3,s2:-5,u1:14,a1:14,u2:12,a2:12})});
 const uma={u1:-34,a1:42,u2:-30,a2:44};
 Object.assign(POSE,{uPe:P({...uma,tr:3,t1:5,s1:-4,t2:12,s2:-76,f2:14}),uFundo:P({...uma,tr:31,hd:14,t1:60,s1:-31,t2:26,s2:-84,f2:6,u1:-12,a1:70,u2:-8,a2:74}),uSai:P({...uma,tr:5,t1:5,s1:-7,f1:38,t2:16,s2:-72,f2:18}),uVoo:P({...uma,tr:2,t1:2,s1:-4,f1:20,t2:8,s2:-80,f2:10})});
-const UMA=[[0,'uPe'],[.25,'uPe'],[.6,'uFundo'],[.86,'uSai'],[1.1,'uVoo'],[1.6,'uVoo']];
+const UMA=[[0,'uPe'],[.25,'uPe'],[.6,'uFundo'],[.86,'uSai'],[1.1,'uVoo'],[1.25,'uVoo'],[1.46,'uSai'],[1.64,'uFundo'],[2.1,'uPe'],[2.4,'uPe']];
 const TERRA=[[0,'terra'],[.2,'terra'],[.72,'joelho'],[1.02,'coxa'],[1.35,'topo'],[2.0,'topo'],[2.4,'coxa'],[2.8,'joelho'],[3.35,'terra'],[3.6,'terra']];
 
 /* ---------- vida na tela ----------
