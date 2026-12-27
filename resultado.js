@@ -415,8 +415,8 @@ function quebra(g,s,w){const L=[];let l='';for(const p of s.split(' ')){const t=
 async function cartao(o,ant){const F=FG(),W=360,H=640,K=3,c=document.createElement('canvas'),g=c.getContext('2d'),cor=HEX[o.cor],[n,,un]=placa(o),[h]=frase(o),T0=76,HC=384,C=cena(o,ant);c.width=W*K;c.height=H*K;
   try{await Promise.all([document.fonts.load('800 90px Archivo'),document.fonts.load('700 14px Archivo')])}catch(e){}
   g.scale(K,K);g.fillStyle=cor;g.fillRect(0,0,W,H);if(C){g.save();g.translate(0,T0);C.des(g,W,HC,C.dur,{c:cor,rot:false});g.restore()}
-  const nm=prim(o.a);if('letterSpacing'in g)g.letterSpacing='1.1px';txt(g,[nm,o.nome].filter(Boolean).join(' · ').toUpperCase(),22,T0-16,13,'left',INK,700);if('letterSpacing'in g)g.letterSpacing='0px';
-  const tam=n.length>3?88:108;txt(g,n,19,T0+tam*.78,tam,'left',INK,800);txt(g,un,22,T0+tam*.78+22,16,'left',INK,700);
+  const nm=prim(o.a);if('letterSpacing'in g)g.letterSpacing='1.1px';if(nm)txt(g,nm.toUpperCase(),22,T0-34,13,'left',INK,700);txt(g,(o.t==='uni'?'Uma perna':o.nome).toUpperCase(),22,T0-16,13,'left',INK,700);if('letterSpacing'in g)g.letterSpacing='0px';
+  const tam=n.length>3?88:108;txt(g,n,19,T0+tam*.78,tam,'left',INK,800);txt(g,un,22,T0+tam*.78+(n.includes(',')?29:23),16,'left',INK,700);
   const y=T0+HC;g.fillStyle=INK;g.fillRect(0,y,W,H-y);let yy=y+36;if(o.nivel){const i=o.p?o.p.i:o.t==='uni'?4-o.i:-1;if(i>=0){for(let k=0;k<5;k++){g.globalAlpha=k<=i?1:.28;g.fillStyle=cor;g.fillRect(22+k*6.4,yy-5-k*4,4.6,5+k*4)}g.globalAlpha=1}txt(g,o.nivel.replace(' (acima da média)','').toUpperCase(),i>=0?62:22,yy,22,'left',LUZ,800);yy+=30}
   g.font='800 23px Archivo,"Arial Narrow",sans-serif';try{g.fontStretch='condensed'}catch(e){}for(const l of quebra(g,h,W-44).slice(0,3)){txt(g,l,22,yy,23,'left',LUZ,800);yy+=25}
   // marca
@@ -519,11 +519,11 @@ function rota(){const t=KN.tela(),[,id,sub]=location.hash.slice(1).split('/');if
   else{feito='';const B=$('#rBox');if(B&&B.firstChild){larga();if(ofe)ofe.disconnect();B.innerHTML=''}if(t==='resultados')painel();else{const P=$('#pfBox');if(P&&P.firstChild){larga();P.innerHTML=''}}}}
 const AR={cartao:()=>{deDentro=true;location.hash='resultado/'+feito+'/cartao'},fecha:()=>{if(deDentro){deDentro=false;history.back()}else location.hash='resultado/'+feito},manda:async()=>{const d=$('#rCart');try{await navigator.share({files:[d._f]})}catch(e){}},
   cad:()=>{const a=cur();if(a)KN.editar(a.id)},desce:()=>{const e=$('#rOf');if(e)e.scrollIntoView({behavior:calmo()?'auto':'smooth',block:'center'})},todos:()=>{todos=true;KN.sync()},
-  apaga:b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toque de novo para apagar';return}const id=dec(feito);S().results=S().results.filter(r=>r.id!==id);KN.save();KN.sync();KN.toast('Resultado apagado');location.hash='resultados'}};
+  apaga:b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toque de novo para apagar';return}const id=dec(feito);S().results=S().results.filter(r=>r.id!==id);KN.save();KN.sync();KN.toast('Resultado apagado');if(KN.tela()==='resultado')location.replace('#resultados')}};
 document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&AR[b.dataset.r])return AR[b.dataset.r](b);const p=e.target.closest('.cv .pt');if(p){const l=$('#rLei');if(l){l.hidden=false;l.textContent=p.dataset.l}$$('.cv .pt').forEach(x=>x.classList.toggle('on',x===p));return}
     if(e.target.id==='rCena'&&presos[0])presos[0].toca()});
-  addEventListener('hashchange',rota);addEventListener('kinetra:atleta',()=>{const t=KN.tela();if(t==='resultados')painel();else if(t==='resultado'){/* trocou o atleta no topo: vai para os resultados dele */const id=dec(location.hash.split('/')[1]),r=S().results.find(x=>x.id===id);if(!r||r.aid!==S().cur)location.hash='resultados'}});
+  addEventListener('hashchange',rota);addEventListener('kinetra:atleta',()=>{const t=KN.tela();if(t==='resultados')painel();else if(t==='resultado'){/* trocou o atleta no topo: vai para os resultados dele */const id=dec(location.hash.split('/')[1]),r=S().results.find(x=>x.id===id);if(!r||r.aid!==S().cur)location.replace('#resultados')}});// replace: o voltar não cai num resultado apagado ou de outro atleta
   let tr=0;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(()=>{const B=$('#rBox');if(KN.tela()==='resultado'&&B&&Math.abs(B.clientWidth-largura)>8){relatorio()}},250)});rota()});
 
 root.RES=Object.assign(NUCLEO,{inicio,ultimo,anel,liga,cena,frase,faixas,achados,relatorio,painel,topo,linhas,historico,cartao});

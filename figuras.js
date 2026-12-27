@@ -176,7 +176,7 @@ const TERRA=[[0,'terra'],[.2,'terra'],[.72,'joelho'],[1.02,'coxa'],[1.35,'topo']
 /* ---------- vida na tela ----------
    Um relógio só para todas as figuras, a 30 quadros por segundo. Cada bloco faz o movimento quando aparece; depois, um de cada vez,
    para a tela não virar um carnaval e a bateria durar. Para quando o bloco sai da tela, quando o app vai para o fundo e quando o
-   celular está com as animações desligadas (aí fica a figura parada). */
+   celular está com as animações desligadas (aí fica a figura parada). o.para = função que segura o desenho enquanto a câmera mede. */
 const vivos=new Set(),PAUSA=1100;let raf=0,ult=0,tm=0,rodada=[];
 const calmo=()=>!!root.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const olho=root.IntersectionObserver?new IntersectionObserver(E=>{for(const e of E){const q=e.target._fig;if(!q)continue;const v=e.isIntersecting&&e.intersectionRatio>.15;if(v===q.vis)continue;q.vis=v;if(v){pinta(q);if(!q.visto){q.visto=true;q.toca=!calmo();q.t=q.t0;q.espera=q.o.atraso||0}}}acorda()},{threshold:[0,.16,.5]}):null;
@@ -184,13 +184,15 @@ const regua=root.ResizeObserver?new ResizeObserver(E=>{for(const e of E){const q
 function pinta(q){const el=q.el,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const d=Math.min(root.devicePixelRatio||1,2.5);
   if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
   const g=q.g;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.globalAlpha=1;try{q.C.des(g,w,h,q.t,q.o)}catch(e){q.toca=false;console.error(e)}}
+const preso=q=>!!q.o.para&&q.o.para();
 function acorda(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tique)}
 function tique(ms){raf=0;if(document.hidden||calmo())return;const dt=ult&&ms-ult<200?(ms-ult)/1000:1/30;if(ult&&ms-ult<31&&ms>ult){raf=requestAnimationFrame(tique);return}ult=ms;
-  let n=0;for(const q of vivos){if(!q.el.isConnected){solta(q);continue}if(!q.vis||!q.toca)continue;n++;if(q.espera>0){q.espera-=dt;continue}q.t+=dt;
+  let n=0;for(const q of vivos){if(!q.el.isConnected){solta(q);continue}if(!q.vis||!q.toca||preso(q))continue;n++;if(q.espera>0){q.espera-=dt;continue}q.t+=dt;
     if(q.t>=q.t1){if(q.o.laco)q.t=q.C.ciclo?q.t-q.C.dur:0;else{q.t=q.t1;q.toca=false;q.o.aoFim&&q.o.aoFim()}}pinta(q)}
   if(n)return acorda();
   // ninguém se mexendo: depois de uma pausa, é a vez do próximo bloco à vista
-  clearTimeout(tm);tm=setTimeout(()=>{const L=[...vivos].filter(q=>q.vis&&!q.o.uma&&q.el.isConnected);if(!L.length||document.hidden||calmo())return;rodada=rodada.filter(q=>L.includes(q));if(!rodada.length)rodada=[...L];const q=rodada.shift();q.t=q.t0;q.toca=true;acorda()},PAUSA)}
+  vez()}
+function vez(){clearTimeout(tm);tm=setTimeout(()=>{const V=[...vivos].filter(q=>q.vis&&!q.o.uma&&q.el.isConnected);if(!V.length||document.hidden||calmo())return;const L=V.filter(q=>!preso(q));if(!L.length)return vez();rodada=rodada.filter(q=>L.includes(q));if(!rodada.length)rodada=[...L];const q=rodada.shift();q.t=q.t0;q.toca=true;acorda()},PAUSA)}
 function solta(q){vivos.delete(q);olho&&olho.unobserve(q.el);regua&&regua.unobserve(q.el);if(q.el._fig===q)delete q.el._fig}
 /* liga uma cena a um canvas. o.laco = repete sem parar; o.uma = faz uma vez e fica no fim; o.atraso = segundos antes de começar */
 function vivo(el,tipo,o={}){if(!el||!el.getContext)return null;const C=typeof tipo==='string'?CENA[tipo]:tipo;if(!C)return null;if(el._fig)solta(el._fig);

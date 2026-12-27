@@ -218,6 +218,7 @@ details>.kv{margin:4px 0 12px}details:has(>.kv:empty){display:none}
 .beep button.go{background:#fff;color:#0a0a0a;border-color:#fff}
 .beep #iStop{min-height:64px;background:transparent;color:#fff;border:1.5px solid #ffffff66;padding:0 20px}
 .beep button:disabled,.beep #iStop:disabled{background:transparent;color:#ffffff73;border:1.5px dashed #ffffff40}
+#ambTb:empty{display:block}#ambTb:empty::before{content:"O que a câmera reconhecer aparece aqui, com altura, largura e distância.";display:block;font-size:14px;color:var(--mut)}
 #iParts:empty::before{content:"Durante o teste, cada participante aparece aqui com os botões Advertir e Parou.";display:block;font-size:14px;color:var(--mut);padding:2px 0 4px}
 .part{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .part:last-child{border-bottom:0}
