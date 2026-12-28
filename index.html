@@ -139,7 +139,7 @@ label.f.inl input{width:116px;flex:none;text-align:center;font-weight:700;font-s
 .cam+.row,#jCamBox>.row{margin-top:12px}
 #jVidOpt label.f,#cVidOpt label.f{flex:1}
 #cRel table{margin:8px 0}#cRel td{padding:9px 8px;vertical-align:top}#cRel td:first-child{width:34%;font-weight:700}#cRel th{padding:12px 8px 6px}#cRel details .note{margin:8px 0}#cRel td.note{font-weight:400}
-#cShot img{display:block;width:100%;margin-top:12px;border-radius:12px}#cShot .note{margin:6px 0 0}
+#cShot img{display:block;width:100%;margin-top:12px;border-radius:12px}#cShot .note{margin:6px 0 0}#cShot img.apx{background:#111}#cShot details.qd{margin-top:10px}#cShot details.qd img{max-width:420px}
 #mGo,#ambGo{flex:1 1 100%;white-space:nowrap}#mShot,#medidas label.btn,#ambFreeze,#ambiente label.btn{flex:1}
 .card .row>button.pri,.card .row>#hCsv{flex:1}
 
@@ -392,8 +392,8 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
   </div>
   <div class="sh"><h3>Testes</h3><span>com a câmera do celular</span></div>
   <div class="testes">
-    <a class="tt g" href="#salto" style="--c:var(--c-salto)"><canvas data-fig="salto" aria-hidden="true"></canvas><span class="tx"><b>Salto e alcance</b><span>De frente para a câmera, 3 saltos</span><em data-last="salto"></em></span><span class="vai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-    <a class="tt" href="#chao" style="--c:var(--c-chao)"><canvas data-fig="chao" aria-hidden="true"></canvas><span class="tx"><b>Salto no chão</b><span>Dois pés e uma perna</span><em data-last="chao"></em></span></a>
+    <a class="tt g" href="#chao" style="--c:var(--c-chao)"><canvas data-fig="chao" aria-hidden="true"></canvas><span class="tx"><b>Salto vertical</b><span>A câmera no chão vê só as pernas · 3 saltos</span><em data-last="chao"></em></span><span class="vai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="tt" href="#salto" style="--c:var(--c-salto)"><canvas data-fig="salto" aria-hidden="true"></canvas><span class="tx"><b>Salto e alcance</b><span>Corpo inteiro e braço erguido</span><em data-last="salto"></em></span></a>
     <a class="tt" href="#sprint" style="--c:var(--c-sprint)"><canvas data-fig="sprint" aria-hidden="true"></canvas><span class="tx"><b>Sprint</b><span>Câmera na linha de chegada</span><em data-last="sprint"></em></span></a>
     <a class="tt" href="#intermitente" style="--c:var(--c-vv)"><canvas data-fig="vaivem" aria-hidden="true"></canvas><span class="tx"><b>Vai e vem e <span class="nw">Yo-Yo</span></b><span>Bipes, nível e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
     <a class="tt" href="#medidas" style="--c:var(--c-med)"><canvas data-fig="medidas" aria-hidden="true"></canvas><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
@@ -404,7 +404,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 27/12/2026 (42) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 28/12/2026 (43) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -416,6 +416,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <label class="f inl" id="jAlcRow" hidden>Alcance em pé real (cm, medido na parede)<input type="number" id="jAlc" inputmode="decimal" placeholder="opcional: ex. 234"></label>
     <p class="lbl">Modo de medição</p>
     <div class="seg" id="jMode"><button data-v="cam" aria-pressed="true">Ao vivo</button><button data-v="vid">Vídeo</button><button data-v="acc">Quadril</button></div>
+    <p class="note" style="margin-top:12px">Só quer a altura do salto, sem medir altura, envergadura e ponto mais alto? Use o <a href="#chao">Salto vertical</a>: o celular no chão filma só as pernas.</p>
   </div>
   <div class="step"><i>2</i><b>Protocolo fixo</b></div>
   <div class="card" id="pBox"><p class="note" id="pHead">Sempre nesta ordem, no mesmo dia: altura, envergadura, ponto mais alto e só então os 3 saltos.</p><div id="pList"></div></div>
@@ -451,22 +452,24 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <div class="seg" id="cMode"><button data-v="vid" aria-pressed="true">Vídeo</button><button data-v="cam">Ao vivo</button></div>
     <p class="lbl" style="margin-top:12px">Apoio</p>
     <div class="seg" id="cTipo"><button data-v="bi" aria-pressed="true">Dois pés</button><button data-v="D">Direita</button><button data-v="E">Esquerda</button></div>
+    <p class="note" style="margin-top:12px">Precisa do alcance com o braço (vôlei, basquete)? Use o <a href="#salto">Salto e alcance</a>, com o corpo inteiro na imagem.</p>
   </div>
   <div class="step"><i>2</i><b>Posicionar</b></div>
   <div class="card"><p class="lbl" id="cStLbl">Salto com os dois pés</p><ol class="steps" id="cSteps"></ol></div>
   <div class="step"><i>3</i><b>Medir</b></div>
   <div class="row seg camsel" id="cCamSel" hidden><button data-f="environment">Câmera traseira</button><button data-f="user">Câmera frontal</button></div>
-  <div class="cam"><video id="cV" playsinline muted></video><canvas id="cC"></canvas><div class="msg" id="cMsg"></div><div class="fps" id="cFps" hidden></div><div class="empty" id="cEmpty">Escolha o vídeo dos saltos, gravado com o celular no chão encostado na parede, de frente para o atleta a 1,5 m.</div></div>
+  <div class="cam"><video id="cV" playsinline muted></video><canvas id="cC"></canvas><div class="msg" id="cMsg"></div><div class="fps" id="cFps" hidden></div><div class="empty" id="cEmpty">Escolha o vídeo dos saltos, gravado com o celular no chão encostado na parede, de frente para o atleta a 1,5 m. A câmera só precisa ver do joelho para baixo.</div></div>
   <div class="row"><label class="btn" id="cFileBtn">Escolher vídeo<input type="file" accept="video/*" id="cFile" hidden></label><button class="go" id="cGo" hidden>Abrir câmera</button><button class="pri" id="cRe" hidden>Analisar de novo</button></div>
   <div class="row" id="cVidOpt"><label class="f">Gravação<select id="cSlow"><option value="0">Automático</option><option value="1">Normal (tempo real)</option><option value="4">Câmera lenta 4× (120 q/s em 30)</option><option value="8">Câmera lenta 8× (240 q/s em 30)</option></select></label></div>
   <div class="step"><i>4</i><b>Resultado</b></div>
   <div class="card res">
-    <p class="lbl">Último salto</p><div class="big" id="cH">—<small>cm pelo tempo de voo</small></div>
+    <p class="lbl">Último salto</p><div class="big" id="cH">—<small>cm de salto</small></div>
     <details><summary>Detalhes do último salto</summary><div class="kv" id="cKv"></div></details>
     <div id="cShot"></div>
     <div id="cAtt"></div>
     <div class="row" id="cAllRow" hidden><button id="cClr">Limpar lista</button></div>
-    <details><summary>Como a câmera mede</summary><p class="note">Com o celular rente ao chão, a câmera funciona como um tapete de contato. O app compara cada quadro com o fundo visto durante o voo e acha a sola do tênis no ar. A sola sobe e desce numa parábola: o app ajusta essa parábola aos quadros perto da decolagem e do pouso e acha o instante em que o pé sai e volta ao chão, mesmo entre dois quadros. Altura = g·t²/8, a mesma conta dos tapetes de contato e do app My Jump. Não usa o detector de corpo, então aceita câmera lenta de 120 ou 240 q/s, que é o mais preciso. Em 48 saltos simulados em 3D (de frente e de lado, 30 a 240 q/s), os medidos ficaram a até 3 cm da verdade, quase todos a menos de 1 cm; com o celular deitado e a lente rente ao chão, de −1,3 a +0,3 cm. Quando a parábola não fecha (pé borrado, poucos quadros, sombra forte), o app não dá número. Para a tabela da idade valer, salte e caia do mesmo jeito sempre: mãos no quadril e pernas estendidas no pouso. Com uma perna a conta é a mesma; a assimetria compara a média das duas pernas.</p></details>
+    <details><summary>Como a câmera mede</summary><p class="note">Com o celular rente ao chão, a câmera funciona como um tapete de contato e só precisa ver do joelho para baixo. O app compara cada quadro com o fundo visto durante o voo e acha a sola do tênis no ar. A sola sobe e desce numa parábola: o app ajusta essa parábola aos quadros perto da decolagem e do pouso e acha o instante em que o pé sai e volta ao chão, mesmo entre dois quadros. Altura = g·t²/8, a mesma conta dos tapetes de contato e dos apps My Jump e Jumpo, que nos estudos ficaram a cerca de 1 cm da plataforma de força. A diferença: aqui ninguém precisa escolher quadro à mão, e a foto do ponto mais alto mostra até onde o pé subiu. Não usa o detector de corpo, então aceita câmera lenta de 120 ou 240 q/s, que é o mais preciso. Em vídeos 3D simulados com o celular deitado e a lente rente ao chão, os saltos medidos ficaram de −1,3 a +1,2 cm da verdade. Quando a parábola não fecha (pé borrado, poucos quadros, sombra forte), o app não dá número.</p>
+      <p class="note">O maior erro de qualquer tapete ou app pelo tempo no ar é o pouso: caindo com o joelho ou o tornozelo dobrado, o corpo volta mais baixo do que saiu e um salto de 30 cm pode parecer até 18% maior (Gonçalves e colegas, 2024). Por isso o app compara a subida e a descida da sola e avisa quando o pouso foi mais baixo; havendo 3 saltos bons, a média usa só eles. O calcanhar de frente para a câmera nem sempre aparece nessa conta: caia sempre na ponta dos pés, com as pernas estendidas e as mãos no quadril. Com uma perna a conta é a mesma; a assimetria compara a média das duas pernas.</p></details>
   </div>
   <div class="step"><i>5</i><b id="cRelT">Análise e treino</b></div>
   <div class="card" id="cRel"></div>
@@ -642,7 +645,7 @@ function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,dat
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
+const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto vertical',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
 const ABAS=['inicio','resultados','treino','atletas'],tela=()=>{const h=location.hash.slice(1).split('/')[0];return T[h]?h:'inicio'};// a rota pode ter um id: #resultado/<id>
 let volta='resultados',rotaAnt='';// volta: de onde veio quem abriu um resultado
 // título comprido encolhe até caber; em tela muito estreita quebra em duas linhas
@@ -1136,16 +1139,16 @@ const ASY=[['pequena',-Infinity,3.35],['moderada',3.35,8.75],['grande',8.75,14.9
 const cV=$('#cV'),cC=$('#cC'),cX=cC.getContext('2d');
 const cMsg=t=>{$('#cMsg').textContent=t};
 function cSteps(){const v=C.mode==='vid',u=C.tipo!=='bi',lado=C.tipo==='D'?'direita':'esquerda';return[
-  'Celular <b>deitado de lado</b> (na horizontal), em pé no chão e encostado na parede, com a <b>câmera do lado de baixo</b>, bem rente ao chão.',
+  'Celular <b>deitado de lado</b> (na horizontal), em pé no chão e encostado na parede, com a <b>câmera do lado de baixo</b>, bem rente ao chão. Ele filma <b>só do joelho para baixo</b>: não precisa do corpo inteiro nem do ponto mais alto.',
   u?`Atleta <b>de frente</b> para o celular, a <b>1,5&nbsp;m</b> (dois passos), <b>só na perna ${lado}</b>: a outra dobrada, com o pé atrás e longe do chão. O pé de apoio inteiro na imagem.`
    :'Atleta <b>de frente</b> para o celular, a <b>1,5&nbsp;m</b> (dois passos), com os <b>dois pés inteiros</b> na imagem. Chão liso e livre entre o celular e os pés.',
   'Luz de cima ou do lado do celular. <b>Evite luz forte atrás do atleta</b> (janela, sol): a sombra vem na direção do celular e atrapalha.',
   `<b>Mãos no quadril</b> o tempo todo. Antes de cada salto, fique <b>2&nbsp;s parado</b>${u?' sobre a perna':''}${v?'':' até aparecer \u201cPronto\u201d'}.`,
-  u?`Salte o mais alto que puder e <b>caia na mesma perna (${lado}), no mesmo lugar</b>, com a perna estendida. Fique parado 2&nbsp;s.`
-   :'Salte o mais alto que puder e <b>caia no mesmo lugar, na ponta dos pés, com as pernas estendidas</b>. Fique parado 2&nbsp;s.',
+  u?`Salte <b>para cima</b>, o mais alto que puder, e <b>caia na mesma perna (${lado}), no mesmo lugar, na ponta do pé e com a perna estendida</b>. Fique parado 2&nbsp;s.`
+   :'Salte <b>para cima</b>, o mais alto que puder, e <b>caia no mesmo lugar, na ponta dos pés e com as pernas estendidas</b>. Cair com o calcanhar ou com o joelho dobrado aumenta o tempo no ar e o salto parece maior. Fique parado 2&nbsp;s.',
   (u?`<b>3 saltos com a perna ${lado}</b>${v?' no mesmo vídeo':''}, com uns 30&nbsp;s de pausa; depois troque o apoio acima e faça a outra perna.`:`<b>3 saltos</b>${v?' no mesmo vídeo':''}, com uns 30&nbsp;s de pausa.`)+`${v?' Se o celular tiver <b>câmera lenta</b> (120 ou 240 q/s), use: fica mais preciso. Depois toque em Escolher vídeo.':' Ao vivo a câmera fica em 30 a 60 q/s; gravando em câmera lenta fica mais preciso.'}`
  ].map(x=>`<li><span>${x}</span></li>`).join('')}
-function cTip(){return C.mode==='vid'?'Escolha o vídeo dos saltos, gravado com o celular no chão encostado na parede, de frente para o atleta a 1,5 m.':'Celular no chão, encostado na parede, de frente para o atleta a 1,5 m. Toque em Abrir câmera.'}
+function cTip(){return C.mode==='vid'?'Escolha o vídeo dos saltos, gravado com o celular no chão encostado na parede, de frente para o atleta a 1,5 m. A câmera só precisa ver do joelho para baixo.':'Celular no chão, encostado na parede, de frente para o atleta a 1,5 m. A câmera só precisa ver do joelho para baixo. Toque em Abrir câmera.'}
 function cSync(){const a=curA();$('#cAth').innerHTML=a?`Atleta: <b>${esc(a.nome)}</b>${[a.idade&&a.idade+' anos',a.sexo].filter(Boolean).map(x=>' · '+esc(x)).join('')}`:'<b>Escolha o atleta no topo</b> (ou cadastre em Atletas) antes de começar.';cList()}
 function cNeedAth(){if(curA())return true;toast('Escolha o atleta no topo antes de começar');$('#cAth').scrollIntoView({block:'center'});return false}
 function cSetTipo(t){C.tipo=t;$$('#cTipo button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===t));
@@ -1171,7 +1174,21 @@ const CF=8;// passo 1: quadros 8× menores
 function cJob(e,fps,W,H){const ch=Math.floor(H/CF),X0=Math.max(0,(e.x0-2)*CF),X1=Math.min(W,(e.x1+3)*CF),Y0=Math.max(0,Math.round((e.yc-.16*ch)*CF)),Y1=Math.min(H,(e.yc+5)*CF);
   const r3=Math.round(.3*fps),ref=e.s0!=null?[Math.max(e.s0,e.s1-r3),e.s1]:[e.n0,Math.min(e.n1,e.n0+r3)],ref2=e.n0!=null?[e.n0,Math.min(e.n1,e.n0+r3)]:null;
   const fa=Math.max(e.i0,e.f0-r3),fb=Math.min(e.i1,e.f1+r3);
-  return{e,X0,X1,Y0,Y1,cw:X1-X0,ch:Y1-Y0,ref,ref2,fa,fb,lo:Math.min(ref[0],fa),hi:Math.max(fb,ref2?ref2[1]:fb),F:[],T:[],idx:[],Rs:null,nRs:0,Rs2:null,nRs2:0}}
+  return{e,X0,X1,Y0,Y1,cw:X1-X0,ch:Y1-Y0,ref,ref2,fa,fb,lo:Math.min(ref[0],fa),hi:Math.max(fb,ref2?ref2[1]:fb),F:[],T:[],idx:[],Rs:null,nRs:0,Rs2:null,nRs2:0,ap:Math.round((e.f0+e.f1)/2),apx:null}}
+// quadro do ponto mais alto (versão 43): guarda o quadro inteiro, pequeno, para a foto com a medida. img = canvas colorido; g = cinza (ao vivo)
+function cGrab(img,W,H,g){const k=Math.min(1,560/W),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');
+  if(img)x.drawImage(img,0,0,W,H,0,0,c.width,c.height);else{const t=document.createElement('canvas');t.width=W;t.height=H;const tx=t.getContext('2d'),d=tx.createImageData(W,H);
+    for(let p=0,o=0;p<g.length;p++,o+=4){d.data[o]=d.data[o+1]=d.data[o+2]=g[p];d.data[o+3]=255}tx.putImageData(d,0,0);x.drawImage(t,0,0,c.width,c.height)}return{c,k}}
+// a foto: os pés no ponto mais alto, a linha do chão e a seta do chão até a sola, com a altura medida
+function cApex(j,r,h){const A=j.apx;if(!A||!r.apex||!(r.apex.z>3))return null;const k=A.k,yF=(j.Y0+r.yc+.5)*k,yA=yF-r.apex.z*k,dz=yF-yA;if(yA<2)return null;
+  const top=Math.max(0,yA-Math.max(dz*.75,28*k)),bot=Math.min(A.c.height,yF+Math.max(dz*.3,10)),bh=bot-top,cx=(j.X0+j.X1)/2*k,bw=Math.min(A.c.width,Math.max((j.X1-j.X0)*k*1.5,bh*1.25)),x0=Math.max(0,Math.min(A.c.width-bw,cx-bw/2));
+  const s=Math.min(3,360/bw),o=document.createElement('canvas');o.width=Math.round(bw*s);o.height=Math.round(bh*s);const g=o.getContext('2d');g.drawImage(A.c,x0,top,bw,bh,0,0,o.width,o.height);
+  const Y=y=>(y-top)*s,xa=Math.min(o.width-46,Math.max(26,((j.X1*k-x0)*s)+14)),yf=Y(yF),ya=Y(yA),lw=Math.max(2,o.width/180);
+  g.fillStyle='#ff2d55';g.fillRect(0,yf-lw/2,o.width,lw);g.setLineDash([6,5]);g.strokeStyle='#ffc53d';g.lineWidth=lw;g.beginPath();g.moveTo(0,ya);g.lineTo(o.width,ya);g.stroke();g.setLineDash([]);
+  g.strokeStyle='#ffc53d';g.lineWidth=lw*1.4;g.lineCap='round';g.beginPath();g.moveTo(xa,yf-1);g.lineTo(xa,ya);g.moveTo(xa-7,yf-1);g.lineTo(xa+7,yf-1);g.moveTo(xa-7,ya);g.lineTo(xa+7,ya);g.stroke();
+  const t=f1(h)+' cm';g.font=`800 ${Math.round(Math.max(15,o.width/17))}px Archivo,sans-serif`;const tw=g.measureText(t).width,fh=Math.max(15,o.width/17),lx=Math.min(o.width-tw-14,xa+10),ly=Math.max(fh+6,(yf+ya)/2+fh*.35);
+  g.fillStyle='rgba(10,10,10,.78)';g.beginPath();g.roundRect?g.roundRect(lx-6,ly-fh-2,tw+12,fh+10,8):g.rect(lx-6,ly-fh-2,tw+12,fh+10);g.fill();g.fillStyle='#ffc53d';g.fillText(t,lx,ly);
+  return o.toDataURL('image/jpeg',.86)}
 // guarda o recorte do quadro i (cinza) no trabalho j
 function cTake(j,i,g,W,t){const inR=i>=j.ref[0]&&i<=j.ref[1],inR2=j.ref2&&i>=j.ref2[0]&&i<=j.ref2[1],inE=i>=j.fa&&i<=j.fb;if(!inR&&!inR2&&!inE)return;
   const c=new Uint8Array(j.cw*j.ch);for(let y=0;y<j.ch;y++)c.set(g.subarray((j.Y0+y)*W+j.X0,(j.Y0+y)*W+j.X1),y*j.cw);
@@ -1180,7 +1197,13 @@ function cTake(j,i,g,W,t){const inR=i>=j.ref[0]&&i<=j.ref[1],inR2=j.ref2&&i>=j.r
 function cMeasure(j){const div=(R,n)=>{if(!R||!n)return null;for(let p=0;p<R.length;p++)R[p]/=n;return R};
   const k0=Math.max(0,j.idx.indexOf(j.e.f0)),k1=j.idx.indexOf(j.e.f1);
   const r=SC.measure({F:j.F,ts:j.T,cw:j.cw,ch:j.ch,ycF:j.e.yc*CF+(CF>>1)-j.Y0,Rs:div(j.Rs,j.nRs),Rs2:div(j.Rs2,j.nRs2),k0,k1:k1<0?j.F.length-1:k1},{mode:'fit'});
-  r.thumb=r.ok?cThumb(j,r):null;r.box=[j.X0,j.Y0,j.X1,j.Y1];return r}
+  r.thumb=r.ok?cThumb(j,r):null;r.box=[j.X0,j.Y0,j.X1,j.Y1];if(r.ok){const p=r.pouso;r.dl=p?p.dl*100:null;r.pz=r.dl!=null&&r.dl>=POUSO_CM}r.apx=r.ok?cApex(j,r,r.h*100):null;j.apx=null;return r}
+/* pouso (versão 43): o detector mede o degrau da sola entre a subida e a descida (salto-chao.js). Com o pouso mais baixo que a decolagem
+   (joelho dobrado ou calcanhar no chão), o tempo no ar cresce cerca de metade do degrau e o salto parece maior (Gonçalves et al., PeerJ 2024).
+   A partir de POUSO_CM de degrau, o salto fica marcado: o app avisa e, havendo 3 saltos bons na série, a média usa só eles.
+   Nos vídeos simulados: pouso igual à decolagem, degrau de −2 a +1 cm (nenhum marcado); joelho dobrado 4 cm, 4,4 e 5,6 cm (marcados).
+   Não corrige o número: a altura pela subida errou tanto quanto o tempo no ar, para o outro lado. */
+const POUSO_CM=3;
 // 4 recortes em 2×2: em cima a decolagem (último quadro no chão, primeiro no ar), embaixo o pouso (último no ar, primeiro no chão),
 // com a linha do chão em vermelho
 function cThumb(j,r){const T=j.T,a=T.findIndex(t=>t>=r.t0),b=T.findIndex(t=>t>=r.t1);if(a<1||b<1)return null;const ks=[a-1,a,b-1,b],w=j.cw,h=j.ch,s=Math.min(2,240/w),tw=Math.round(w*s),th=Math.round(h*s),g=4;
@@ -1217,7 +1240,7 @@ async function cVid(ctx){// ctx: atleta e apoio de quando a análise começou (p
         // só a faixa de linhas que algum recorte usa
         const ys=jobs.filter(j=>!j.done&&i>=j.lo&&i<=j.hi),y0=Math.min(...ys.map(j=>j.Y0)),y1=Math.max(...ys.map(j=>j.Y1));
         gx.drawImage(fr.img,0,y0,W,y1-y0,0,y0,W,y1-y0);const d=gx.getImageData(0,y0,W,y1-y0).data,gr=new Uint8Array(W*H);SC.gray(d,W*(y1-y0),gr.subarray(y0*W,y1*W));
-        for(const j of ys)cTake(j,i,gr,W,ts[i]);src.release(i+1);
+        for(const j of ys){cTake(j,i,gr,W,ts[i]);if(i===j.ap&&!j.apx)try{j.apx=cGrab(fr.img,W,H)}catch(e){}}src.release(i+1);
         for(const j of jobs)if(!j.done&&i>=j.hi){j.done=true;const r=cMeasure(j);j.F=null;if(r.ok){cAdd(r,eff,'vid',ctx);found++}else miss.push(r.why);jn++;cMsg(`Medindo os saltos… ${jn} de ${jobs.length}`);await new Promise(r=>setTimeout(r,0))}}
       for(const j of jobs)if(!j.done&&j.F&&j.F.length>8){j.done=true;const r=cMeasure(j);j.F=null;if(r.ok){cAdd(r,eff,'vid',ctx);found++}else miss.push(r.why)}}
     catch(e){C.vrErr=String(e&&e.message||e);if(!src.compat&&run===C.run){C.noVR=true;return cVid(ctx)}}finally{src.close()}}
@@ -1231,23 +1254,28 @@ async function cVid(ctx){// ctx: atleta e apoio de quando a análise começou (p
     +` · ${f1((performance.now()-T0)/1000,1)} s`);$('#cRe').hidden=false}
 function cDrawFloor(b,yc){cX.save();cX.strokeStyle='#ff2d55';cX.lineWidth=Math.max(2,cC.width/360);cX.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);cX.beginPath();cX.moveTo(b[0],b[1]+yc+.5);cX.lineTo(b[2],b[1]+yc+.5);cX.stroke();
   cX.fillStyle='#ff2d55';cX.font=`800 ${Math.max(14,cC.width/30)}px Archivo,sans-serif`;cX.fillText('chão',b[0]+2,b[1]-6);cX.restore()}
-function cAdd(r,fps,mode,{aid,tipo}={aid:S.cur,tipo:C.tipo}){const at={h:r.h*100,tf:r.tf,fps,how:r.how,rms:r.fit?r.fit.rms:null,n:r.fit?r.fit.n:0,thumb:r.thumb,box:r.box,yc:r.yc,mode,aid,tipo,src:mode==='vid'?C.key:'',ser:C.ser[cSk(tipo,aid)]||0,saved:false};
+function cAdd(r,fps,mode,{aid,tipo}={aid:S.cur,tipo:C.tipo}){const at={h:r.h*100,dl:r.dl,pz:r.pz,tf:r.tf,fps,how:r.how,rms:r.fit?r.fit.rms:null,n:r.fit?r.fit.n:0,thumb:r.thumb,apx:r.apx,box:r.box,yc:r.yc,mode,aid,tipo,src:mode==='vid'?C.key:'',ser:C.ser[cSk(tipo,aid)]||0,saved:false};
   C.att.push(at);if(aid===S.cur&&tipo===C.tipo)cShow(at);cList()}
-function cShow(r){C.last=r;$('#cH').innerHTML=f1(r.h)+'<small>cm pelo tempo de voo</small>';
-  $('#cKv').innerHTML=[['Tempo de voo',f1(r.tf*1000,0)+' ms'],['Apoio',LADO[r.tipo||'bi']],['Quadros por segundo',f1(r.fps,0)],['Qualidade',r.fps>=100?'alta':r.fps>=50?'média':'baixa: confira']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
-  $('#cShot').innerHTML=r.thumb?`<img src="${r.thumb}" alt="Decolagem e pouso"><p class="note">Em cima, a decolagem (último quadro no chão e primeiro no ar); embaixo, o pouso (último no ar e primeiro no chão). A linha vermelha é o chão.</p>`:''}
+const cVel=h=>Math.sqrt(2*9.80665*h/100),cPot=h=>{const a=curA(),m=a&&+a.massa;return m>0?60.7*h+45.3*m-2055:NaN};
+function cShow(r){C.last=r;$('#cH').innerHTML=f1(r.h)+'<small>cm de salto pelo tempo no ar</small>';const P=cPot(r.h),a=curA();
+  $('#cKv').innerHTML=[['Tempo no ar',f1(r.tf*1000,0)+' ms'],['Velocidade de saída',f1(cVel(r.h),2)+' m/s'],['Potência estimada (Sayers)',Number.isFinite(P)?f1(P,0)+' W'+(a&&a.massa>0?' · '+f1(P/a.massa,1)+' W/kg':''):'cadastre a massa'],
+    ['Pouso',r.dl==null?'não conferido':r.pz?'mais baixo':'igual à saída'],['Apoio',LADO[r.tipo||'bi']],['Quadros por segundo',f1(r.fps,0)],['Qualidade',r.fps>=100?'alta':r.fps>=50?'média':'baixa: confira']].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+  $('#cShot').innerHTML=(r.apx?`<img class="apx" src="${r.apx}" alt="Os pés no ponto mais alto do salto"><p class="note">No ponto mais alto, a ponta do pé subiu <b>${f1(r.h)} cm</b> acima do chão (linha vermelha).</p>`:'')+(r.pz?`<p class="note"><b>Pouso com o joelho ou o tornozelo dobrado.</b> O corpo voltou ao chão mais baixo do que saiu, o tempo no ar cresceu e este salto pode ter saído uns ${f1(r.dl/2,0)} cm maior. Repita caindo na ponta dos pés, com as pernas estendidas: a média usa os saltos com pouso bom.</p>`:'')
+    +(r.thumb?`<details class="qd"><summary>Decolagem e pouso, quadro a quadro</summary><img src="${r.thumb}" alt="Decolagem e pouso"><p class="note">Em cima, a decolagem (último quadro no chão e primeiro no ar); embaixo, o pouso (último no ar e primeiro no chão). A linha vermelha é o chão.</p></details>`:'')}
 function cList(){const k=S.cur||'',ser=C.ser[cSk()]||0,AT=C.att.filter(a=>(a.aid||'')===k&&(a.tipo||'bi')===C.tipo),CUR=AT.filter(a=>(a.ser||0)===ser);$('#cAllRow').hidden=!AT.length;if(!AT.length){$('#cAtt').innerHTML=window.CAPA?CAPA.trio([]):'';return}
-  $('#cAtt').innerHTML=(CUR.length&&window.CAPA?CAPA.trio(serie3(CUR.map(a=>a.h))):'')+`${CUR.length?(C.tipo==='bi'?cClass(CUR.map(a=>a.h),CUR):cUni()):SALVO3}<details><summary>Cada salto em detalhe</summary><table><tbody>${AT.map((a,i)=>`<tr><td>#${i+1}</td><td><b>${f1(a.h)} cm</b></td><td class="note">voo ${f1(a.tf*1000,0)} ms · ${f1(a.fps,0)} q/s</td><td class="note">${a.saved?'salvo':(a.ser||0)!==ser?'não usado':''}</td></tr>`).join('')}</tbody></table></details>`}
-function cClass(hs,atts){C.res=null;const a=curA(),age=a&&Math.floor(+a.idade),sx=a&&a.sexo,box=x=>`<div class="card" style="margin-top:10px">${x}</div>`;
+  $('#cAtt').innerHTML=(CUR.length&&window.CAPA?CAPA.trio(serie3(CUR.map(a=>a.h))):'')+`${CUR.length?(C.tipo==='bi'?cClass(CUR.map(a=>a.h),CUR):cUni()):SALVO3}<details><summary>Cada salto em detalhe</summary><table><tbody>${AT.map((a,i)=>`<tr><td>#${i+1}</td><td><b>${f1(a.h)} cm</b></td><td class="note">voo ${f1(a.tf*1000,0)} ms · ${f1(a.fps,0)} q/s${a.pz?' · pouso baixo':''}</td><td class="note">${a.saved?'salvo':(a.ser||0)!==ser?'não usado':''}</td></tr>`).join('')}</tbody></table></details>`}
+function cBons(A){const b=A.filter(a=>!a.pz);return b.length>=3?b:A}// pouso bom primeiro (versão 43)
+const cNotaPouso=A=>{const n=A.filter(a=>a.pz).length;return n?`<p class="nt">${n===1?'Um dos 3 saltos':n+' dos 3 saltos'} teve pouso baixo (joelho ou tornozelo dobrado): a média pode ter saído um pouco maior. Faça mais um caindo na ponta dos pés, com as pernas estendidas.</p>`:''};
+function cClass(hs,atts){C.res=null;atts=cBons(atts);hs=atts.map(a=>a.h);const a=curA(),age=a&&Math.floor(+a.idade),sx=a&&a.sexo,box=x=>`<div class="card" style="margin-top:10px">${x}</div>`;
   if(hs.length<3)return box(`<b>Protocolo: 3 saltos com as mãos no quadril.</b> <span class="note">Faltam ${3-hs.length}. O app tira a média e classifica.</span>`);
   const b=best3(hs);if(b.cv>CV_MAX)return box(`<b>Saltos muito diferentes entre si</b> <span class="note">(variação de ${f1(b.cv)}%, o limite é ${CV_MAX}%). Faça mais um salto: o app usa os 3 mais parecidos.</span>`);
   const R=age&&(sx==='M'||sx==='F')&&CMJ_REF.find(r=>age>=r[0]&&age<=r[1]);
-  if(!R){C.res={m:b.m,cv:b.cv,v:b.v,nivel:'',grupo:'',norma:'',atts:b.idx.map(i=>atts[i])};return pronto('Média dos 3 saltos',f1(b.m),'cm','',`variação de ${f1(b.cv)}%`,'<p class="nt">Para classificar, informe idade (6 anos ou mais) e sexo do atleta em Atletas (botão Editar).</p>',C.res.atts.every(a=>a.saved),'cRes')}
+  if(!R){C.res={m:b.m,cv:b.cv,v:b.v,nivel:'',grupo:'',norma:'',atts:b.idx.map(i=>atts[i])};return pronto('Média dos 3 saltos',f1(b.m),'cm','',`variação de ${f1(b.cv)}%`,'<p class="nt">Para classificar, informe idade (6 anos ou mais) e sexo do atleta em Atletas (botão Editar).</p>'+cNotaPouso(C.res.atts),C.res.atts.every(a=>a.saved),'cRes')}
   const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(Math.round(b.m*10)/10-mu)/sdv,c=CLS.find(c=>z>=c[1]&&z<c[2]),cm=z=>f1(mu+z*sdv),grp=`${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')}, ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}`;
   C.res={m:b.m,cv:b.cv,v:b.v,nivel:c[0],grupo:grp,norma:'Koivunen et al., 2026',atts:b.idx.map(i=>atts[i])};
-  return pronto('Média dos 3 saltos',f1(b.m),'cm',c[0],`${grp} · variação de ${f1(b.cv)}%`,'',C.res.atts.every(a=>a.saved),'cRes')}
+  return pronto('Média dos 3 saltos',f1(b.m),'cm',c[0],`${grp} · variação de ${f1(b.cv)}%`,cNotaPouso(C.res.atts),C.res.atts.every(a=>a.saved),'cRes')}
 /* salto com uma perna: média dos 3 mais parecidos em cada perna, assimetria e comparação com o salto com os dois pés */
-function cLeg(t){const k=S.cur||'',ser=C.ser[cSk(t)]||0,A=C.att.filter(a=>(a.aid||'')===k&&a.tipo===t&&(a.ser||0)===ser);
+function cLeg(t){const k=S.cur||'',ser=C.ser[cSk(t)]||0,A=cBons(C.att.filter(a=>(a.aid||'')===k&&a.tipo===t&&(a.ser||0)===ser));
   if(A.length<3)return{n:A.length,ok:false};const b=best3(A.map(a=>a.h));return{n:A.length,ok:b.cv<=CV_MAX,m:b.m,cv:b.cv,v:b.v,atts:b.idx.map(i=>A[i])}}
 // salto com os dois pés de referência: a série atual na tela ou o último salvo (método chão) deste atleta
 function cBi(){const k=S.cur||'',ser=C.ser[cSk('bi')]||0,A=C.att.filter(a=>(a.aid||'')===k&&(a.tipo||'bi')==='bi'&&(a.ser||0)===ser);
@@ -1264,9 +1292,9 @@ function cUni(){C.uni=null;const t=C.tipo,o=t==='D'?'E':'D',me=cLeg(t),ot=cLeg(o
   const cvM=Math.max(D.cv,E.cv),real=as>cvM;C.uni={D,E,as,nivel:c[0],forte,bi,cvM,real};
   return pronto('Diferença entre as pernas',f1(as),'%',c[0],`Direita ${f1(D.m)} cm · Esquerda ${f1(E.m)} cm`,`<p class="nt">${real?`Maior que a variação entre os seus saltos (até ${f1(cvM)}%): a diferença é real.`:`Menor que a variação entre os seus saltos (até ${f1(cvM)}%): pode ser só oscilação. Repita em outro dia antes de mudar o treino.`}</p>`,[D,E].every(L=>L.atts.every(a=>a.saved)),'cUniRes')}
 function cUniSave(){const q=C.uni;if(!q)return;const all=[...q.D.atts,...q.E.atts];
-  const novo=addResult('salto',`Salto no chão em uma perna: direita ${f1(q.D.m)} · esquerda ${f1(q.E.m)} cm · assimetria ${f1(q.as)}% (${q.nivel})`,{direita_cm:+q.D.m.toFixed(1),esquerda_cm:+q.E.m.toFixed(1),assimetria_pct:+q.as.toFixed(1),assimetria_nivel:q.nivel,perna_forte:q.as<.05?'':q.forte,assimetria_real:q.real?'sim':'não',norma_assimetria:'Read et al., 2021',
+  const novo=addResult('salto',`Salto vertical em uma perna: direita ${f1(q.D.m)} · esquerda ${f1(q.E.m)} cm · assimetria ${f1(q.as)}% (${q.nivel})`,{direita_cm:+q.D.m.toFixed(1),esquerda_cm:+q.E.m.toFixed(1),assimetria_pct:+q.as.toFixed(1),assimetria_nivel:q.nivel,perna_forte:q.as<.05?'':q.forte,assimetria_real:q.real?'sim':'não',norma_assimetria:'Read et al., 2021',
     saltos_direita_cm:q.D.v.map(x=>f1(x)).join(' / '),saltos_esquerda_cm:q.E.v.map(x=>f1(x)).join(' / '),variacao_dir_pct:+q.D.cv.toFixed(1),variacao_esq_pct:+q.E.cv.toFixed(1),dois_pes_cm:q.bi?+q.bi.m.toFixed(1):'',
-    medida:'tempo de voo, celular no chão',tipo:'uma perna',q_s:Math.round(all[0].fps)||'',metodo:'chão'});
+    medida:'tempo de voo, celular no chão',tipo:'uma perna',q_s:Math.round(all[0].fps)||'',metodo:'chão',saltos_pouso_baixo:all.filter(a=>a.pz).length||''});
   all.forEach(a=>a.saved=true);for(const t of['D','E']){const k=cSk(t);C.ser[k]=(C.ser[k]||0)+1}cList();verRes(novo)}
 /* fase 3: análise com referências e treino de 6 semanas (relatorio-salto.js), pelos resultados salvos do atleta */
 function cRelData(){const a=curA();if(!a)return null;const rs=S.results.filter(r=>r.aid===S.cur&&r.test==='salto'&&r.values&&r.values.metodo==='chão');
@@ -1288,9 +1316,11 @@ $('#cRel').onclick=e=>{if(e.target.id!=='cRelCopy'||typeof RS==='undefined')retu
 function copyText(t,done){const fb=()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}x.remove();ok?done():toast('Não foi possível copiar')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()}
 $('#cAtt').onclick=e=>{if(e.target.id==='cUniRes')return cUniSave();if(e.target.dataset.tipo)return cSetTipo(e.target.dataset.tipo);if(e.target.id!=='cRes'||!C.res)return;const q=C.res;
-  const novo=addResult('salto',`Salto no chão ${f1(q.m)} cm${q.nivel?' · '+q.nivel:''} (média de 3)`,{media_cm:+q.m.toFixed(1),medida:'tempo de voo, celular no chão',tipo:'dois pés',classificacao:q.nivel,grupo:q.grupo,norma:q.norma,saltos_cm:q.v.map(x=>f1(x)).join(' / '),variacao_pct:+q.cv.toFixed(1),voo_media_ms:Math.round(q.atts.reduce((s,a)=>s+a.tf,0)/q.atts.length*1000),q_s:Math.round(q.atts[0].fps)||'',metodo:'chão'});
+  const P=cPot(q.m),nc=q.atts.filter(a=>a.pz).length;
+  const novo=addResult('salto',`Salto vertical ${f1(q.m)} cm${q.nivel?' · '+q.nivel:''} (média de 3)`,{media_cm:+q.m.toFixed(1),medida:'tempo de voo, celular no chão',tipo:'dois pés',classificacao:q.nivel,grupo:q.grupo,norma:q.norma,saltos_cm:q.v.map(x=>f1(x)).join(' / '),variacao_pct:+q.cv.toFixed(1),voo_media_ms:Math.round(q.atts.reduce((s,a)=>s+a.tf,0)/q.atts.length*1000),q_s:Math.round(q.atts[0].fps)||'',metodo:'chão',
+    velocidade_saida_ms:+cVel(q.m).toFixed(2),potencia_w:Number.isFinite(P)?Math.round(P):'',saltos_pouso_baixo:nc||''});
   q.atts.forEach(a=>a.saved=true);const k=cSk('bi');C.ser[k]=(C.ser[k]||0)+1;cList();verRes(novo)};
-function cBlank(){C.last=null;$('#cH').innerHTML='—<small>cm pelo tempo de voo</small>';$('#cKv').innerHTML='';$('#cShot').innerHTML=''}
+function cBlank(){C.last=null;$('#cH').innerHTML='—<small>cm de salto</small>';$('#cKv').innerHTML='';$('#cShot').innerHTML=''}
 $('#cClr').onclick=()=>{C.att=C.att.filter(a=>(a.aid||'')!==(S.cur||'')||(a.tipo||'bi')!==C.tipo);cBlank();cList()};
 $('#cFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!cNeedAth())return;stopCam();C.file=f;C.key=f.name+'|'+f.size+'|'+f.lastModified;C.noVR=false;
   cV.srcObject=null;if(cV.src.startsWith('blob:'))URL.revokeObjectURL(cV.src);cV.src=URL.createObjectURL(f);cV.muted=true;$('#cEmpty').hidden=true;cMsg('Abrindo vídeo…');
@@ -1311,7 +1341,7 @@ function cLive(){const run=++C.run,W0=cV.videoWidth,H0=cV.videoHeight,k=Math.min
     for(const e of sc.eps){if(!e.ok||e.n0==null||e.n1-e.n0<Math.round(.3*L.fps))continue;const tf0=ts[e.f0];if(L.done.some(t=>Math.abs(t-tf0)<.25))continue;
       const g={...e};for(const kk of['i0','i1','s0','s1','n0','n1','f0','f1'])if(g[kk]!=null)g[kk]+=n0;const j=cJob(g,L.fps,W,H);
       if(!L.ring.has(j.lo)){L.done.push(tf0);continue}// já saiu da memória
-      L.done.push(tf0);for(let i=j.lo;i<=j.hi;i++){const f=L.ring.get(i);if(f)cTake(j,i,f,W,L.ts[i-L.base])}
+      L.done.push(tf0);for(let i=j.lo;i<=j.hi;i++){const f=L.ring.get(i);if(f)cTake(j,i,f,W,L.ts[i-L.base])}{const f=L.ring.get(j.ap);if(f)try{j.apx=cGrab(null,W,H,f)}catch(e){}}
       const r=cMeasure(j);if(r.ok){cAdd(r,L.fps,'cam');L.box=r.box;L.yc=r.yc;beepNow(880,.25)}
       else if(/nítido|visto/.test(r.why||'')){toast(`Salto sem medida: o pé não ficou nítido no ar (${f1(L.fps,0)} q/s). Gravar em câmera lenta resolve.`)}}};
   const tick=(now,md)=>{if(stop||run!==C.run)return;

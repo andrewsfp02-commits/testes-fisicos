@@ -162,7 +162,7 @@ function html(o,plan=true){
   <div class="row"><button id="cRelCopy">Copiar análise e treino</button></div>`}`}
 
 function texto(o){if(!o||(!o.bi&&!o.uni))return'';const p=plano(o),L=linhas(o),out=[];
-  out.push(`KINETRA · Salto no chão · ${o.nome}${o.idade?` · ${o.idade} anos`:''}${o.sexo?` · ${o.sexo}`:''}`,'');
+  out.push(`KINETRA · Salto vertical · ${o.nome}${o.idade?` · ${o.idade} anos`:''}${o.sexo?` · ${o.sexo}`:''}`,'');
   for(const[a,b,c]of L)out.push(`${a}: ${b}.${c?' '+c:''}`);
   out.push('',`TREINO DE 6 SEMANAS: ${p.nome}`,...p.why.map(w=>'· '+w));
   for(const F of p.fases){out.push('',`Semanas ${F.sem} · ${F.foco} · cerca de ${F.contatos} saltos por sessão`);

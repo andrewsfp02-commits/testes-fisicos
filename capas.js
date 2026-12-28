@@ -13,7 +13,7 @@ const HEX={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vv:'#2fd6a0',med:'#b3
 const calmo=()=>!!root.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CAPAS={
   salto:{cor:'salto',fig:'salto',tit:'3 saltos',diz:'Mede a potência das pernas: quanto a mão sobe além do alcance em pé.'},
-  chao:{cor:'chao',fig:'chao',tit:'3 saltos',diz:'Mede a altura pelo tempo no ar, com o celular no chão.'},
+  chao:{cor:'chao',fig:'chao',tit:'3 saltos',diz:'Mede quanto os pés sobem do chão. O celular fica no chão e filma só as pernas.'},
   sprint:{cor:'sprint',fig:'sprint',tit:'1 tiro',diz:'Mede a velocidade. O relógio para quando o corpo cruza a linha.'},
   intermitente:{cor:'vv',fig:'vaivem',tit:'Até o limite',diz:'Mede o fôlego: corra com os bipes até não chegar a tempo.'},
   medidas:{cor:'med',fig:'medidas',tit:'1 foto',diz:'Mede altura, envergadura e alcance em pé.'}};
