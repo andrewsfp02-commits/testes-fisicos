@@ -46,8 +46,8 @@ const nu=(x,a,b)=>{const v=+x;return Number.isFinite(v)&&v>=a&&v<=b?v:''};
 const li=(x,n)=>(Array.isArray(x)?x:[]).filter(y=>y&&typeof y==='object').slice(0,n);
 const VAL=['media_cm','medida','classificacao','grupo','metodo','tipo','variacao_pct','direita_cm','esquerda_cm','assimetria_pct','assimetria_nivel','assimetria_real','variacao_dir_pct','variacao_esq_pct',
   'saltos_cm','saltos_direita_cm','saltos_esquerda_cm','dois_pes_cm','perna_forte','conferir','distancia_m','tempo_s','nivel','vo2max','altura_cm','envergadura_cm','alcance_em_pe_cm','alcance_cm',
-  'norma','voo_media_ms','alcance_em_pe_real_cm','salto_cm','salto_alcance_cm','voo_ms'];// o resultado do aluno abre inteiro no celular do personal
-const TESTES=['salto','medidas','sprint','leger','ir1','ir2'];
+  'norma','voo_media_ms','alcance_em_pe_real_cm','salto_cm','salto_alcance_cm','voo_ms','parciais_m','precisao_gps_m'];// o resultado do aluno abre inteiro no celular do personal
+const TESTES=['salto','medidas','sprint','leger','ir1','ir2','cooper'];
 const limpaVals=v=>{const o={};if(v&&typeof v==='object')for(const k of VAL)if(v[k]!==undefined&&v[k]!=='')o[k]=typeof v[k]==='number'&&Number.isFinite(v[k])?v[k]:st(v[k],80);return o};
 const limpaRes=r=>({id:st(r.id,40),test:TESTES.includes(r.test)?r.test:'',date:st(r.date,16),summary:st(r.summary,300),values:limpaVals(r.values)});
 const limpaPed=p=>p&&typeof p==='object'?{d:st(p.d,16),obj:st(p.obj,80),dias:st(p.dias,20),local:st(p.local,80),dor:st(p.dor,400),obs:st(p.obs,400),tel:st(p.tel,20).replace(/\D/g,'')}:null;

@@ -20,7 +20,8 @@
 <script src="relatorio-salto.js"></script>
 <script src="ambiente.js"></script>
 <script src="treinos.js"></script>
-<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
+<script src="corrida.js"></script>
+<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, mede a corrida do teste de Cooper pelo GPS e calcula o VO₂máx, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}/* vai junto com o app: o visual é o mesmo sem internet */
@@ -91,7 +92,7 @@ section>.step:first-child,.axhow+.step{margin-top:8px}
 button,.btn{font:700 16px/1.15 var(--ff);min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--line2);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .08s,background .15s,color .15s;-webkit-user-select:none;user-select:none}
 button:active:not(:disabled),.btn:active{transform:scale(.97)}
 button.go,#jFileBtn,#cFileBtn{flex:1;min-height:64px;padding:0 22px;border-radius:18px;background:var(--acc);color:var(--on-acc);border-color:var(--acc);font:800 20px/1 var(--fd);font-stretch:85%;letter-spacing:.04em;text-transform:uppercase}
-#sSave,#iSave,#mSave,#jRes,#cRes,#cUniRes{font-size:18px;padding:0 10px}
+#sSave,#iSave,#kSave,#mSave,#jRes,#cRes,#cUniRes{font-size:18px;padding:0 10px}
 button.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 button:disabled,button.pri:disabled,button.go:disabled{background:var(--pan2);color:var(--mut);border:1.5px dashed var(--line2);box-shadow:none;cursor:not-allowed}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
@@ -390,12 +391,12 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <p class="hm" id="hMsg" hidden></p>
     <a id="hCta" href="#atletas"><span>Cadastrar atleta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
-  <div class="sh"><h3>Testes</h3><span>com a câmera do celular</span></div>
+  <div class="sh"><h3>Testes</h3><span>só com o celular</span></div>
   <div class="testes">
     <a class="tt g" href="#salto" style="--c:var(--c-salto)"><canvas data-fig="salto" aria-hidden="true"></canvas><span class="tx"><b>Salto e alcance</b><span>De frente para a câmera, 3 saltos</span><em data-last="salto"></em></span><span class="vai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <a class="tt" href="#chao" style="--c:var(--c-chao)"><canvas data-fig="chao" aria-hidden="true"></canvas><span class="tx"><b>Salto no chão</b><span>Dois pés e uma perna</span><em data-last="chao"></em></span></a>
     <a class="tt" href="#sprint" style="--c:var(--c-sprint)"><canvas data-fig="sprint" aria-hidden="true"></canvas><span class="tx"><b>Sprint</b><span>Câmera na linha de chegada</span><em data-last="sprint"></em></span></a>
-    <a class="tt" href="#intermitente" style="--c:var(--c-vv)"><canvas data-fig="vaivem" aria-hidden="true"></canvas><span class="tx"><b>Vai e vem e <span class="nw">Yo-Yo</span></b><span>Bipes, nível e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
+    <a class="tt" href="#cooper" style="--c:var(--c-vv)"><canvas data-fig="rua" aria-hidden="true"></canvas><span class="tx"><b>Teste de Cooper</b><span>12 minutos de corrida na rua, com GPS</span><em data-last="cooper"></em></span></a>
     <a class="tt" href="#medidas" style="--c:var(--c-med)"><canvas data-fig="medidas" aria-hidden="true"></canvas><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
   </div>
   <a class="palco tcard" href="#treino"><canvas data-fig="treino" aria-hidden="true"></canvas><span class="tx"><small>Treino individual</small><b id="tTile" class="metal">Meu treino</b><span id="tTileS">Feito em cima dos seus resultados</span><em id="tTileE"></em></span></a>
@@ -404,7 +405,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 27/12/2026 (42) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 28/12/2026 (44) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -524,6 +525,42 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
   </div>
 </section>
 
+<!-- COOPER (versão 44): 12 minutos de corrida medidos pelo GPS. Lógica em corrida.js -->
+<section id="cooper">
+  <div class="step"><i>1</i><b>Preparar</b></div>
+  <div class="card">
+    <p class="ath" id="kAth"></p>
+    <p class="lbl">Como medir</p>
+    <div class="seg" id="kMode"><button data-v="gps" aria-pressed="true">GPS, na rua</button><button data-v="pista">Pista, por voltas</button></div>
+    <p class="note" id="kSemGps" hidden>Este app instalado ainda não lê o GPS. Instale a versão 8 do Kinetra para Android ou use o modo Pista.</p>
+    <ol class="steps" id="kSteps" style="margin-top:10px"></ol>
+    <label class="kv1"><input type="checkbox" id="kVoz" checked>Voz com tempo, distância e ritmo a cada minuto</label>
+    <p class="note" style="margin-bottom:0">É um teste de esforço máximo. Quem tem doença do coração, pressão alta sem controle, dor no peito ou tontura precisa de liberação médica antes. Pare se sentir dor no peito, tontura ou falta de ar fora do normal.</p>
+  </div>
+  <div class="step"><i>2</i><b>Correr</b></div>
+  <div class="beep">
+    <div class="blbl" id="kLbl">GPS</div>
+    <div class="big" id="kBig">12:00</div>
+    <div class="st" id="kSt">Desligado</div>
+    <div class="row"><button class="go" id="kGo">Ligar GPS</button><button id="kOff" hidden>Desligar</button></div>
+    <div class="row" id="kAjusteRow"><button id="kAjuste" hidden>Abrir ajustes do celular</button></div>
+  </div>
+  <div class="step"><i>3</i><b>Resultado</b></div>
+  <div class="card" id="kGpsRes"><p class="note" style="margin:0">No fim dos 12 minutos o app salva a corrida e abre o resultado sozinho.</p></div>
+  <div class="card" id="kPista" hidden>
+    <div id="kForm"><div class="f3"><label class="f">Voltas completas<input type="number" id="kVol" inputmode="numeric" min="0"></label><label class="f">Metros a mais<input type="number" id="kMais" inputmode="decimal" min="0"></label><label class="f">Tamanho da volta (m)<input type="number" id="kTam" inputmode="decimal" value="400" min="1"></label></div>
+    <p id="kTot">—</p>
+    <div class="row"><button class="go" id="kSave" disabled>Salvar e ver o resultado</button></div></div>
+    <p class="note" style="margin-bottom:0">Sabe só a distância total? Deixe as voltas em branco e escreva tudo em Metros a mais.</p>
+  </div>
+  <button id="kDig" hidden style="width:100%">Já corri: digitar a distância</button>
+</section>
+<div id="kRun" hidden role="dialog" aria-label="Teste em andamento">
+  <div><div id="rTop"></div><div id="rBig">10</div><div id="rSub"></div></div>
+  <div><div id="rBars" aria-hidden="true"></div><div class="bst"><div><span id="rT">0:00</span><small>Tempo</small></div><div><span id="rR">—</span><small id="rL">Ritmo por km</small></div></div></div>
+  <div><button id="rVolta" hidden>+1 volta</button><button id="rStop"><span>Segure para encerrar</span></button><p id="rDica"></p></div>
+</div>
+
 <!-- MEDIDAS -->
 <section id="medidas">
   <div class="step"><i>1</i><b>Foto</b></div>
@@ -642,7 +679,7 @@ function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,dat
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
+const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto no chão',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',cooper:'Cooper',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
 const ABAS=['inicio','resultados','treino','atletas'],tela=()=>{const h=location.hash.slice(1).split('/')[0];return T[h]?h:'inicio'};// a rota pode ter um id: #resultado/<id>
 let volta='resultados',rotaAnt='';// volta: de onde veio quem abriu um resultado
 // título comprido encolhe até caber; em tela muito estreita quebra em duas linhas
@@ -1474,7 +1511,7 @@ $('#aForm').onsubmit=e=>{e.preventDefault();const old=aEd&&S.athletes.find(a=>a.
 const escolhe=id=>{if(S.cur===id)return;S.cur=id;save();renderAth();athSync()};
 $('#aList').onclick=e=>{const sel=e.target.closest('[data-sel]');if(sel){escolhe(sel.dataset.sel);return}if(e.target.dataset.vr){escolhe(e.target.dataset.vr);location.hash='resultados';return}if(e.target.dataset.ed){aEdit(e.target.dataset.ed);scrollTo(0,0);return}
   const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';if(aEd===id)aEdit('');I.sel.delete(id);save();renderAth();athSync()};
-const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2'};
+const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2',cooper:'Teste de Cooper'};
 function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
   $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),chao=r=>r.test==='salto'&&(r.values||{}).metodo==='chão',r=S.results.filter(r=>r.aid===S.cur&&(ks.includes('chao')?chao(r):ks.includes(r.test)&&!chao(r))).at(-1);
     e.innerHTML=!r?'':window.RES&&RES.ultimo?RES.ultimo(r,a):esc(r.summary.replace(/\s*\(média de 3\)/,''))});
@@ -1485,7 +1522,7 @@ function renderHero(){const a=curA();$('#chAv').textContent=a?(a.nome.trim()[0]|
   $('#hMeta').textContent=a?[a.idade&&a.idade+' anos',a.sexo,a.est&&f1(+a.est,a.est%1?1:0)+' cm',a.massa&&f1(+a.massa,a.massa%1?1:0)+' kg'].filter(Boolean).join(' · '):'';
   if(window.RES&&RES.inicio)RES.inicio();else{$('#oiH').textContent=a?'Olá, '+a.nome:'Olá';$('#hCta').hidden=!!a}figuras()}
 /* atletas em movimento nos cartazes dos testes (figuras.js); a altura do salto é a do último resultado */
-const CORES={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vaivem:'#2fd6a0',medidas:'#b39bff',treino:'#0d0d0e'};
+const CORES={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vaivem:'#2fd6a0',rua:'#2fd6a0',medidas:'#b39bff',treino:'#0d0d0e'};
 function figuras(){if(!window.FIG)return;const u=(f,k)=>{const r=S.results.filter(r=>r.aid===S.cur&&r.test==='salto'&&f(r.values||{})&&+(r.values||{})[k]>0).at(-1);return r?+r.values[k]:0};
   const V={salto:u(v=>v.metodo!=='chão','media_cm'),chao:u(v=>v.metodo==='chão','media_cm')};
   $$('canvas[data-fig]').forEach((c,i)=>{const k=c.dataset.fig,g=c.closest('.tt.g'),o={c:CORES[k],v:V[k]||0,rot:false,pe:g?16:k==='treino'?20:10,laco:c.hasAttribute('data-laco'),atraso:Math.min(i,4)*.35,...(k==='treino'?{escuro:true,fx:.8,topo:18}:{})};if(c._fg)c._fg.muda(o);else c._fg=FIG.vivo(c,k,o)})}
