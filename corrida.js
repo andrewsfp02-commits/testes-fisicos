@@ -94,7 +94,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* app Android 8 em diante (NV = número do app, só a partir do 9): serviço de localização com notificação, que continua com a tela apagada e no bolso */
 const NG=root.KinetraGPS||null,NV=NG&&NG.versao?NG.versao():NG?8:0,NOAPP=/TFApp\//.test(navigator.userAgent),TEMGPS=!!NG||!NOAPP&&!!navigator.geolocation&&root.isSecureContext;
 const GUARDA='ftlab.cooper',VOZ='ftlab.cooper.voz';
-const E={modo:TEMGPS?'gps':'pista',st:'pronto',pts:[],t0:0,t:-1e9,voltas:0,aid:'',iv:0,w:0,wl:null,acc:NaN,ult:0,falha:'',sat:null,voz:true,desde:0,ajuste:false};// st: pronto, sinal, conta, corre, fim
+const E={modo:TEMGPS?'gps':'pista',st:'pronto',pts:[],t0:0,t:-1e9,voltas:0,aid:'',iv:0,w:0,wl:null,acc:NaN,ult:0,falha:'',sat:null,voz:true,eco:false,desde:0,ajuste:false};// st: pronto, sinal, conta, corre, fim
 const toast=m=>KN.toast(m),agora=()=>NG&&E.modo==='gps'?E.base+(performance.now()-E.perf)/1000:Date.now()/1000;
 const ler=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},grava=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let AC=null;const som=()=>{try{AC=AC||new(root.AudioContext||root.webkitAudioContext)();AC.resume()}catch(e){}};
@@ -115,7 +115,7 @@ function pinta(){const g=E.modo==='gps';$$('#kMode button').forEach(b=>b.setAttr
   else{const a=E.acc,ok=a<=12,md=a<=25;B.disabled=!md;B.textContent=md?'Começar':'Aguarde';S.textContent=!md?(E.sat&&E.sat[1]?`Procurando sinal: ${E.sat[1]} satélite${E.sat[1]>1?'s':''} à vista`:'Procurando satélites…'):ok?'Sinal bom':'Sinal médio: espere mais um pouco';L.textContent=md?'A corrida larga 10 s depois do toque':'GPS';N.innerHTML=Number.isFinite(a)?`±${Math.round(a)}<small>m</small>`:'···'}
   $('#kOff').hidden=!(g&&E.st==='sinal');dica();total()}
 const FALHA={negado:'Localização não permitida',aproximada:'Falta a localização precisa',desligado:'Localização do celular desligada'};
-function dica(){const D=$('#kDica'),t=E.modo!=='gps'?'':E.st==='sinal'?(!(E.acc<=25)&&Date.now()-E.desde>12e3?'Fique parado num lugar aberto, longe de prédios. Sem internet, a primeira busca pode levar alguns minutos.':E.voz?'':'Este celular não tem voz em português guardada: cada minuto será marcado por um apito.')
+function dica(){const D=$('#kDica'),t=E.modo!=='gps'?'':E.st==='sinal'?(!(E.acc<=25)&&Date.now()-E.desde>12e3?'Fique parado num lugar aberto, longe de prédios. Sem internet, a primeira busca pode levar alguns minutos.':E.eco?'A economia de bateria do celular está ligada e pode parar o GPS com a tela apagada. Desligue a economia ou corra com a tela acesa.':E.voz?'':'Este celular não tem voz em português guardada: cada minuto será marcado por um apito.')
     :E.falha==='negado'?'O app só usa a localização durante o teste, para medir a corrida. Se o pedido não aparecer, abra os ajustes: Permissões, Localização, Durante o uso do app.':E.falha==='aproximada'?'Com a localização aproximada não dá para medir a corrida. Toque de novo e escolha Precisa.':E.falha==='desligado'?'Ligue a localização nos ajustes do celular e volte: o GPS liga sozinho.':'';
   D.hidden=!t;D.textContent=t}
 function total(){const L=+$('#kTam').value||0,m=(+$('#kVol').value||0)*L+(+$('#kMais').value||0),ok=m>=300&&m<=5200;$('#kTot').textContent=m>0?`${mil(m)} m${ok?`, VO₂máx ${m>506?f1(vo2(m)):'—'}`:''}`:'—';$('#kSave').disabled=!ok;return ok?m:0}
@@ -131,16 +131,18 @@ function desliga(fim){if(NG){if(typeof fim==='string'&&NV>=9)NG.fim(fim);else{NG
 /* chamado pelo app Android a cada segundo: {agora, t0, pts:[[t,lat,lon,acc,v,dir]…]} ou {e:'negado'|'desligado'} */
 function nativo(d){if(d.e==='cancelado'){if(E.st==='sinal')desliga();return}
   if(d.e){if(E.st!=='sinal')return;E.falha=d.e;desliga();$('#kAjuste').hidden=d.e==='aproximada';$('#kAjuste').dataset.q=d.e==='desligado'?'gps':'app';return}
-  if(E.st==='pronto'||E.st==='fim')return;if(d.sat)E.sat=d.sat;if(d.voz!=null)E.voz=d.voz;E.base=d.agora;E.perf=performance.now();for(const p of d.pts||[])ponto({t:p[0],lat:p[1],lon:p[2],acc:p[3],v:p[4]<0?null:p[4],dir:p[5]<0?null:p[5]});
+  if(E.st==='pronto'||E.st==='fim')return;if(d.sat)E.sat=d.sat;if(d.voz!=null)E.voz=d.voz;if(d.eco!=null&&d.eco!==E.eco){E.eco=d.eco;if(E.st!=='sinal')rodape()}E.base=d.agora;E.perf=performance.now();for(const p of d.pts||[])ponto({t:p[0],lat:p[1],lon:p[2],acc:p[3],v:p[4]<0?null:p[4],dir:p[5]<0?null:p[5]});
   if(E.st==='sinal')pinta();else passo()}
 
 /* --- corrida --- */
 function comeca(){const a=KN.curA();if(!a){toast('Escolha ou cadastre o atleta antes de correr');return}
   som();const g=E.modo==='gps',em=g?10:5;E.aid=a.id;E.voltas=0;E.marca=[];E.t=-1e9;E.res=null;E.med=null;
-  if(g&&NG){E.base=E.base||0;E.t0=agora()+em;NG.largar(em,DUR);const s=estado();if(s&&s.t0)E.t0=s.t0;NG.tela(false)}else{E.t0=Date.now()/1000+em;telaAcesa(true);clearInterval(E.iv);E.iv=setInterval(passo,250)}
+  if(g&&NG){E.base=E.base||0;E.t0=agora()+em;NG.largar(em,DUR);const s=estado();if(s&&s.t0)E.t0=s.t0}else{E.t0=Date.now()/1000+em;telaAcesa(true);clearInterval(E.iv);E.iv=setInterval(passo,250)}
   E.dia=Date.now();if(NV>=9)NG.comVoz(comVoz());grava(GUARDA,{aid:E.aid,t0:E.t0,modo:E.modo,dia:E.dia});E.st='conta';abre();passo()}
 const estado=()=>{try{return JSON.parse(NG.estado())}catch(e){return null}};
-function abre(){const R=$('#kRun');R.hidden=false;R.dataset.m=E.modo;$('#rL').textContent=E.modo==='gps'?'Ritmo agora':'Distância';$('#rMb').hidden=$('#rMap').hidden=E.modo!=='gps';$('#rMap').innerHTML='';doc.body.style.overflow='hidden';$('#rVolta').hidden=E.modo==='gps';$('#rDica').textContent=E.modo==='gps'&&NG?'Pode apagar a tela e guardar o celular. Aos 12 minutos o teste encerra sozinho.':E.modo==='gps'?'Deixe a tela acesa até o fim.':'Toque a cada volta completa.'}
+function abre(){const R=$('#kRun');R.hidden=false;R.dataset.m=E.modo;$('#rL').textContent=E.modo==='gps'?'Ritmo agora':'Distância';$('#rMb').hidden=$('#rMap').hidden=E.modo!=='gps';$('#rMap').innerHTML='';doc.body.style.overflow='hidden';$('#rVolta').hidden=E.modo==='gps';rodape()}
+/* economia de bateria que para o GPS quando a tela apaga: nesse caso o app segura a tela acesa até o fim */
+function rodape(){const g=E.modo==='gps';$('#rDica').textContent=!g?'Toque a cada volta completa.':!NG?'Deixe a tela acesa até o fim.':(E.eco?'Economia de bateria ligada: deixe a tela acesa.':'Pode apagar a tela e guardar o celular.')+' Aos 12 minutos o teste encerra sozinho.';if(g&&NG)NG.tela(E.eco)}
 const passou=x=>E.ant<x&&E.t>=x&&E.t-x<4;// voltando de um tempo parado, não fala de uma vez todos os minutos que passaram
 function passo(){if(E.st!=='conta'&&E.st!=='corre')return;E.ant=E.t;E.t=agora()-E.t0;const t=E.t,g=E.modo==='gps';
   if(t<0){const n=Math.ceil(-t);$('#rTop').textContent='Prepare-se';$('#rBig').textContent=n;$('#rSub').textContent='Pronto para largar';$('#rT').textContent=ms(DUR);$('#rR').textContent='—';barras([]);

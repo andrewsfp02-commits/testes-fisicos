@@ -363,6 +363,8 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
 #intro video::-webkit-media-controls,#intro video::-webkit-media-controls-overlay-play-button,#intro video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>/* Android com o navegador interno antigo (antes do Chrome 123) não conhece light-dark(): sem isto, os cartões e botões perdem o fundo */
+if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelector('style'),t=e.textContent,m=matchMedia('(prefers-color-scheme:dark)'),f=()=>{e.textContent=t.replace(/light-dark\(([^,()]+),([^,()]+)\)/g,m.matches?'$2':'$1')};f();m.onchange=f}</script>
 </head>
 <body>
 <div id="intro"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video></div>
