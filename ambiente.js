@@ -179,6 +179,7 @@ function css(){if($('#ambCss'))return;const s=document.createElement('style');s.
 /* ---------- modelo ---------- */
 async function modelBytes(msg){let c=null;try{c=await caches.open('kinetra-modelos')}catch(e){}
   if(c){const r=await c.match(MODEL_URL);if(r)return new Uint8Array(await r.arrayBuffer())}
+  try{const l=await fetch('mp/efficientdet_lite2.tflite');if(l.ok)return new Uint8Array(await l.arrayBuffer())}catch(e){}// vem dentro do app Android 9: funciona sem internet
   msg('Baixando a IA de objetos (7,5 MB, só na primeira vez)…');
   const r=await fetch(MODEL_URL);if(!r.ok)throw new Error('modelo '+r.status);
   if(c)try{await c.put(MODEL_URL,r.clone())}catch(e){}
