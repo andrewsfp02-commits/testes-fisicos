@@ -133,7 +133,8 @@ function measure(E,o={}){
     for(const q of Q){const u=q.t-tm;let pw=1;for(let k=0;k<5;k++){S[k]+=pw;pw*=u}R[0]+=q.z;R[1]+=q.z*u;R[2]+=q.z*u*u}
     const c=solve3([[S[0],S[1],S[2]],[S[1],S[2],S[3]],[S[2],S[3],S[4]]],R);if(!c||!(c[2]<0))return null;const D=c[1]*c[1]-4*c[2]*c[0];if(!(D>0))return null;
     const r1=(-c[1]+Math.sqrt(D))/(2*c[2]),r2=(-c[1]-Math.sqrt(D))/(2*c[2]);const f=u=>c[0]+c[1]*u+c[2]*u*u;
-    let ss=0;for(const q of Q)ss+=(q.z-f(q.t-tm))**2;return{t0:tm+Math.min(r1,r2),t1:tm+Math.max(r1,r2),rms:Math.sqrt(ss/Q.length),f:t=>f(t-tm),n:Q.length}};
+    let ss=0;for(const q of Q)ss+=(q.z-f(q.t-tm))**2;return{t0:tm+Math.min(r1,r2),t1:tm+Math.max(r1,r2),rms:Math.sqrt(ss/Q.length),f:t=>f(t-tm),n:Q.length,
+      ta:tm-c[1]/(2*c[2]),za:c[0]-c[1]*c[1]/(4*c[2])}};// ta, za = ponto mais alto da sola (instante e altura em pixels acima da linha do chão)
   let lo=.45,hi=.85,Q=[];for(;lo>.15;lo-=.1){Q=P.filter(q=>q.z>=lo*zmax&&q.z<=hi*zmax);if(Q.filter(q=>!q.side).length>=2&&Q.filter(q=>q.side).length>=2)break}
   let fit=fitP(Q);
   if(fit){for(const side of[0,1]){// estende em direção ao chão enquanto os pontos concordam
@@ -159,8 +160,25 @@ function measure(E,o={}){
   else{t1=use.t1;t0=sw0?sw0.t:use.t0}
   const tf=t1-t0;
   const okFit=mode!=='fit'||!!use;
+  // 7) pouso (versão 45). Cair com o calcanhar no chão ou com o joelho dobrado deixa o corpo mais baixo no pouso que na decolagem:
+  //    o pé toca o chão mais tarde, o tempo no ar cresce e o salto parece maior (Gonçalves et al., PeerJ 2024: até 18% num salto de 30 cm).
+  //    Na descida a sola fica mais alta que na subida, na mesma parábola. A curvatura (a gravidade) é a mesma dos dois lados, então dá para
+  //    medir esse degrau em cm sem saber a escala da imagem, e a altura pela subida (da decolagem ao ponto mais alto) não depende do pouso.
+  //    Só com pontos bastantes dos dois lados e a parábola bem ajustada; nos vídeos simulados com pouso igual à decolagem, o degrau ficou entre −2 e +1 cm.
+  const NP=o.nPouso??6,pouso=use&&nA>=NP&&nB>=NP&&use.rms<=(o.rmsPouso??1.2)?degrau(Q):null;
   return{ok:okFit&&tf>.08&&tf<1.2,why:okFit?undefined:'pé não ficou nítido no ar',t0,t1,tf,h:G*tf*tf/8,how:use?(mode==='mix'?'misto':'parábola'):'quadros',sw,fit:fit&&{t0:fit.t0,t1:fit.t1,rms:fit.rms,n:fit.n,nA,nB},yc,zmax,core:best,
+    apex:use?{t:use.ta,z:use.za}:null,pouso,
     z:Array.from(z).map(v=>isNaN(v)?null:+v.toFixed(1))}}
+/* parábola da sola com um degrau d na descida: z = A·u² + B·u + C + d·(lado da descida). Mínimos quadrados em 4 incógnitas.
+   A = −k·g/2 (k = pixels por metro na distância dos pés), então d/k é o degrau em metros. Devolve o degrau (m), a altura pela subida
+   (hr: decolagem até o ponto mais alto, que não depende do pouso) e a altura pelo tempo no ar da mesma conta (hf), em metros. */
+function degrau(Q){const tm=Q.reduce((s,q)=>s+q.t,0)/Q.length,M=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],b=[0,0,0,0];
+  for(const q of Q){const u=q.t-tm,x=[u*u,u,1,q.side?1:0];for(let i=0;i<4;i++){b[i]+=x[i]*q.z;for(let j=0;j<4;j++)M[i][j]+=x[i]*x[j]}}
+  const c=solveN(M,b);if(!c)return null;const[A,B,C,D]=c;if(!(A<0))return null;const ua=-B/(2*A),kH=C-A*ua*ua;if(!(kH>0)||!(kH+D>0))return null;
+  const u0=ua-Math.sqrt(kH/-A),u1=ua+Math.sqrt((kH+D)/-A),k=-2*A/G;let ss=0;for(const q of Q){const u=q.t-tm;ss+=(q.z-(A*u*u+B*u+C+(q.side?D:0)))**2}
+  return{dl:D/k,hr:G/2*(ua-u0)**2,hf:G*(u1-u0)**2/8,rms:Math.sqrt(ss/Q.length)}}
+function solveN(A,b){const n=b.length,m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(m[k][i])>Math.abs(m[p][i]))p=k;[m[i],m[p]]=[m[p],m[i]];if(Math.abs(m[i][i])<1e-12)return null;
+    for(let k=0;k<n;k++)if(k!==i){const f=m[k][i]/m[i][i];for(let j=i;j<=n;j++)m[k][j]-=f*m[i][j]}}return m.map((r,i)=>r[n]/r[i])}
 function solve3(A,b){const m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let k=i+1;k<3;k++)if(Math.abs(m[k][i])>Math.abs(m[p][i]))p=k;[m[i],m[p]]=[m[p],m[i]];if(Math.abs(m[i][i])<1e-12)return null;
     for(let k=0;k<3;k++)if(k!==i){const f=m[k][i]/m[i][i];for(let j=i;j<4;j++)m[k][j]-=f*m[i][j]}}return[m[0][3]/m[0][0],m[1][3]/m[1][1],m[2][3]/m[2][2]]}
 

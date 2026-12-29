@@ -1,4 +1,4 @@
-/* Kinetra · figuras em movimento (versão 41)
+/* Kinetra · figuras em movimento (versão 41; saltos parados, só para cima, na 45)
    Cronofotografia: o mesmo atleta em vários instantes do teste, como a câmera do app enxerga (silhueta + pontos do corpo).
    Tudo desenhado em canvas, sem imagem para baixar. Usado nos blocos dos testes, no topo de cada teste e nos resultados.
    Poses em ângulos absolutos (graus), atleta virado para a direita: pernas e braços contados a partir da vertical para baixo
@@ -123,26 +123,30 @@ function caminho(g,Q){const n=Q.length,k=4,M=Q.map((_,i)=>{const r=Math.min(k,i,
 const espelha=(g,x,f)=>{g.save();g.translate(x,0);g.scale(-1,1);f();g.restore()};
 const entra=(t,a,d)=>suave(lim((t-a)/d,0,1));
 const CENA={
-  /* salto e alcance: a mão desenha o caminho e a medida aparece no ponto mais alto */
-  salto:{dur:4.2,fim:4.2,des(g,w,h,t,o){const y0=h-(o.pe??18),alt=lim((o.v||50)/175,.14,.42),S=(y0-(o.topo??14))/(1.3+alt),x0=o.x0??S*.3,x1=w-(o.x1??S*.34),X=u=>mix(x0,x1,lim(u/2.05,0,1));
-    chao(g,w,y0);const FR=[.06,.46,.68,.8,.94,1.12,1.3,1.44,1.64],pose=u=>quadros(SALTO,u),des=(u,est)=>atleta(g,mapa(S,X(u),y0),pose(u),0,arco(u,alt),est),fim=t>2.05,volta=1-lim(t/.32,0,1);
-    for(const f of FR){const d=t-f;des(f,eco(o.c,f===1.12&&volta>0?mix(.13,1,volta):fim?.2:d<0?mix(.13,.2,volta):d<.1?.13:mix(.42,.2,lim(d/.5,0,1))))}
+  /* salto e alcance: salto parado, só para cima (versão 45). O atleta não sai do lugar: os ecos ficam um em cima do outro
+     (agachado, saindo do chão, no alto), a mão desenha o caminho e a medida aparece no ponto mais alto */
+  salto:{dur:3.2,fim:3.2,des(g,w,h,t,o){const y0=h-(o.pe??18),alt=lim((o.v||50)/175,.14,.42),S=(y0-(o.topo??14))/(1.3+alt),x=o.cx??Math.max(S*.34,w*.4);
+    chao(g,w,y0);const pose=u=>quadros(SALTO,u),des=(u,est)=>atleta(g,mapa(S,x,y0),pose(u),0,arco(u,alt),est),fim=t>2.45,volta=1-lim(t/.32,0,1);
+    for(const f of[.46,.8,1.12]){const d=t-f;if(volta<=0&&!fim&&d<0)continue;des(f,eco(o.c,fim?.22:volta>0?mix(.22,.1,volta):mix(.4,.22,lim(d/.5,0,1))))}
     // caminho da ponta dos dedos: é ela que o app mede
-    const ate=volta>0?1.64:Math.min(t,1.64);if(ate>.46){const Q=[];for(let u=.46;u<=ate;u+=.02){const J=ossos(pose(u));Q.push([X(u)+J.d1[0]*S,y0-(arco(u,alt)+J.d1[1]-J.base)*S])}g.globalAlpha=volta>0?volta:1;caminho(g,Q);g.strokeStyle=LUZ;g.lineWidth=2.5;g.lineCap=g.lineJoin='round';g.stroke();g.globalAlpha=1}
-    const J=ossos(pose(1.12)),xp=X(1.12)+J.d1[0]*S,yp=y0-(alt+J.d1[1]-J.base)*S,ya=y0-1.27*S;
-    des(fim?1.12:t,fim?estilo(o.c):{...estilo(o.c)});
-    const u=volta>0?1:t>1.12?entra(t,1.12,.4):0;if(u>0){const xc=xp+S*.24;g.globalAlpha=volta>0?volta:1;g.setLineDash([3,4]);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(xp+S*.05,yp);g.lineTo(xc+4,yp);g.moveTo(xp-S*.1,ya);g.lineTo(xc+4,ya);g.stroke();g.setLineDash([]);
+    const ate=volta>0?1.64:Math.min(t,1.64);if(ate>.46){const Q=[];for(let u=.46;u<=ate;u+=.02){const J=ossos(pose(u));Q.push([x+J.d1[0]*S,y0-(arco(u,alt)+J.d1[1]-J.base)*S])}g.globalAlpha=volta>0?volta:1;caminho(g,Q);g.strokeStyle=LUZ;g.lineWidth=2.5;g.lineCap=g.lineJoin='round';g.stroke();g.globalAlpha=1}
+    const J=ossos(pose(1.12)),xp=x+J.d1[0]*S,yp=y0-(alt+J.d1[1]-J.base)*S,ya=y0-1.27*S;
+    des(fim?1.12:t,estilo(o.c));
+    const u=volta>0?1:t>1.12?entra(t,1.12,.4):0;if(u>0){const xc=Math.max(xp,x)+S*.3;g.globalAlpha=volta>0?volta:1;g.setLineDash([3,4]);g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();g.moveTo(xp+S*.05,yp);g.lineTo(xc+4,yp);g.moveTo(x+S*.12,ya);g.lineTo(xc+4,ya);g.stroke();g.setLineDash([]);
       cota(g,xc,ya,xc,mix(ya,yp,u));if(o.v&&o.rot!==false){g.globalAlpha*=u;rotulo(g,o.rot||Math.round(o.v)+' cm',xc+10,(ya+yp)/2+S*.055,Math.max(13,S*.17))}g.globalAlpha=1}}},
-  /* salto no chão: o que a câmera do celular deitado vê, com a sola marcada em cada quadro */
-  chao:{dur:3.6,fim:3.6,des(g,w,h,t,o){const y0=h-(o.pe??18),S=o.S||h*1.72,alt=lim((o.v||32)/175,.1,.26),D=.62,xw=w-6,X=u=>mix(w*.2,w*.52,lim(u/1.9,0,1)),QT=u=>u<.3?mix(.2,.62,u/.3):u<.3+D?mix(.8,1.44,(u-.3)/D):mix(1.44,2.1,lim((u-.3-D)/.6,0,1)),al=u=>{const q=(u-.3)/D;return q<=0||q>=1?0:4*alt*q*(1-q)};
-    chao(g,w,y0);g.fillRect(xw,y0-S*.36,2,S*.36);const des=(u,e)=>atleta(g,mapa(S,X(u),y0),quadros(o.perna?UMA:QUAD,QT(u)),0,al(u),{...e,uma:o.perna}),fim=t>1.7,volta=1-lim(t/.3,0,1);
-    for(const f of[.02,.3,.46,.61,.76,.92])des(f,eco(o.c,f===.61&&volta>0?mix(.08,1,volta):fim||t>f+.05?.17:mix(.08,.17,volta)));
-    // celular deitado no chão, encostado na parede, e o campo de visão dele
-    const cw=S*.098,ch=S*.05,cx=xw-cw-1,vis=.55+.45*Math.sin(Math.min(t,3.4)*5);g.fillStyle=LUZ;g.globalAlpha=.16+.1*vis;g.beginPath();g.moveTo(cx+4,y0-ch*.4);g.lineTo(X(0)-S*.06,y0-S*.3);g.lineTo(X(0)-S*.06,y0);g.lineTo(cx+4,y0);g.fill();g.globalAlpha=1;
+  /* salto vertical com o celular no chão (versão 45): o que a câmera deitada vê, só do joelho para baixo. Salto parado, só para cima:
+     os ecos ficam no mesmo lugar e a sola, marcada em cada quadro, sobe e desce na mesma coluna (pontos longe perto do chão, onde o pé
+     está rápido, e juntos lá em cima, onde ele quase para) */
+  chao:{dur:3.2,fim:3.2,des(g,w,h,t,o){const y0=h-(o.pe??18),S=o.S||h*1.72,alt=lim((o.v||32)/175,.1,.26),D=.62,xw=w-6,x=o.cx??Math.max(S*.16,Math.min(w*.36,xw-S*.62)),
+      QT=u=>u<.3?mix(.2,.62,u/.3):u<.3+D?mix(.8,1.44,(u-.3)/D):mix(1.44,2.1,lim((u-.3-D)/.6,0,1)),al=u=>{const q=(u-.3)/D;return q<=0||q>=1?0:4*alt*q*(1-q)};
+    chao(g,w,y0);g.fillRect(xw,y0-S*.36,2,S*.36);const des=(u,e)=>atleta(g,mapa(S,x,y0),quadros(o.perna?UMA:QUAD,QT(u)),0,al(u),{...e,uma:o.perna}),fim=t>1.7,volta=1-lim(t/.3,0,1);
+    // sem ecos: com o atleta parado no lugar eles ficariam um em cima do outro; a coluna de pontos da sola mostra a subida e a descida
+    // celular deitado no chão, encostado na parede, e o campo de visão dele (até perto do joelho)
+    const cw=S*.098,ch=S*.05,cx=xw-cw-1,vis=.55+.45*Math.sin(Math.min(t,3)*5);g.fillStyle=LUZ;g.globalAlpha=.16+.1*vis;g.beginPath();g.moveTo(cx+4,y0-ch*.4);g.lineTo(x+S*.13,y0-S*.3);g.lineTo(x+S*.13,y0);g.lineTo(cx+4,y0);g.fill();g.globalAlpha=1;
     des(fim?.61:t,estilo(o.c));g.fillStyle=INK;g.beginPath();g.roundRect?g.roundRect(cx,y0-ch,cw,ch,ch*.2):g.rect(cx,y0-ch,cw,ch);g.fill();g.fillStyle=LUZ;g.beginPath();g.arc(cx+ch*.34,y0-ch*.34,ch*.14,0,7);g.fill();
-    // a sola em cada quadro do vídeo: a parábola que o app ajusta
-    g.globalAlpha=volta>0?volta:1;for(let i=0;i<=14;i++){const u=.3+D*i/14;if(u>t&&!fim&&volta<=0)break;g.beginPath();g.arc(X(u)+S*.06,y0-al(u)*S+1,2.1,0,7);g.fillStyle=LUZ;g.fill()}
-    const u=volta>0?1:t>.62?entra(t,.62,.35):0;if(u>0){const xc=X(.61)+S*.15;cota(g,xc,y0-1,xc,mix(y0-1,y0-alt*S,u));if(o.v&&o.rot!==false){g.globalAlpha*=u;rotulo(g,o.rot||Math.round(o.v)+' cm',xc+8,y0-alt*S*.5+6,Math.max(13,S*.075))}}g.globalAlpha=1}},
+    // a sola em cada quadro do vídeo: sobe e desce na mesma coluna
+    const xs=x+S*.075;g.globalAlpha=volta>0?volta:1;for(let i=0;i<=14;i++){const u=.3+D*i/14;if(u>t&&!fim&&volta<=0)break;g.beginPath();g.arc(xs,y0-al(u)*S+1,2.1,0,7);g.fillStyle=LUZ;g.fill()}
+    const u=volta>0?1:t>.62?entra(t,.62,.35):0;if(u>0){const xc=x+S*.2;cota(g,xc,y0-1,xc,mix(y0-1,y0-alt*S,u));if(o.v&&o.rot!==false){g.globalAlpha*=u;rotulo(g,o.rot||Math.round(o.v)+' cm',xc+8,y0-alt*S*.5+6,Math.max(13,S*.075))}}g.globalAlpha=1}},
   /* sprint: foto de chegada. O tempo congela quando o peito cruza a linha */
   sprint:{dur:3.4,fim:3.4,des(g,w,h,t,o){const y0=h-(o.pe??18),tp=o.topo??16,S=(y0-tp)/1.03,xl=o.xl??w*.72,V=(w+S*1.3)/1.55,X=u=>-S*.65+V*u,fase=u=>X(u)/(S*2.35),tc=(xl-S*.13+S*.65)/V;
     chao(g,w,y0);const cruz=t>=tc,z=Math.min(t,tc),brilho=cruz?1-lim((t-tc)/.4,0,1):0;g.fillStyle=LUZ;g.fillRect(xl-1.5,tp-6,3,y0-tp+6);if(brilho>0){g.globalAlpha=.55*brilho;g.fillRect(xl-10,0,20,y0);g.globalAlpha=1}

@@ -87,7 +87,7 @@ const NIVU=['Pequena','Moderada','Grande','Muito grande'],iUni=as=>[3.35,8.75,14
 /* resultado pronto para ler: valor, unidade, nível, frase */
 function ler(r,a){const v=r.values||{},t=tipoDe(r),p=posicao(r,a),o={r,a,t,v,p,cor:COR[t]};
   if(t==='sa')Object.assign(o,{nome:'Salto e alcance',x:Math.round(+v.media_cm),txt:f1(v.media_cm,0),un:'cm',nivel:p?p.n[p.i]:v.classificacao||'',nota:p&&p.nota,rota:'salto'});
-  else if(t==='cmj')Object.assign(o,{nome:noChao(r)?'Salto no chão':'Salto, mãos no quadril',x:+v.media_cm,txt:f1(v.media_cm),un:'cm',nivel:p?p.n[p.i]:v.classificacao||'',nota:p&&p.nota,rota:noChao(r)?'chao':'salto',cor:noChao(r)?'chao':'salto'});
+  else if(t==='cmj')Object.assign(o,{nome:noChao(r)?'Salto vertical':'Salto, mãos no quadril',x:+v.media_cm,txt:f1(v.media_cm),un:'cm',nivel:p?p.n[p.i]:v.classificacao||'',nota:p&&p.nota,rota:noChao(r)?'chao':'salto',cor:noChao(r)?'chao':'salto'});
   else if(t==='uni'){const D=+v.direita_cm,E=+v.esquerda_cm,as=Number.isFinite(+v.assimetria_pct)&&v.assimetria_pct!==''?+v.assimetria_pct:Math.abs(D-E)/Math.max(D,E)*100,cv=Math.max(+v.variacao_dir_pct||0,+v.variacao_esq_pct||0),real=v.assimetria_real?v.assimetria_real==='sim':as>cv;
     Object.assign(o,{nome:'Salto em uma perna',x:as,txt:f1(as),un:'% de diferença',D,E,as,cv,real,i:iUni(as),nivel:'Diferença '+NIVU[iUni(as)].toLowerCase(),nota:notaUni(as),fraca:D===E?'':D>E?'esquerda':'direita',rota:'chao'})}
   else if(t==='sprint')Object.assign(o,{nome:'Sprint'+(+v.distancia_m>0?` de ${f1(v.distancia_m,+v.distancia_m%1?1:0)} m`:''),x:+v.tempo_s,txt:+v.tempo_s>0?f1(v.tempo_s,2):'—',un:'s',d:+v.distancia_m,kmh:+v.tempo_s>0&&+v.distancia_m>0?v.distancia_m/v.tempo_s*3.6:NaN,nivel:p?p.n[p.i]:'',nota:p&&p.nota,rota:'sprint'});
@@ -102,7 +102,7 @@ const tem=r=>{const v=r.values||{},t=tipoDe(r);return t==='sprint'?+v.tempo_s>0:
 const serie=(r,L)=>{const k=chave(r);return L.filter(q=>q.aid===r.aid&&chave(q)===k&&tem(q))};
 
 /* as quatro qualidades do atleta, com a medida mais recente de cada uma */
-const QUAL=[['pot','Potência','salto','salto'],['vel','Velocidade','sprint','sprint'],['res','Resistência','vv','cooper'],['equ','Equilíbrio','chao','chao']];
+const QUAL=[['pot','Potência','salto','chao'],['vel','Velocidade','sprint','sprint'],['res','Resistência','vv','cooper'],['equ','Equilíbrio','chao','chao']];
 function qualidades(a,L){const R=L.filter(r=>r.aid===a.id).map(r=>ler(r,a)),ult=f=>{const Q=R.filter(f);return Q.filter(o=>o.nota>0).at(-1)||Q.at(-1)||null};
   const m={pot:ult(o=>o.t==='sa'||o.t==='cmj'),vel:ult(o=>o.t==='sprint'&&o.x>0),res:ult(o=>(o.t==='vo2'||o.t==='coo')&&o.x>0),equ:ult(o=>o.t==='uni')};
   const Q=QUAL.map(([k,nome,cor,rota])=>({k,nome,cor,rota,o:m[k],nota:m[k]&&m[k].nota||null})),C=Q.filter(q=>q.nota),geral=C.length>1?Math.round(C.reduce((s,q)=>s+q.nota,0)/C.length):null;
@@ -170,7 +170,7 @@ function ultimo(r,a){const o=ler(r,a);if(o.t==='med')return o.e&&o.h?`<b>${f1(o.
   return o.txt==='—'?'':`<b>${o.txt} ${o.un}</b>${esc(o.nivel.replace(' (acima da média)',''))}`}
 
 /* ---------- tela inicial ---------- */
-const PROX={pot:['salto','Fazer o teste de salto'],vel:['sprint','Fazer o teste de sprint'],res:['cooper','Fazer o teste de Cooper'],equ:['chao','Medir uma perna de cada vez']};
+const PROX={pot:['chao','Fazer o teste de salto'],vel:['sprint','Fazer o teste de sprint'],res:['cooper','Fazer o teste de Cooper'],equ:['chao','Medir uma perna de cada vez']};
 function inicio(){const a=cur(),h=new Date().getHours(),ola=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite',pe=S().papel==='personal',nome=pe?PERSONAL():prim(a);
   $('#oiH').textContent=nome?ola+', ':ola;$('#hName').textContent=nome;
   const q=a?qualidades(a,S().results):{Q:QUAL.map(([k,n,cor,rota])=>({k,nome:n,cor,rota,o:null,nota:null})),geral:null,n:0,falta:[]},med=q.Q.filter(x=>x.o).length,semCad=a&&(!idadeDe(a)||!a.sexo);
@@ -196,7 +196,7 @@ const alcance=o=>+o.v.alcance_em_pe_real_cm||+o.v.alcance_em_pe_cm||+(o.a&&o.a.a
 const marcos=o=>MARCOS[o.a&&o.a.sexo==='F'?'F':'M'];
 
 function cenaSA(o){const F=FG(),alc=alcance(o)||Math.round((+(o.a&&o.a.est)||172)*1.29),mx=alc+o.x,[,rede,aro]=marcos(o),comAro=aro[0]-mx<=45,topo=Math.max(mx+24,comAro?aro[0]+13:0,rede[0]+16),TP=1.12;
-  return{dur:6.4,fim:6.4,des(g,w,h,t,p){const PX=(h-4)/topo,Y=c=>h-c*PX,S=alc/1.262*PX,x=w*(comAro?.53:.57),x0=S*.24,X=u=>F.mix(x0,x,F.lim(u/TP,0,1)),pose=u=>F.quadros(F.SALTO,u),z=Math.min(t,TP);
+  return{dur:6.4,fim:6.4,des(g,w,h,t,p){const PX=(h-4)/topo,Y=c=>h-c*PX,S=alc/1.262*PX,x=w*(comAro?.53:.57),X=()=>x,pose=u=>F.quadros(F.SALTO,u),z=Math.min(t,TP);
     // altura do quadril no pico: a ponta dos dedos fica exatamente no alcance do salto
     const jt=F.ossos(pose(TP)),alt=mx*PX/S-(jt.d1[1]-jt.base),sobe=u=>{const q=(u-F.T0)/(F.T1-F.T0);return q<=0||q>=1?0:4*alt*q*(1-q)};
     // rede e aro vistos de lado, na mesma escala do atleta
@@ -205,7 +205,7 @@ function cenaSA(o){const F=FG(),alc=alcance(o)||Math.round((+(o.a&&o.a.est)||172
     if(comAro){const xa=xt-15*PX,xb=xa-45*PX;risca(g,[[xt,h],[xt,Y(Math.min(395,topo+20))]],LUZ,4);risca(g,[[xt,ya+3],[xa,ya]],LUZ,3);risca(g,[[xb,ya],[xa,ya]],LUZ,4);
       g.globalAlpha=.75;for(let i=0;i<=4;i++){const a=F.mix(xb+1,xa-1,i/4),b=F.mix(xb+12*PX,xa-12*PX,i/4);risca(g,[[a,ya],[b,ya+40*PX]],LUZ,1.3)}for(const k of[.36,.7])risca(g,[[F.mix(xb+1,xb+12*PX,k),ya+40*PX*k],[F.mix(xa-1,xa-12*PX,k),ya+40*PX*k]],LUZ,1.3);g.globalAlpha=1}
     const v=F.entra(t,TP+.1,.35),des=(u,e)=>F.atleta(g,F.mapa(S,X(u),h),pose(u),0,sobe(u),e);
-    [.04,.46,.7,.86,.98].forEach((f,i)=>{if(z>f)des(f,F.eco(p.c,.13+.035*i))});des(z,F.estilo(p.c));
+    [.46,.8].forEach((f,i)=>{if(z>f)des(f,F.eco(p.c,.13+.05*i))});des(z,F.estilo(p.c));
     if(v>0){const J=F.ossos(pose(TP)),xd=X(TP)+J.d1[0]*S,xc=xd-S*.17,y1=Y(alc),y2=Y(mx),lr=yr+4.5,le=y1>=yr?Math.max(y1+4.5,lr+15):Math.min(y1+4.5,lr-15);g.globalAlpha=v;
       traco(g,xc-6,y1,xr+5,y1);traco(g,xc-6,y2,xd+S*.1,y2);F.cota(g,xc,y1,xc,F.mix(y1,y2,F.entra(t,TP+.1,.5)),INK,2.5,6);
       txt(g,f1(mx/100,2)+' m',xd+S*.13,y2+5,15,'left',INK,800);txt(g,`em pé ${f1(alc/100,2)}`,xr+9,le,12);
