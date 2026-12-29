@@ -35,7 +35,7 @@ function capas(){for(const k in CAPAS){const s=doc.getElementById(k);if(!s||$('.
     $('button',d).onclick=()=>{if(k==='chao'){const p=$('#cSteps');if(p)p.closest('.card').previousElementSibling.scrollIntoView({behavior:calmo()?'auto':'smooth',block:'start'})}else if(root.Assistente&&Assistente.como)Assistente.como(k)};
     s.insertBefore(d,s.firstChild);texto(k)}}
 // câmera aberta ou vídeo em análise: a capa fica parada para o celular usar toda a força na medida
-const medindo=()=>{const e=$('section.on .cam .empty');return!!e&&e.hidden};
+const medindo=()=>{if(root.CORRIDA&&CORRIDA.correndo&&CORRIDA.correndo())return true;/* a corrida cobre a tela: 12 min de capa animada só gastariam bateria */const e=$('section.on .cam .empty');return!!e&&e.hidden};
 function cenas(){const F=root.FIG;if(!F)return;const k=KN.tela(),C=CAPAS[k];if(!C)return;const c=$('#'+k+' .capa canvas'),o=ultimo(k),v=o&&(o.t==='sa'||o.t==='cmj')?o.x:0,op={c:HEX[C.cor],pe:15,topo:18,rot:false,v,para:medindo,perna:k==='chao'&&umaPerna()};
   if(c._v)c._v.muda(op);else c._v=F.vivo(c,aoLado(F.CENA[C.fig],k==='medidas'?.48:.41),op)}
 

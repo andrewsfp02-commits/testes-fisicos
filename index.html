@@ -355,7 +355,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
   .tile{padding:12px}.hg{grid-template-columns:112px minmax(0,1fr);gap:12px}.anel div{padding:0 14px}.anel div b{font-size:38px}.anel div span{font-size:10.5px;margin-top:4px}.hq a{gap:7px}.hq span{font-size:13px}.hq b{font-size:20px}.hq em{font-size:12.5px}.tt .tx{padding:9px 11px 12px}.tt .tx>b{font-size:19px}}
 @media(min-width:700px){.testes{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hg{grid-template-columns:200px minmax(0,1fr);gap:34px}.anel div b{font-size:72px}.hq a{min-height:48px}.tcard{min-height:250px}.tcard .tx{padding-left:28px}#hCta{max-width:360px}}
 @media(orientation:landscape) and (max-height:500px){header{min-height:calc(50px + var(--st));padding-top:calc(4px + var(--st));padding-bottom:4px}.cam canvas{max-height:calc(80dvh - 50px)}.cam .empty{min-height:220px}}
-/* Intro de abertura (Convergência): uma vez por abertura do app; toca em 2x, sem pular */
+/* Intro de abertura (Convergência): uma vez por abertura do app, sem pular */
 #intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
 #intro.out{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;background:#000}
@@ -366,25 +366,26 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
 </head>
 <body>
 <div id="intro"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video></div>
-<script>/* Intro: baixa intro.mp4 uma vez e guarda no aparelho (Cache Storage); nas próximas aberturas toca na hora. */
+<script>/* Intro: o vídeo já está na velocidade certa e a música foi feita para ele (tocar em 2x estragava o som). Baixa intro2.mp4 uma vez e guarda no aparelho (Cache Storage); nas próximas aberturas toca na hora. */
 (function(){var el=document.getElementById('intro');if(!el)return;
   var fim=false,done=function(){if(fim)return;fim=true;el.classList.add('out');var v=el.querySelector('video');try{v.pause()}catch(e){}setTimeout(function(){el.remove()},400)};
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,seen=false;try{seen=sessionStorage.getItem('kIntro')==='1';sessionStorage.setItem('kIntro','1')}catch(e){}
   if(rm||seen){el.remove();return}
   var v=el.querySelector('video');v.controls=false;try{v.disableRemotePlayback=true}catch(e){}v.addEventListener('playing',function(){v.classList.add('on')});v.onended=done;v.onerror=done;setTimeout(done,7000);
-  var K='kinetra-intro-v1',U='intro.mp4';
+  var K='kinetra-intro-v2',U='intro2.mp4';if(window.caches)caches.delete('kinetra-intro-v1').catch(function(){});
   function baixar(){return fetch(U,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()})}
   var pega=window.caches?caches.open(K).then(function(c){return c.match(U).then(function(r){if(r)return r.blob();
       return baixar().then(function(b){c.put(U,new Response(b,{headers:{'Content-Type':'video/mp4'}})).catch(function(){});return b})})}):baixar();
   Promise.race([pega,new Promise(function(r){setTimeout(function(){r(null)},2500)})]).then(function(b){
     if(!b||fim){done();return}
-    v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.defaultPlaybackRate=2;v.playbackRate=2;
-    v.play().then(function(){v.playbackRate=2}).catch(function(){v.muted=true;v.playbackRate=2;return v.play()}).catch(done)}).catch(done)})();</script>
+    v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));
+    v.play().catch(function(){v.muted=true;return v.play()}).catch(done)}).catch(done)})();</script>
 <header><button id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M10.5 7.8v16.4M20.2 10.6l-6.4 6 7.4 7.6"/><circle cx="23.2" cy="7.9" r="2.5"/></svg><h1 id="ttl">Kinetra</h1><select id="athSel" aria-label="Atleta em avaliação"></select><i class="av" id="chAv" aria-hidden="true">+</i></header>
 <main>
 
 <section id="inicio">
   <div class="oi"><h2><span id="oiH">Olá</span><span id="hName"></span></h2><p id="oiP">Avaliação física com a câmera do celular.</p></div>
+  <div class="card" id="avApp" hidden><p class="note" id="avTx" style="margin:0"></p><div class="row" id="avRow" hidden><button class="go" id="avGo">Atualizar agora</button></div></div>
   <div class="hero" id="hero">
     <div class="hl"><b id="hTit">Nota geral</b><span id="hMeta"></span></div>
     <div class="hg"><div class="anel" id="hAnel"></div><div class="hq" id="hQual"></div></div>
@@ -405,7 +406,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 28/12/2026 (45) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 29/12/2026 (46) · funciona sem internet</p>
 </section>
 
 <!-- SALTO -->
@@ -530,23 +531,26 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
 
 <!-- COOPER (versão 44): 12 minutos de corrida medidos pelo GPS. Lógica em corrida.js -->
 <section id="cooper">
-  <div class="step"><i>1</i><b>Preparar</b></div>
+  <div class="step"><i>1</i><b>Correr</b></div>
   <div class="card">
     <p class="ath" id="kAth"></p>
     <p class="lbl">Como medir</p>
     <div class="seg" id="kMode"><button data-v="gps" aria-pressed="true">GPS, na rua</button><button data-v="pista">Pista, por voltas</button></div>
-    <p class="note" id="kSemGps" hidden>Este app instalado ainda não lê o GPS. Instale a versão 8 do Kinetra para Android ou use o modo Pista.</p>
-    <ol class="steps" id="kSteps" style="margin-top:10px"></ol>
-    <label class="kv1"><input type="checkbox" id="kVoz" checked>Voz com tempo, distância e ritmo a cada minuto</label>
-    <p class="note" style="margin-bottom:0">É um teste de esforço máximo. Quem tem doença do coração, pressão alta sem controle, dor no peito ou tontura precisa de liberação médica antes. Pare se sentir dor no peito, tontura ou falta de ar fora do normal.</p>
+    <p class="note" id="kSemGps" hidden><b>O Kinetra instalado neste celular é antigo e não lê o GPS.</b> Instale o Kinetra 9 para Android por cima dele (os resultados continuam) ou use o modo Pista.</p>
   </div>
-  <div class="step"><i>2</i><b>Correr</b></div>
-  <div class="beep">
+    <div class="beep">
     <div class="blbl" id="kLbl">GPS</div>
     <div class="big" id="kBig">12:00</div>
     <div class="st" id="kSt">Desligado</div>
     <div class="row"><button class="go" id="kGo">Ligar GPS</button><button id="kOff" hidden>Desligar</button></div>
     <div class="row" id="kAjusteRow"><button id="kAjuste" hidden>Abrir ajustes do celular</button></div>
+    <p id="kDica" hidden></p>
+  </div>
+  <div class="step"><i>2</i><b>Como fazer</b></div>
+  <div class="card">
+    <ol class="steps" id="kSteps"></ol>
+    <label class="kv1"><input type="checkbox" id="kVoz" checked>Voz com tempo, distância e ritmo a cada minuto</label>
+    <p class="note" style="margin-bottom:0">É um teste de esforço máximo. Quem tem doença do coração, pressão alta sem controle, dor no peito ou tontura precisa de liberação médica antes. Pare se sentir dor no peito, tontura ou falta de ar fora do normal.</p>
   </div>
   <div class="step"><i>3</i><b>Resultado</b></div>
   <div class="card" id="kGpsRes"><p class="note" style="margin:0">No fim dos 12 minutos o app salva a corrida e abre o resultado sozinho.</p></div>
@@ -560,7 +564,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
 </section>
 <div id="kRun" hidden role="dialog" aria-label="Teste em andamento">
   <div><div id="rTop"></div><div id="rBig">10</div><div id="rSub"></div></div>
-  <div><div id="rBars" aria-hidden="true"></div><div class="bst"><div><span id="rT">0:00</span><small>Tempo</small></div><div><span id="rR">—</span><small id="rL">Ritmo por km</small></div></div></div>
+  <div><svg id="rMap" viewBox="0 0 320 150" aria-hidden="true"></svg><div id="rBars" aria-hidden="true"></div><div class="bst"><div><span id="rT">0:00</span><small>Tempo</small></div><div><span id="rR">—</span><small id="rL">Ritmo por km</small></div><div id="rMb"><span id="rM">—</span><small>Ritmo médio</small></div></div></div>
   <div><button id="rVolta" hidden>+1 volta</button><button id="rStop"><span>Segure para encerrar</span></button><p id="rDica"></p></div>
 </div>
 
@@ -679,6 +683,10 @@ try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch(e
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){setTimeout(()=>toast('Não salvou: a memória do app está cheia. Copie o CSV em Atletas e apague resultados antigos.'),0);return false}};
 const curA=()=>S.athletes.find(a=>a.id===S.cur);
 function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,date:now(),summary,values};S.results.push(r);const ok=save();renderHist();if(ok)toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'));dispatchEvent(new CustomEvent('kinetra:resultado',{detail:r}));return r}
+/* app Android: aviso de versão nova já baixada (Android 9 em diante) e de app antigo, que demora a abrir com internet ruim e não lê o GPS */
+function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp\/(\d+)/),velho=/; wv\)/.test(navigator.userAgent)&&(!m||+m[1]<9),n=A?A.nova():0,at=+(($('#ver').textContent.match(/\((\d+)\)/)||[])[1]||0);
+  $('#avRow').hidden=!(n>at);$('#avApp').hidden=!(velho||n>at);$('#avTx').innerHTML=n>at?`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`:velho?'<b>Seu Kinetra instalado é antigo.</b> Instale o Kinetra 9 por cima dele para abrir na hora sem internet e medir a corrida pelo GPS. Os resultados continuam no celular.':''}
+$('#avGo').onclick=()=>window.KinetraApp&&KinetraApp.atualizar();addEventListener('kinetra:nova',avisoApp);avisoApp();
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
 /* ---------- navegação ---------- */
