@@ -51,7 +51,9 @@ const KB=[
  {k:['perdeu','perdido','contou','errado','estranho','alto','baixo','absurdo','descartado'],q:'O salto saiu estranho ou não foi contado.',a:'Causas comuns: parte do corpo saiu da imagem, outra pessoa passou na frente, pouca luz, celular mexeu ou o atleta não ficou parado antes do salto. Se a ponta dos dedos sair da imagem, o alcance é descartado. Repita o salto e, se continuar, use <b>Verificar</b> no assistente e mande ao Claude.'},
  {id:'sprint',k:['sprint','corrida','velocidade','tempo','chegada','linha','cronometro'],q:'Como fazer o sprint?',a:'Escolha a distância (o app avisa qual tem tabela para a sua idade) e toque em <b>Abrir câmera</b>. Deixe o celular parado ao lado da linha de chegada, de lado para a pista, e toque na imagem para pôr a linha magenta onde o atleta cruza. Com o atleta na saída, toque em <b>Iniciar</b>: dois bipes graves e um agudo. O tempo para quando o corpo cruza a linha.',demo:'sprint',go:'sprint'},
  {id:'reacao',k:['reacao','reage','conta','inclui','bipe','saida','largada','partida'],q:'O tempo do sprint inclui a reação?',a:'Sim. O cronômetro parte no bipe agudo, então inclui o tempo de reação. Para comparar atletas, use o mesmo celular e a mesma posição.'},
- {id:'shuttle',k:['shuttle','beep','vai','vem','leger','20','vo2','vo2max','aerobio','resistencia'],q:'Como fazer o shuttle run 20 m?',a:'Marque duas linhas a 20 m. Escolha o protocolo e os atletas e toque em <b>Iniciar</b>. Os atletas vão e voltam no ritmo dos bipes; três bipes seguidos = novo nível (+0,5 km/h). Na 1ª vez que não chegar à linha, toque em <b>Advertir</b>; na 2ª, em <b>Parou</b>. No fim, <b>Salvar e ver o resultado</b> (nível, distância e VO₂máx).',demo:'shuttle',go:'intermitente'},
+ {id:'cooper',k:['cooper','corrida','correr','rua','doze','12','minutos','vo2','vo2max','aerobio','resistencia','folego','gps','distancia'],q:'Como fazer o teste de Cooper?',a:'Escolha um lugar plano e aberto, aqueça e toque em <b>Ligar GPS</b>. Com o sinal bom, toque em <b>Começar</b>, guarde o celular e, 10 segundos depois, corra o mais longe que conseguir em 12 minutos. A voz avisa cada minuto. No fim, o app salva e abre o resultado: distância, VO₂máx, ritmo de cada minuto, percurso e ritmos de treino. Sem GPS, use o modo <b>Pista, por voltas</b>.',demo:'cooper',go:'cooper'},
+ {id:'gps',k:['gps','sinal','localizacao','satelite','distancia','errada','errado','precisao','bolso','tela','apagada'],q:'O GPS mede certo? Posso apagar a tela?',a:'Em lugar aberto o erro costuma ser de poucos por cento. Prédio alto, árvore fechada e túnel atrapalham; quando o sinal falha por muito tempo, o resultado avisa. No app Android 8 ou mais novo, pode apagar a tela e guardar o celular: ele continua medindo e falando. No navegador, a tela precisa ficar acesa.',go:'cooper'},
+ {id:'shuttle',k:['shuttle','beep','vai','vem','leger','20'],q:'Como fazer o shuttle run 20 m?',a:'Marque duas linhas a 20 m. Escolha o protocolo e os atletas e toque em <b>Iniciar</b>. Os atletas vão e voltam no ritmo dos bipes; três bipes seguidos = novo nível (+0,5 km/h). Na 1ª vez que não chegar à linha, toque em <b>Advertir</b>; na 2ª, em <b>Parou</b>. No fim, <b>Salvar e ver o resultado</b> (nível, distância e VO₂máx).',demo:'shuttle',go:'intermitente'},
  {id:'yoyo',k:['yoyo','yo-yo','ir1','ir2','intermitente','recuperacao'],q:'Como fazer o Yo-Yo IR1 e IR2?',a:'A cada bipe, 2×20 m (ida e volta), depois 10 s de recuperação trotando 5 m e voltando. IR1 começa a 10 km/h e IR2 a 13 km/h. Advertência na 1ª falha, para na 2ª.',demo:'yoyo',go:'intermitente'},
  {id:'advertir',k:['advertir','advertencia','parou','falha','falhou','eliminar'],q:'Quando toco em Advertir e em Parou?',a:'Advertir na 1ª vez que o atleta não chega à linha no bipe. Parou na 2ª falha (ou se ele desistir). O percurso da 2ª falha não conta.'},
  {k:['som','audio','bipe','volume','ouvir'],q:'Não ouço os bipes.',a:'Aumente o volume de mídia do celular e tire do modo silencioso. Se o app disser “Áudio indisponível”, feche e abra o app de novo.'},
@@ -81,7 +83,7 @@ function answer(q){const t=toks(q);if(!t.length)return null;let best=null,bs=0;
     s+=toks(e.q).filter(w=>t.includes(w)&&!KEEP.has(w)).length*.5;if(s>bs){bs=s;best=e}}
   return bs>=2?best:null}
 // pelo id, não pela posição: uma dúvida nova no meio da lista trocava as sugestões de todas as telas
-const CTX={inicio:['salto','erro','claude','dados'],salto:['salto','pronto','kid','voo','video'],chao:['chao','perna'],sprint:['sprint','reacao'],intermitente:['shuttle','yoyo','advertir'],medidas:['medidas'],ambiente:['ambiente'],atletas:['editar','estatura','dados'],resultados:['nota','historico','cartao'],resultado:['nota','meta','cartao'],treino:['treino','alunos'],aluno:['alunos']};
+const CTX={inicio:['salto','erro','claude','dados'],salto:['salto','pronto','kid','voo','video'],chao:['chao','perna'],sprint:['sprint','reacao'],intermitente:['shuttle','yoyo','advertir'],cooper:['cooper','gps','meta'],medidas:['medidas'],ambiente:['ambiente'],atletas:['editar','estatura','dados'],resultados:['nota','historico','cartao'],resultado:['nota','meta','cartao'],treino:['treino','alunos'],aluno:['alunos']};
 
 /* ---------- 3. Demonstrações animadas ---------- */
 const D2R=Math.PI/180;
@@ -177,6 +179,14 @@ function yoyoScene(){const K=[{t:0,p:ST,x:0,dir:1},{t:3.8,p:ST,x:0,dir:1}];let t
     vline(g,m.x(0),gy,m.s*.8,COL.ok);vline(g,m.x(20),gy,m.s*.8,COL.ok);dim(g,m.x(0),m.x(20),gy+26,'20 m');
     beepMark(g,W/2,H*.2,tt,3.9,'bip');for(const at of arr)beepMark(g,W/2,H*.2,tt,at,'bip');beepMark(g,W/2,H*.2,tt,nb,'bip');
     if(tt>r0&&tt<nb)label(g,(nb-tt).toFixed(0)+' s',m.x(-2.5),H*.3,COL.ink,22);drawMan(g,m,poseAt(K,tt),{fs:2})}}}
+function cooperScene(){return{dur:20,C:[[0,'Lugar plano e aberto, sem semáforo. Aqueça de 5 a 10 minutos.'],[4,'Toque em Ligar GPS e espere aparecer Sinal bom.'],[7.5,'Toque em Começar e guarde o celular. A largada é 10 s depois.'],[10.5,'Corra o mais longe que conseguir em 12 minutos. A voz avisa tempo e distância.'],[16.5,'No apito final, caminhe. O resultado abre sozinho.']],
+  draw(g,W,H,t){const gy=H*.8,m=mapper(W,H,-3,9,gy),cor=t>10.5&&t<16.5,u=Math.max(0,Math.min(6,t-10.5)),an=u*5;
+    g.fillStyle='#1c1c1c';for(let k=-1;k<9;k++){const x=((k*1.9-an*.35)%15.2+15.2)%15.2-4,a=1.3+((k*37+80)%5)*.42;g.fillRect(m.x(x),m.y(a),m.s*1.35,m.s*a)}
+    ground(g,m,W,gy);g.fillStyle='#5a5a5a';for(let k=0;k<9;k++){const x=((k*1.7-an)%15.3+15.3)%15.3-4;g.fillRect(m.x(x),gy+16,m.s*.8,4)}
+    const K=[{t:0,p:ST,x:1.6,dir:1},{t:10.5,p:ST,x:1.6,dir:1,run:true,per:.62},{t:16.5,p:ST,x:1.62,dir:1},{t:99,p:ST,x:1.62,dir:1}],r=drawMan(g,m,poseAt(K,t));
+    if(t>4&&t<10.5){phone(g,m.x(4.6),m.y(.7),44,80,'');label(g,t<6?'Procurando…':t<7.5?'Sinal bom':Math.ceil(10.5-t)+'…',m.x(4.6),m.y(.7)-92,t<6?COL.mut:COL.ok,17)}
+    if(t>10.5){const s=Math.round(u/6*720);label(g,Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),W-14,34,COL.ink,26,'right');label(g,Math.round(u/6*264)*10+' m',14,34,COL.ok,26,'left')}
+    if(t>16.5)label(g,'VO₂máx 47,7',W/2,H*.3,COL.acc,24)}}}
 function medidasScene(){const F=(o)=>Object.assign(P({}),o),K=[{t:0,p:F({ls:8,rs:8}),x:0,front:true},{t:13,p:F({ls:8,rs:8}),x:0,front:true},{t:13.8,p:F({ls:90,rs:90}),x:0,front:true},{t:16.6,p:F({ls:90,rs:90}),x:0,front:true},{t:17.4,p:F({ls:8,rs:178}),x:0,front:true},{t:99,p:F({ls:8,rs:178}),x:0,front:true}];
   return{dur:24,C:[[0,'Atleta encostado na parede, de frente, com uma referência ao lado (bastão de 1 m ou folha A4 em pé = 29,7 cm).'],[4.5,'Celular nivelado na altura do umbigo, a 3 a 4 m. Tire a foto.'],[7.5,'1. Referência: toque nas duas pontas do objeto e digite o tamanho.'],[10.5,'Altura: toque no chão e no topo da cabeça.'],[13.5,'Envergadura: braços abertos na horizontal; toque na ponta de cada mão.'],[17.2,'Alcance em pé: braço esticado para cima; toque no chão e na ponta dos dedos.'],[20.8,'Confira os valores e toque em Salvar.']],
   draw(g,W,H,t){const gy=H*.88,m=mapper(W,H,-2.2,2.2,gy);g.fillStyle='#232323';g.fillRect(0,0,W,gy);ground(g,m,W,gy);
@@ -188,7 +198,7 @@ function medidasScene(){const F=(o)=>Object.assign(P({}),o),K=[{t:0,p:F({ls:8,rs
     if(t>14.2&&t<17.2)seg([r.LA.x,r.LA.y],[r.hand.x,r.hand.y]);
     if(t>18.2&&t<21)seg([r.hand.x+14,gy],[r.hand.x+14,r.hand.y])}}}
 const DEMOS={salto:{n:'Salto e alcance',f:()=>jumpScene('salto')},'salto-kid':{n:'Salto (menores de 15: mãos no quadril)',f:()=>jumpScene('salto-kid')},'salto-video':{n:'Salto pelo vídeo',f:()=>jumpScene('salto-video')},'salto-quadril':{n:'Salto com celular no quadril',f:()=>jumpScene('salto-quadril')},
-  sprint:{n:'Sprint',f:sprintScene},shuttle:{n:'Shuttle run 20 m',f:shuttleScene},yoyo:{n:'Yo-Yo IR1 / IR2',f:yoyoScene},medidas:{n:'Altura e envergadura',f:medidasScene}};
+  sprint:{n:'Sprint',f:sprintScene},shuttle:{n:'Shuttle run 20 m',f:shuttleScene},yoyo:{n:'Yo-Yo IR1 / IR2',f:yoyoScene},cooper:{n:'Teste de Cooper',f:cooperScene},medidas:{n:'Altura e envergadura',f:medidasScene}};
 
 /* ---------- 4. Interface ---------- */
 const css=`
@@ -230,14 +240,14 @@ function mount(){
   const b=document.createElement('button');b.id='axBtn';b.setAttribute('aria-label','Assistente');b.innerHTML=ICON+'<i></i>';hd.insertBefore(b,sel);b.onclick=()=>open();
   const al=document.createElement('button');al.id='axAlert';document.body.appendChild(al);al.onclick=()=>{al.style.display='none';open('diag')};
   onNewErr=()=>{badge();if(ui&&!ui.hidden&&tab==='diag'){renderTab();return}al.textContent='O assistente encontrou um erro. Toque para ver.';al.style.display='block';clearTimeout(al.h);al.h=setTimeout(()=>al.style.display='none',7000)};badge();
-  for(const id of['salto','sprint','intermitente','medidas']){const s=document.getElementById(id);if(!s||s.querySelector('.capa'))continue;const h=document.createElement('div');h.className='axhow';h.innerHTML='<span>Primeira vez? Veja o passo a passo.</span><button>▶ Como fazer</button>';h.querySelector('button').onclick=()=>open('videos',demoFor(id));s.insertBefore(h,s.firstChild)}
+  for(const id of['salto','sprint','intermitente','cooper','medidas']){const s=document.getElementById(id);if(!s||s.querySelector('.capa'))continue;const h=document.createElement('div');h.className='axhow';h.innerHTML='<span>Primeira vez? Veja o passo a passo.</span><button>▶ Como fazer</button>';h.querySelector('button').onclick=()=>open('videos',demoFor(id));s.insertBefore(h,s.firstChild)}
   addEventListener('hashchange',firstVisit);firstVisit();
 }
 function badge(){const b=document.getElementById('axBtn');if(b)b.classList.toggle('err',ERR.some(e=>!e.ok&&e.kind!=='aviso'))}
 function curAth(){try{const S=JSON.parse(localStorage.getItem('ftlab.v1'));return S&&S.athletes.find(a=>a.id===S.cur)}catch(e){return null}}
 function demoFor(id){if(id==='salto'){const m=(document.querySelector('#jMode [aria-pressed=true]')||{}).dataset||{},a=curAth(),kid=a&&+a.idade>0&&+a.idade<15;return m.v==='acc'?'salto-quadril':m.v==='vid'?'salto-video':kid?'salto-kid':'salto'}
   if(id==='intermitente'){const v=(document.getElementById('iProto')||{}).value;return v==='leger'?'shuttle':'yoyo'}return id}
-function firstVisit(){const id=screen(),seen=ls.get(SEEN,{});if(!['salto','sprint','intermitente','medidas'].includes(id)||seen[id])return;seen[id]=1;ls.set(SEEN,seen);setTimeout(()=>{if(screen()===id)open('videos',demoFor(id))},300)}
+function firstVisit(){const id=screen(),seen=ls.get(SEEN,{});if(!['salto','sprint','intermitente','cooper','medidas'].includes(id)||seen[id])return;seen[id]=1;ls.set(SEEN,seen);setTimeout(()=>{if(screen()===id)open('videos',demoFor(id))},300)}
 
 function open(t,d){if(!ui){ui=document.createElement('div');ui.id='ax';ui.setAttribute('role','dialog');ui.setAttribute('aria-label','Assistente');
     ui.innerHTML=`<header><h1>Assistente</h1><button id="axX" aria-label="Fechar">✕</button></header><div class="tabs" role="tablist"><button data-t="duvidas">Dúvidas</button><button data-t="videos">Como fazer</button><button data-t="diag">Verificar</button><button data-t="claude">Claude</button></div><div class="body" id="axB"></div>`;
@@ -272,7 +282,7 @@ function drawChat(){const C=ui.querySelector('#axC');if(!C)return;C.innerHTML=ch
 let seekFn=null,raf=0,playing=false,t0=0,tcur=0,lastCap=-1;
 function stopDemo(){cancelAnimationFrame(raf);raf=0;playing=false;try{speechSynthesis.cancel()}catch(e){}}
 function tVid(B){const sc=DEMOS[demo].f(),hasTTS='speechSynthesis'in window;
-  B.innerHTML=`<div class="chips" id="axDl">${Object.entries(DEMOS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===demo}" >${esc(v.n)}</button>`).join('')}</div>
+  B.innerHTML=`<div class="chips" id="axDl">${Object.entries(DEMOS).filter(([k])=>!/^(shuttle|yoyo)$/.test(k)||screen()==='intermitente').map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===demo}" >${esc(v.n)}</button>`).join('')}</div>
   <div class="axv"><canvas id="axCv" width="640" height="360" aria-label="Demonstração animada: ${esc(DEMOS[demo].n)}"></canvas><div class="pg"><i id="axPg"></i></div><div class="cap" id="axCap" aria-live="polite"></div></div>
   <div class="row"><button class="go" id="axPl">❚❚ Pausar</button><button id="axRe">↺ Do início</button>${hasTTS?`<button id="axSnd" aria-pressed="${ls.get(SND,true)}">🔊 Narração</button>`:''}</div>
   <ol class="axsteps" id="axSt">${sc.C.map(c=>`<li>${esc(c[1])}</li>`).join('')}</ol>
@@ -314,6 +324,7 @@ async function checks(){const R=[],add=(ok,n,d,x='')=>R.push({ok,n,d,x});
   add(typeof WebAssembly==='object',`Detector de corpo (WebAssembly)`,typeof WebAssembly==='object'?'Suportado.':'Não suportado: a câmera não detecta o corpo.');
   for(const f of['mp/vision_bundle.mjs','mp/pose_landmarker_lite.task']){try{const c=new AbortController(),r=await Promise.race([fetch(f,{signal:c.signal,cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('demorou demais')),8000))]);c.abort();add(r.ok,'Arquivo '+f.split('/').pop(),r.ok?'OK.':'Faltando (HTTP '+r.status+').')}catch(e){if(e.name!=='AbortError')add(false,'Arquivo '+f.split('/').pop(),'Não carregou: '+e.message);else add(true,'Arquivo '+f.split('/').pop(),'OK.')}}
   add(!!(window.AudioContext||window.webkitAudioContext),'Som dos bipes',(window.AudioContext||window.webkitAudioContext)?'Disponível.':'Indisponível.');
+  add(window.KinetraGPS?true:null,'GPS para o teste de Cooper',window.KinetraGPS?'Disponível, também com a tela apagada.':/TFApp\//.test(navigator.userAgent)?'Este app instalado não lê o GPS: instale a versão 8.':'Pelo navegador, só com a tela acesa.');
   add('DeviceMotionEvent'in window?true:null,'Sensor de movimento (modo Quadril)','DeviceMotionEvent'in window?'Disponível.':'Indisponível neste aparelho.');
   const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1];add(cv&&+cv<90?false:true,'Navegador do sistema',cv?`Chrome/WebView ${cv}${+cv<90?': antigo, atualize o “Android System WebView” na Play Store.':'.'}`:navigator.userAgent.slice(0,80));
   return R}

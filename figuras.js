@@ -156,6 +156,13 @@ const CENA={
     const des=(k,e)=>{const qk=lim((u-k-.05)/.86,0,1),xk=ida?mix(a,b,qk):mix(b,a,qk),am=lim(qk*(1-qk)*9,.12,1),pr=()=>atleta(g,mapa(S,ida?xk:0,y0),corre(qk*(b-a)/(S*1.9)+.1,8*am,am),0,0,e);ida?pr():espelha(g,xk,pr)};
     for(let i=4;i>0;i--)if(u-i*.055>.02)des(i*.055,eco(o.c,.05+.06*(5-i)));des(0,estilo(o.c));
     const lado=ida?a:b,dt=(ida?t:t-M);if(dt>.02&&dt<.75)for(let i=0;i<3;i++){const r=(dt*1.5-i*.16);if(r>0&&r<.8){g.globalAlpha=(1-r/.8)*.9;g.strokeStyle=LUZ;g.lineWidth=2.5;g.beginPath();g.arc(lado+(ida?-1:1)*S*.2,y0-S*.3,r*S*.8,ida?-.9:Math.PI-.9,ida?.9:Math.PI+.9);g.stroke()}}g.globalAlpha=1}},
+  /* corrida na rua (teste de Cooper): o atleta fica no meio e a cidade passa por ele */
+  rua:{dur:4,ini:.4,ciclo:1,des(g,w,h,t,o){t=t%4;const y0=h-(o.pe??18),S=(y0-(o.topo??18))/1.06,x=w*(o.fx??.64),D=S*1.6,ds=(t/4)*D*2;
+    // prédios em duas distâncias; cada fila anda um número inteiro de períodos por ciclo
+    const fila=(L,per,anda,cor)=>{g.fillStyle=cor;for(let k=-1;k*per<w+per*2;k++)for(const[a,l,a1]of L){const px=k*per+a*per-anda%per;if(px<w&&px+l*per>0)g.fillRect(px,y0-a1*S,l*per,a1*S)}};
+    fila([[0,.16,.5],[.18,.1,.72],[.3,.2,.4],[.54,.13,.62],[.7,.22,.46]],D,ds/2,tinta(o.c,INK,.07));fila([[.05,.13,.26],[.3,.18,.34],[.62,.1,.22],[.76,.16,.3]],D,ds,tinta(o.c,INK,.14));
+    chao(g,w,y0);g.fillStyle=LUZ;for(let k=-1;k*S*.4<w+S;k++)g.fillRect(k*S*.4-ds%(S*.4),y0+5,S*.2,2.5);
+    const n=6,f=t/4*n,des=(k,e)=>atleta(g,mapa(S,x-k*S*1.2,y0),corre(f-k,10),0,.012+.014*Math.cos(4*Math.PI*(f-k-.3)),e);for(let i=4;i>0;i--)des(i*.12,eco(o.c,.08+.07*(5-i)));des(0,estilo(o.c))}},
   /* medidas: abre os braços e as cotas de altura e envergadura crescem */
   medidas:{dur:4.4,ini:2.2,ciclo:1,des(g,w,h,t,o){t=t%4.4;const y0=h-(o.pe??18),S=Math.min((y0-(o.topo??22)),w/1.24),u=entra(t,0,1)*(1-entra(t,3.7,.7)),x=o.cx??w/2,m=mapa(S,x,y0);chao(g,w,y0);
     for(const a of[12,38,64])frente(g,m,0,0,a,{cor:tinta(o.c,INK,.1+.08*u)});const F=frente(g,m,0,0,mix(12,90,u),{cor:INK,pano:LUZ,pontos:LUZ});
