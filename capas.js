@@ -16,6 +16,7 @@ const CAPAS={
   chao:{cor:'chao',fig:'chao',tit:'3 saltos',diz:'Mede quanto os pés sobem do chão. O celular fica no chão e filma só as pernas.'},
   sprint:{cor:'sprint',fig:'sprint',tit:'1 tiro',diz:'Mede a velocidade. O relógio para quando o corpo cruza a linha.'},
   intermitente:{cor:'vv',fig:'vaivem',tit:'Até o limite',diz:'Mede o fôlego: corra com os bipes até não chegar a tempo.'},
+  cooper:{cor:'vv',fig:'rua',tit:'12 minutos',diz:'Mede o fôlego: corra o mais longe que conseguir. O GPS mede a distância.'},
   medidas:{cor:'med',fig:'medidas',tit:'1 foto',diz:'Mede altura, envergadura e alcance em pé.'}};
 const umaPerna=()=>{const b=$('#cTipo [aria-pressed=true]');return!!b&&b.dataset.v!=='bi'};
 

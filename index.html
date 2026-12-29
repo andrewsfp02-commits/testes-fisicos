@@ -20,7 +20,8 @@
 <script src="relatorio-salto.js"></script>
 <script src="ambiente.js"></script>
 <script src="treinos.js"></script>
-<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, toca os bipes do shuttle run e do Yo-Yo, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
+<script src="corrida.js"></script>
+<meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, mede a corrida do teste de Cooper pelo GPS e calcula o VO₂máx, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Archivo";src:url(archivo.woff2) format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}/* vai junto com o app: o visual é o mesmo sem internet */
@@ -91,7 +92,7 @@ section>.step:first-child,.axhow+.step{margin-top:8px}
 button,.btn{font:700 16px/1.15 var(--ff);min-height:52px;padding:0 18px;border-radius:16px;border:1px solid var(--line2);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .08s,background .15s,color .15s;-webkit-user-select:none;user-select:none}
 button:active:not(:disabled),.btn:active{transform:scale(.97)}
 button.go,#jFileBtn,#cFileBtn{flex:1;min-height:64px;padding:0 22px;border-radius:18px;background:var(--acc);color:var(--on-acc);border-color:var(--acc);font:800 20px/1 var(--fd);font-stretch:85%;letter-spacing:.04em;text-transform:uppercase}
-#sSave,#iSave,#mSave,#jRes,#cRes,#cUniRes{font-size:18px;padding:0 10px}
+#sSave,#iSave,#kSave,#mSave,#jRes,#cRes,#cUniRes{font-size:18px;padding:0 10px}
 button.pri{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 button:disabled,button.pri:disabled,button.go:disabled{background:var(--pan2);color:var(--mut);border:1.5px dashed var(--line2);box-shadow:none;cursor:not-allowed}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
@@ -390,12 +391,12 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <p class="hm" id="hMsg" hidden></p>
     <a id="hCta" href="#atletas"><span>Cadastrar atleta</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
-  <div class="sh"><h3>Testes</h3><span>com a câmera do celular</span></div>
+  <div class="sh"><h3>Testes</h3><span>só com o celular</span></div>
   <div class="testes">
     <a class="tt g" href="#chao" style="--c:var(--c-chao)"><canvas data-fig="chao" aria-hidden="true"></canvas><span class="tx"><b>Salto vertical</b><span>A câmera no chão vê só as pernas · 3 saltos</span><em data-last="chao"></em></span><span class="vai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <a class="tt" href="#salto" style="--c:var(--c-salto)"><canvas data-fig="salto" aria-hidden="true"></canvas><span class="tx"><b>Salto e alcance</b><span>Corpo inteiro e braço erguido</span><em data-last="salto"></em></span></a>
     <a class="tt" href="#sprint" style="--c:var(--c-sprint)"><canvas data-fig="sprint" aria-hidden="true"></canvas><span class="tx"><b>Sprint</b><span>Câmera na linha de chegada</span><em data-last="sprint"></em></span></a>
-    <a class="tt" href="#intermitente" style="--c:var(--c-vv)"><canvas data-fig="vaivem" aria-hidden="true"></canvas><span class="tx"><b>Vai e vem e <span class="nw">Yo-Yo</span></b><span>Bipes, nível e VO₂máx</span><em data-last="leger ir1 ir2"></em></span></a>
+    <a class="tt" href="#cooper" style="--c:var(--c-vv)"><canvas data-fig="rua" aria-hidden="true"></canvas><span class="tx"><b>Teste de Cooper</b><span>12 minutos de corrida na rua, com GPS</span><em data-last="cooper"></em></span></a>
     <a class="tt" href="#medidas" style="--c:var(--c-med)"><canvas data-fig="medidas" aria-hidden="true"></canvas><span class="tx"><b>Altura e envergadura</b><span>Foto com referência</span><em data-last="medidas"></em></span></a>
   </div>
   <a class="palco tcard" href="#treino"><canvas data-fig="treino" aria-hidden="true"></canvas><span class="tx"><small>Treino individual</small><b id="tTile" class="metal">Meu treino</b><span id="tTileS">Feito em cima dos seus resultados</span><em id="tTileE"></em></span></a>
@@ -404,7 +405,7 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 28/12/2026 (43) · atualiza sozinho quando há internet</p>
+  <p class="note" id="ver">Versão 28/12/2026 (45) · atualiza sozinho quando há internet</p>
 </section>
 
 <!-- SALTO -->
@@ -527,6 +528,42 @@ body[data-tab] .toast{bottom:calc(92px + var(--sb))}
   </div>
 </section>
 
+<!-- COOPER (versão 44): 12 minutos de corrida medidos pelo GPS. Lógica em corrida.js -->
+<section id="cooper">
+  <div class="step"><i>1</i><b>Preparar</b></div>
+  <div class="card">
+    <p class="ath" id="kAth"></p>
+    <p class="lbl">Como medir</p>
+    <div class="seg" id="kMode"><button data-v="gps" aria-pressed="true">GPS, na rua</button><button data-v="pista">Pista, por voltas</button></div>
+    <p class="note" id="kSemGps" hidden>Este app instalado ainda não lê o GPS. Instale a versão 8 do Kinetra para Android ou use o modo Pista.</p>
+    <ol class="steps" id="kSteps" style="margin-top:10px"></ol>
+    <label class="kv1"><input type="checkbox" id="kVoz" checked>Voz com tempo, distância e ritmo a cada minuto</label>
+    <p class="note" style="margin-bottom:0">É um teste de esforço máximo. Quem tem doença do coração, pressão alta sem controle, dor no peito ou tontura precisa de liberação médica antes. Pare se sentir dor no peito, tontura ou falta de ar fora do normal.</p>
+  </div>
+  <div class="step"><i>2</i><b>Correr</b></div>
+  <div class="beep">
+    <div class="blbl" id="kLbl">GPS</div>
+    <div class="big" id="kBig">12:00</div>
+    <div class="st" id="kSt">Desligado</div>
+    <div class="row"><button class="go" id="kGo">Ligar GPS</button><button id="kOff" hidden>Desligar</button></div>
+    <div class="row" id="kAjusteRow"><button id="kAjuste" hidden>Abrir ajustes do celular</button></div>
+  </div>
+  <div class="step"><i>3</i><b>Resultado</b></div>
+  <div class="card" id="kGpsRes"><p class="note" style="margin:0">No fim dos 12 minutos o app salva a corrida e abre o resultado sozinho.</p></div>
+  <div class="card" id="kPista" hidden>
+    <div id="kForm"><div class="f3"><label class="f">Voltas completas<input type="number" id="kVol" inputmode="numeric" min="0"></label><label class="f">Metros a mais<input type="number" id="kMais" inputmode="decimal" min="0"></label><label class="f">Tamanho da volta (m)<input type="number" id="kTam" inputmode="decimal" value="400" min="1"></label></div>
+    <p id="kTot">—</p>
+    <div class="row"><button class="go" id="kSave" disabled>Salvar e ver o resultado</button></div></div>
+    <p class="note" style="margin-bottom:0">Sabe só a distância total? Deixe as voltas em branco e escreva tudo em Metros a mais.</p>
+  </div>
+  <button id="kDig" hidden style="width:100%">Já corri: digitar a distância</button>
+</section>
+<div id="kRun" hidden role="dialog" aria-label="Teste em andamento">
+  <div><div id="rTop"></div><div id="rBig">10</div><div id="rSub"></div></div>
+  <div><div id="rBars" aria-hidden="true"></div><div class="bst"><div><span id="rT">0:00</span><small>Tempo</small></div><div><span id="rR">—</span><small id="rL">Ritmo por km</small></div></div></div>
+  <div><button id="rVolta" hidden>+1 volta</button><button id="rStop"><span>Segure para encerrar</span></button><p id="rDica"></p></div>
+</div>
+
 <!-- MEDIDAS -->
 <section id="medidas">
   <div class="step"><i>1</i><b>Foto</b></div>
@@ -645,7 +682,7 @@ function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,dat
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto vertical',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
+const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto vertical',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',cooper:'Cooper',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
 const ABAS=['inicio','resultados','treino','atletas'],tela=()=>{const h=location.hash.slice(1).split('/')[0];return T[h]?h:'inicio'};// a rota pode ter um id: #resultado/<id>
 let volta='resultados',rotaAnt='';// volta: de onde veio quem abriu um resultado
 // título comprido encolhe até caber; em tela muito estreita quebra em duas linhas
@@ -1175,7 +1212,7 @@ function cJob(e,fps,W,H){const ch=Math.floor(H/CF),X0=Math.max(0,(e.x0-2)*CF),X1
   const r3=Math.round(.3*fps),ref=e.s0!=null?[Math.max(e.s0,e.s1-r3),e.s1]:[e.n0,Math.min(e.n1,e.n0+r3)],ref2=e.n0!=null?[e.n0,Math.min(e.n1,e.n0+r3)]:null;
   const fa=Math.max(e.i0,e.f0-r3),fb=Math.min(e.i1,e.f1+r3);
   return{e,X0,X1,Y0,Y1,cw:X1-X0,ch:Y1-Y0,ref,ref2,fa,fb,lo:Math.min(ref[0],fa),hi:Math.max(fb,ref2?ref2[1]:fb),F:[],T:[],idx:[],Rs:null,nRs:0,Rs2:null,nRs2:0,ap:Math.round((e.f0+e.f1)/2),apx:null}}
-// quadro do ponto mais alto (versão 43): guarda o quadro inteiro, pequeno, para a foto com a medida. img = canvas colorido; g = cinza (ao vivo)
+// quadro do ponto mais alto (versão 45): guarda o quadro inteiro, pequeno, para a foto com a medida. img = canvas colorido; g = cinza (ao vivo)
 function cGrab(img,W,H,g){const k=Math.min(1,560/W),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');
   if(img)x.drawImage(img,0,0,W,H,0,0,c.width,c.height);else{const t=document.createElement('canvas');t.width=W;t.height=H;const tx=t.getContext('2d'),d=tx.createImageData(W,H);
     for(let p=0,o=0;p<g.length;p++,o+=4){d.data[o]=d.data[o+1]=d.data[o+2]=g[p];d.data[o+3]=255}tx.putImageData(d,0,0);x.drawImage(t,0,0,c.width,c.height)}return{c,k}}
@@ -1198,7 +1235,7 @@ function cMeasure(j){const div=(R,n)=>{if(!R||!n)return null;for(let p=0;p<R.len
   const k0=Math.max(0,j.idx.indexOf(j.e.f0)),k1=j.idx.indexOf(j.e.f1);
   const r=SC.measure({F:j.F,ts:j.T,cw:j.cw,ch:j.ch,ycF:j.e.yc*CF+(CF>>1)-j.Y0,Rs:div(j.Rs,j.nRs),Rs2:div(j.Rs2,j.nRs2),k0,k1:k1<0?j.F.length-1:k1},{mode:'fit'});
   r.thumb=r.ok?cThumb(j,r):null;r.box=[j.X0,j.Y0,j.X1,j.Y1];if(r.ok){const p=r.pouso;r.dl=p?p.dl*100:null;r.pz=r.dl!=null&&r.dl>=POUSO_CM}r.apx=r.ok?cApex(j,r,r.h*100):null;j.apx=null;return r}
-/* pouso (versão 43): o detector mede o degrau da sola entre a subida e a descida (salto-chao.js). Com o pouso mais baixo que a decolagem
+/* pouso (versão 45): o detector mede o degrau da sola entre a subida e a descida (salto-chao.js). Com o pouso mais baixo que a decolagem
    (joelho dobrado ou calcanhar no chão), o tempo no ar cresce cerca de metade do degrau e o salto parece maior (Gonçalves et al., PeerJ 2024).
    A partir de POUSO_CM de degrau, o salto fica marcado: o app avisa e, havendo 3 saltos bons na série, a média usa só eles.
    Nos vídeos simulados: pouso igual à decolagem, degrau de −2 a +1 cm (nenhum marcado); joelho dobrado 4 cm, 4,4 e 5,6 cm (marcados).
@@ -1264,7 +1301,7 @@ function cShow(r){C.last=r;$('#cH').innerHTML=f1(r.h)+'<small>cm de salto pelo t
     +(r.thumb?`<details class="qd"><summary>Decolagem e pouso, quadro a quadro</summary><img src="${r.thumb}" alt="Decolagem e pouso"><p class="note">Em cima, a decolagem (último quadro no chão e primeiro no ar); embaixo, o pouso (último no ar e primeiro no chão). A linha vermelha é o chão.</p></details>`:'')}
 function cList(){const k=S.cur||'',ser=C.ser[cSk()]||0,AT=C.att.filter(a=>(a.aid||'')===k&&(a.tipo||'bi')===C.tipo),CUR=AT.filter(a=>(a.ser||0)===ser);$('#cAllRow').hidden=!AT.length;if(!AT.length){$('#cAtt').innerHTML=window.CAPA?CAPA.trio([]):'';return}
   $('#cAtt').innerHTML=(CUR.length&&window.CAPA?CAPA.trio(serie3(CUR.map(a=>a.h))):'')+`${CUR.length?(C.tipo==='bi'?cClass(CUR.map(a=>a.h),CUR):cUni()):SALVO3}<details><summary>Cada salto em detalhe</summary><table><tbody>${AT.map((a,i)=>`<tr><td>#${i+1}</td><td><b>${f1(a.h)} cm</b></td><td class="note">voo ${f1(a.tf*1000,0)} ms · ${f1(a.fps,0)} q/s${a.pz?' · pouso baixo':''}</td><td class="note">${a.saved?'salvo':(a.ser||0)!==ser?'não usado':''}</td></tr>`).join('')}</tbody></table></details>`}
-function cBons(A){const b=A.filter(a=>!a.pz);return b.length>=3?b:A}// pouso bom primeiro (versão 43)
+function cBons(A){const b=A.filter(a=>!a.pz);return b.length>=3?b:A}// pouso bom primeiro (versão 45)
 const cNotaPouso=A=>{const n=A.filter(a=>a.pz).length;return n?`<p class="nt">${n===1?'Um dos 3 saltos':n+' dos 3 saltos'} teve pouso baixo (joelho ou tornozelo dobrado): a média pode ter saído um pouco maior. Faça mais um caindo na ponta dos pés, com as pernas estendidas.</p>`:''};
 function cClass(hs,atts){C.res=null;atts=cBons(atts);hs=atts.map(a=>a.h);const a=curA(),age=a&&Math.floor(+a.idade),sx=a&&a.sexo,box=x=>`<div class="card" style="margin-top:10px">${x}</div>`;
   if(hs.length<3)return box(`<b>Protocolo: 3 saltos com as mãos no quadril.</b> <span class="note">Faltam ${3-hs.length}. O app tira a média e classifica.</span>`);
@@ -1504,7 +1541,7 @@ $('#aForm').onsubmit=e=>{e.preventDefault();const old=aEd&&S.athletes.find(a=>a.
 const escolhe=id=>{if(S.cur===id)return;S.cur=id;save();renderAth();athSync()};
 $('#aList').onclick=e=>{const sel=e.target.closest('[data-sel]');if(sel){escolhe(sel.dataset.sel);return}if(e.target.dataset.vr){escolhe(e.target.dataset.vr);location.hash='resultados';return}if(e.target.dataset.ed){aEdit(e.target.dataset.ed);scrollTo(0,0);return}
   const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';if(aEd===id)aEdit('');I.sel.delete(id);save();renderAth();athSync()};
-const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2'};
+const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2',cooper:'Teste de Cooper'};
 function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
   $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),chao=r=>r.test==='salto'&&(r.values||{}).metodo==='chão',r=S.results.filter(r=>r.aid===S.cur&&(ks.includes('chao')?chao(r):ks.includes(r.test)&&!chao(r))).at(-1);
     e.innerHTML=!r?'':window.RES&&RES.ultimo?RES.ultimo(r,a):esc(r.summary.replace(/\s*\(média de 3\)/,''))});
@@ -1515,7 +1552,7 @@ function renderHero(){const a=curA();$('#chAv').textContent=a?(a.nome.trim()[0]|
   $('#hMeta').textContent=a?[a.idade&&a.idade+' anos',a.sexo,a.est&&f1(+a.est,a.est%1?1:0)+' cm',a.massa&&f1(+a.massa,a.massa%1?1:0)+' kg'].filter(Boolean).join(' · '):'';
   if(window.RES&&RES.inicio)RES.inicio();else{$('#oiH').textContent=a?'Olá, '+a.nome:'Olá';$('#hCta').hidden=!!a}figuras()}
 /* atletas em movimento nos cartazes dos testes (figuras.js); a altura do salto é a do último resultado */
-const CORES={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vaivem:'#2fd6a0',medidas:'#b39bff',treino:'#0d0d0e'};
+const CORES={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vaivem:'#2fd6a0',rua:'#2fd6a0',medidas:'#b39bff',treino:'#0d0d0e'};
 function figuras(){if(!window.FIG)return;const u=(f,k)=>{const r=S.results.filter(r=>r.aid===S.cur&&r.test==='salto'&&f(r.values||{})&&+(r.values||{})[k]>0).at(-1);return r?+r.values[k]:0};
   const V={salto:u(v=>v.metodo!=='chão','media_cm'),chao:u(v=>v.metodo==='chão','media_cm')};
   $$('canvas[data-fig]').forEach((c,i)=>{const k=c.dataset.fig,g=c.closest('.tt.g'),o={c:CORES[k],v:V[k]||0,rot:false,pe:g?16:k==='treino'?20:10,laco:c.hasAttribute('data-laco'),atraso:Math.min(i,4)*.35,...(k==='treino'?{escuro:true,fx:.8,topo:18}:{})};if(c._fg)c._fg.muda(o);else c._fg=FIG.vivo(c,k,o)})}

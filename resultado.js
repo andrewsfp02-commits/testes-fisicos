@@ -35,12 +35,14 @@ const BOLT=[[0,0],[10,1.89],[20,2.88],[30,3.78],[40,4.64],[50,5.47],[60,6.29],[7
 const OMS={M:{6:[110.8,116.0,121.1],7:[116.3,121.7,127.2],8:[121.4,127.3,133.1],9:[126.3,132.6,138.8],10:[131.2,137.8,144.4],11:[136.1,143.1,150.1],12:[141.7,149.1,156.4],13:[148.3,156.0,163.7],14:[155.2,163.2,171.2],15:[160.9,169.0,177.0],16:[164.8,172.9,181.0],17:[167.2,175.2,183.1],18:[168.4,176.1,183.9],19:[169.0,176.5,184.1]},
   F:{6:[109.8,115.1,120.4],7:[115.1,120.8,126.5],8:[120.5,126.6,132.6],9:[126.2,132.5,138.8],10:[132.0,138.6,145.3],11:[138.1,145.0,151.9],12:[144.1,151.2,158.3],13:[149.2,156.4,163.6],14:[152.6,159.8,167.0],15:[154.5,161.7,168.8],16:[155.5,162.5,169.6],17:[155.9,162.9,169.8],18:[156.2,163.1,169.9],19:[156.4,163.2,169.9]}};
 // ganho médio com treino: [baixo, médio, alto]; f = fração do valor, s = soma. Fora das idades estudadas (12 a 45 anos) não há projeção
-const GANHO={ad:{sa:{f:[.042,.075,.108],fonte:'Markovic, 2007',que:'treino de saltos'},cmj:{f:[.07,.087,.104],fonte:'Markovic, 2007',que:'treino de saltos'},sprint:{f:[-.032,-.032,-.032],fonte:'Rumpf et al., 2016',que:'treino de sprint'},vo2:{s:[4.3,5.2,6.7],fonte:'Milanovic et al., 2015',que:'treino de corrida'}},
-  jo:{sa:{s:[2,2.6,3.3],fonte:'Chen et al., 2023',que:'treino de saltos'},cmj:{s:[2,2.6,3.3],fonte:'Chen et al., 2023',que:'treino de saltos'},sprint:{f:[-.032,-.032,-.032],fonte:'Rumpf et al., 2016',que:'treino de sprint'},vo2:{s:[1.8,2.6,3.3],fonte:'Costigan et al., 2015',que:'treino intervalado'}}};
+const GANHO={ad:{sa:{f:[.042,.075,.108],fonte:'Markovic, 2007',que:'treino de saltos'},cmj:{f:[.07,.087,.104],fonte:'Markovic, 2007',que:'treino de saltos'},sprint:{f:[-.032,-.032,-.032],fonte:'Rumpf et al., 2016',que:'treino de sprint'},vo2:{s:[4.3,5.2,6.7],fonte:'Milanovic et al., 2015',que:'treino de corrida'},coo:{s:[4.3,5.2,6.7].map(v=>v/.022351),fonte:'Milanovic et al., 2015',que:'treino de corrida'}},
+  jo:{sa:{s:[2,2.6,3.3],fonte:'Chen et al., 2023',que:'treino de saltos'},cmj:{s:[2,2.6,3.3],fonte:'Chen et al., 2023',que:'treino de saltos'},sprint:{f:[-.032,-.032,-.032],fonte:'Rumpf et al., 2016',que:'treino de sprint'},vo2:{s:[1.8,2.6,3.3],fonte:'Costigan et al., 2015',que:'treino intervalado'},coo:{s:[1.8,2.6,3.3].map(v=>v/.022351),fonte:'Costigan et al., 2015',que:'treino intervalado'}}};
 const MARCOS={M:[[210,'porta comum','da porta'],[243,'rede de vôlei','da rede de vôlei'],[305,'aro de basquete','do aro de basquete']],F:[[210,'porta comum','da porta'],[224,'rede de vôlei','da rede de vôlei'],[305,'aro de basquete','do aro de basquete']]};
 const SEMANAS=8;
 
 /* ================= 2. CONTAS ================= */
+/* teste de Cooper: a conta é uma reta, então a tabela de VO2máx vira tabela de metros sem mudar a posição de ninguém */
+const mCoo=v=>(v+11.288)/.022351,mil=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.');
 const f1=(x,d=1)=>Number.isFinite(+x)?(+x).toFixed(d).replace('.',','):'—',lim=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,u)=>a+(b-a)*u;
 const Phi=z=>{const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t)*Math.exp(-z*z/2);return z>=0?(1+y)/2:(1-y)/2};
 const zP=p=>{let a=-4,b=4;for(let i=0;i<50;i++){const m=(a+b)/2;Phi(m)<p/100?a=m:b=m}return(a+b)/2};// z de um percentil
@@ -55,8 +57,8 @@ function leGrupo(g){const m=/^(homens|meninos|mulheres|meninas), (\d+)(?: a (\d+
 const tipoDe=r=>{const v=r.values||{};
   if(r.test==='salto'){if(v.tipo==='uma perna'||+v.direita_cm>0&&+v.esquerda_cm>0)return'uni';
     if(!(+v.media_cm>0))return'solto';return/alcance/.test(v.medida||'')||/Arkinstall|Davis|Beashel/.test(v.norma||'')?'sa':'cmj'}
-  return{sprint:'sprint',leger:'vo2',ir1:'vo2',ir2:'vo2',medidas:'med'}[r.test]||'solto'};
-const COR={sa:'salto',solto:'salto',cmj:'chao',uni:'chao',sprint:'sprint',vo2:'vv',med:'med'};
+  return{sprint:'sprint',leger:'vo2',ir1:'vo2',ir2:'vo2',cooper:'coo',medidas:'med'}[r.test]||'solto'};
+const COR={sa:'salto',solto:'salto',cmj:'chao',uni:'chao',sprint:'sprint',vo2:'vv',coo:'vv',med:'med'};
 const noChao=r=>(r.values||{}).metodo==='chão';
 
 /* Onde o resultado fica na tabela. Devolve null quando não há tabela para a idade, o sexo ou a distância.
@@ -68,10 +70,10 @@ function posicao(r,a){const v=r.values||{},t=tipoDe(r),K=root.KN&&root.KN.NORM,g
   if(t==='sa'&&K){const S=K.SARGENT.find(q=>id>=q[0]&&id<=q[1]);if(!S)return null;return porFaixa(Math.round(+v.media_cm),(sx==='M'?S[3]:S[4]).map(Math.ceil),{fonte:S[2],grupo:quem(sx,S[0],S[1],g&&g.pal),un:'cm',casas:0})}
   if(t==='cmj'&&K){const R=K.CMJ_REF.find(q=>id>=q[0]&&id<=q[1]);if(!R)return null;const mu=sx==='M'?R[2]:R[4],sd=sx==='M'?R[3]:R[5];
     return{...porPct(Math.round(+v.media_cm*10)/10,[mu-sd,mu+sd],[-1,1],{fonte:'Koivunen et al., 2026',grupo:quem(sx,R[0],R[1],g&&g.pal),un:'cm',casas:1}),mu,sd}}
-  if(t==='vo2'){const x=+v.vo2max;if(!(x>0))return null;let X,P,lo,hi,fonte;
+  if(t==='vo2'||t==='coo'){const coo=t==='coo',x=coo?+v.distancia_m:+v.vo2max;if(!(x>0))return null;let X,P,lo,hi,fonte;
     if(id<18){const L=TOMK[sx][Math.max(9,id)];if(!L||id<8)return null;X=L;P=TOMK.P;lo=hi=Math.max(9,id);fonte='Tomkinson et al., 2017'}
     else{const L=FRIEND[sx].find(q=>id<=q[1])||FRIEND[sx].at(-1);X=L.slice(2);P=FRIEND.P;lo=L[0];hi=L[1];fonte='Kaminsky et al., 2015'}
-    return porPct(x,X,P.map(zP),{fonte,grupo:quem(sx,lo,hi),un:'ml/kg/min',casas:1})}
+    return porPct(x,coo?X.map(mCoo):X,P.map(zP),{fonte,grupo:quem(sx,lo,hi),un:coo?'m':'ml/kg/min',casas:coo?0:1})}
   if(t==='sprint'){const d=+v.distancia_m,x=+v.tempo_s-BIPE;if(!(x>0))return null;
     if(id>=6&&id<=17&&Math.abs(d-20)<.5){const L=PROESP[sx][id],Z=PROESP.P.map(zP),z=reta([...L].reverse().map(q=>-q).sort((p,q)=>p-q),[...Z].sort((p,q)=>p-q),-x),i=[...L].reverse().filter(c=>x<=c).length;
       return{fonte:'PROESP-Br, Gaya et al., 2021',grupo:quem(sx,id,id),un:'s',casas:2,inv:true,x,z,pct:lim(Math.round(Phi(z)*100),1,99),nota:lim(Math.round(Phi(z)*100),1,99),i,n:CLP,cortes:[...L].reverse(),corr:BIPE,meio:-reta([...Z].sort((p,q)=>p-q),[...L].reverse().map(q=>-q).sort((p,q)=>p-q),0)}}
@@ -90,31 +92,32 @@ function ler(r,a){const v=r.values||{},t=tipoDe(r),p=posicao(r,a),o={r,a,t,v,p,c
     Object.assign(o,{nome:'Salto em uma perna',x:as,txt:f1(as),un:'% de diferença',D,E,as,cv,real,i:iUni(as),nivel:'Diferença '+NIVU[iUni(as)].toLowerCase(),nota:notaUni(as),fraca:D===E?'':D>E?'esquerda':'direita',rota:'chao'})}
   else if(t==='sprint')Object.assign(o,{nome:'Sprint'+(+v.distancia_m>0?` de ${f1(v.distancia_m,+v.distancia_m%1?1:0)} m`:''),x:+v.tempo_s,txt:+v.tempo_s>0?f1(v.tempo_s,2):'—',un:'s',d:+v.distancia_m,kmh:+v.tempo_s>0&&+v.distancia_m>0?v.distancia_m/v.tempo_s*3.6:NaN,nivel:p?p.n[p.i]:'',nota:p&&p.nota,rota:'sprint'});
   else if(t==='vo2')Object.assign(o,{nome:{leger:'Vai e vem de 20 m',ir1:'Yo-Yo nível 1',ir2:'Yo-Yo nível 2'}[r.test],x:+v.vo2max,txt:+v.vo2max>0?f1(v.vo2max):'—',un:'ml/kg/min',est:/^\d+\.\d+$/.test(v.nivel||'')?v.nivel.split('.').map(Number):null,dist:+v.distancia_m||0,nivel:p?p.n[p.i]:'',nota:p&&p.nota,rota:'intermitente'});
+  else if(t==='coo'){const m=+v.distancia_m||0;Object.assign(o,{nome:'Teste de Cooper',x:m,txt:m>0?mil(m):'—',un:'m',dist:m,vo2:+v.vo2max||0,nivel:p?p.n[p.i]:'',nota:p&&p.nota,rota:'cooper'})}
   else if(t==='med'){const h=+v.altura_cm,e=+v.envergadura_cm,al=+v.alcance_em_pe_cm||+v.alcance_cm;Object.assign(o,{nome:h&&e?'Altura e envergadura':h?'Altura':e?'Envergadura':'Alcance em pé',h,e,al,x:h||e||al,txt:f1(h||e||al,h||e?1:0),un:'cm',nivel:'',rota:'medidas'})}
   else{const s=+v.salto_alcance_cm||+v.salto_cm||+v.altura_cm||+v.voo_cm||0;/* altura_cm: altura do salto nas primeiras versões */Object.assign(o,{nome:'Um salto',x:s,txt:s?f1(s,+v.salto_alcance_cm?0:1):'—',un:'cm',nivel:'',rota:'salto'})}
   o.dia=/^\d{4}-\d\d-\d\d/.test(r.date)?r.date.slice(8,10)+'/'+r.date.slice(5,7):'';return o}
 /* resultados que dá para comparar com este: mesma medida, mesma distância, mesmo protocolo */
 const chave=r=>{const v=r.values||{},t=tipoDe(r);return[r.test,t,t==='cmj'?noChao(r):'',t==='sprint'?Math.round(+v.distancia_m||0):''].join('|')};
-const tem=r=>{const v=r.values||{},t=tipoDe(r);return t==='sprint'?+v.tempo_s>0:t==='vo2'?+v.vo2max>0:t!=='solto'};// parou antes do primeiro nível: sem número para comparar
+const tem=r=>{const v=r.values||{},t=tipoDe(r);return t==='sprint'?+v.tempo_s>0:t==='vo2'?+v.vo2max>0:t==='coo'?+v.distancia_m>0:t!=='solto'};// parou antes do primeiro nível: sem número para comparar
 const serie=(r,L)=>{const k=chave(r);return L.filter(q=>q.aid===r.aid&&chave(q)===k&&tem(q))};
 
 /* as quatro qualidades do atleta, com a medida mais recente de cada uma */
-const QUAL=[['pot','Potência','salto','chao'],['vel','Velocidade','sprint','sprint'],['res','Resistência','vv','intermitente'],['equ','Equilíbrio','chao','chao']];
+const QUAL=[['pot','Potência','salto','chao'],['vel','Velocidade','sprint','sprint'],['res','Resistência','vv','cooper'],['equ','Equilíbrio','chao','chao']];
 function qualidades(a,L){const R=L.filter(r=>r.aid===a.id).map(r=>ler(r,a)),ult=f=>{const Q=R.filter(f);return Q.filter(o=>o.nota>0).at(-1)||Q.at(-1)||null};
-  const m={pot:ult(o=>o.t==='sa'||o.t==='cmj'),vel:ult(o=>o.t==='sprint'&&o.x>0),res:ult(o=>o.t==='vo2'&&o.x>0),equ:ult(o=>o.t==='uni')};
+  const m={pot:ult(o=>o.t==='sa'||o.t==='cmj'),vel:ult(o=>o.t==='sprint'&&o.x>0),res:ult(o=>(o.t==='vo2'||o.t==='coo')&&o.x>0),equ:ult(o=>o.t==='uni')};
   const Q=QUAL.map(([k,nome,cor,rota])=>({k,nome,cor,rota,o:m[k],nota:m[k]&&m[k].nota||null})),C=Q.filter(q=>q.nota),geral=C.length>1?Math.round(C.reduce((s,q)=>s+q.nota,0)/C.length):null;
   const ord=[...C].sort((x,y)=>y.nota-x.nota),dif=ord.length>1&&ord[0].nota-ord.at(-1).nota>=8;
   return{Q,geral,n:C.length,forte:dif?ord[0]:null,fraca:dif?ord.at(-1):null,falta:Q.filter(q=>!q.o)}}
 
 /* meta: a próxima faixa e o que o treino costuma render em 8 semanas, nos estudos */
-function meta(o){if(o.t==='uni')return{sem:true,inv:true,c:1,un:'%',prox:null};const id=idadeDe(o.a),g=(id>=12&&id<18?GANHO.jo:id<=45?GANHO.ad:{})[o.t]||(GANHO.ad[o.t]?{f:[0,0,0]}:null),p=o.p,sem=!g||!g.fonte||id<12;if(!g||!(o.x>0))return null;const inv=o.t==='sprint',c=o.t==='sa'?0:o.t==='sprint'?2:1,val=k=>g.f?o.x*(1+g.f[k]):o.x+g.s[k];
+function meta(o){if(o.t==='uni')return{sem:true,inv:true,c:1,un:'%',prox:null};const id=idadeDe(o.a),g=(id>=12&&id<18?GANHO.jo:id<=45?GANHO.ad:{})[o.t]||(GANHO.ad[o.t]?{f:[0,0,0]}:null),p=o.p,sem=!g||!g.fonte||id<12;if(!g||!(o.x>0))return null;const inv=o.t==='sprint',c=o.t==='sa'||o.t==='coo'?0:o.t==='sprint'?2:1,val=k=>g.f?o.x*(1+g.f[k]):o.x+g.s[k];
   const M={g,c,sem,lo:val(0),med:val(1),hi:val(2),inv,un:o.un,prox:null};
-  if(p&&p.i<4){const alvo=p.cortes[p.i]+(p.corr||0),falta=inv?o.x-alvo:alvo-o.x;M.prox={nome:p.n[p.i+1],v:alvo,falta:Math.max(inv?.01:o.t==='sa'?1:.1,falta),alcanca:inv?val(2)<=alvo:val(2)>=alvo}}return M}
+  if(p&&p.i<4){const alvo=p.cortes[p.i]+(p.corr||0),falta=inv?o.x-alvo:alvo-o.x;M.prox={nome:p.n[p.i+1],v:alvo,falta:Math.max(inv?.01:o.t==='sa'||o.t==='coo'?1:.1,falta),alcanca:inv?val(2)<=alvo:val(2)>=alvo}}return M}
 const soma=(d,n)=>{const x=new Date(d.slice(0,10)+'T12:00');x.setDate(x.getDate()+n);return isNaN(x)?null:x};
 
 /* resultado em duas partes curtas (número e unidade) e a próxima meta em poucas palavras */
 const curto=o=>o.t==='med'?[o.h&&o.e?f1(o.h,0)+' × '+f1(o.e,0):o.txt,'cm']:o.t==='uni'?[o.txt,'%']:o.t==='vo2'&&o.est?[o.v.nivel,'nível']:[o.txt,o.txt==='—'?'':o.un];
-function alvo(o){if(o.t==='uni')return o.i>0?`até ${f1([3.3,8.7,14.9][o.i-1])}%`:'';const M=meta(o);return M&&M.prox?`${o.t==='vo2'?'VO₂máx ':''}${f1(M.prox.v,o.t==='sa'?0:o.t==='sprint'?2:1)}${o.t==='vo2'?'':' '+o.un}`:''}
+function alvo(o){if(o.t==='uni')return o.i>0?`até ${f1([3.3,8.7,14.9][o.i-1])}%`:'';const M=meta(o);return M&&M.prox?`${o.t==='vo2'?'VO₂máx ':''}${o.t==='coo'?mil(Math.ceil(M.prox.v)):f1(M.prox.v,o.t==='sa'?0:o.t==='sprint'?2:1)}${o.t==='vo2'?'':' '+o.un}`:''}
 
 /* o que um treino para este atleta deve trabalhar (prévia; quem decide é o personal) */
 function focos(o,q,a){const id=idadeDe(a),F=[],poe=(k,t,d,cor)=>{if(!F.some(x=>x.k===k))F.push({k,t,d,cor})},P=k=>q.Q.find(x=>x.k===k),uni=P('equ').o;
@@ -123,10 +126,10 @@ function focos(o,q,a){const id=idadeDe(a),F=[],poe=(k,t,d,cor)=>{if(!F.some(x=>x
     if(!n||n<60)poe('base','Força de pernas','Agachamento, levantamento terra e panturrilha, com a carga subindo aos poucos.','salto');
     poe('pot',vet?'Potência sem impacto':'Saltos no máximo',vet?'Subidas rápidas no caixote e saltos baixos, com mais descanso.':'Poucos saltos por série, todos com esforço total e descanso completo.','salto')};
   const vel=()=>poe('vel','Arrancada','Tiros de 10 a 30 m com descanso completo e força para empurrar o chão para trás.','sprint');
-  const res=()=>{const e=P('res').o,V=e&&e.est?(e.r.test==='leger'?8+.5*e.est[0]:VYY(e.r.test,e.est[0])):0;poe('hiit','Tiros longos',V?`Intervalos de 3 a 4 min perto de ${f1(Math.round(V*.9*2)/2)} km/h, com trote no meio.`:'Intervalos de 3 a 4 min em ritmo forte, com trote no meio.','vv');poe('cont','Corrida leve','Ritmo de conversa, para montar a base do fôlego.','vv')};
+  const res=()=>{const e=o&&(o.t==='vo2'||o.t==='coo')?o:P('res').o,V=e&&e.est?(e.r.test==='leger'?8+.5*e.est[0]:VYY(e.r.test,e.est[0])):e&&e.t==='coo'?e.dist/200/.9:0;poe('hiit','Tiros longos',V?`Intervalos de 3 a 4 min perto de ${f1(Math.round(V*.9*2)/2)} km/h, com trote no meio.`:'Intervalos de 3 a 4 min em ritmo forte, com trote no meio.','vv');poe('cont','Corrida leve','Ritmo de conversa, para montar a base do fôlego.','vv')};
   const lado=()=>{if(perna)poe('uni',`Perna ${uni.fraca} primeiro`,`Exercícios em uma perna começando pela ${uni.fraca}, com 1 série a mais nela.`,'chao')};
   // primeiro o que este teste mede; depois a perna mais fraca e a qualidade com a menor nota
-  if(o){if(o.t==='sprint')vel();else if(o.t==='vo2')res();else if(o.t==='uni')lado();else if(o.t!=='med')pot()}
+  if(o){if(o.t==='sprint')vel();else if(o.t==='vo2'||o.t==='coo')res();else if(o.t==='uni')lado();else if(o.t!=='med')pot()}
   if(!o&&q.fraca)({pot,vel,res,equ:lado})[q.fraca.k]();lado();
   if(q.fraca)({pot,vel,res,equ:lado})[q.fraca.k]();
   if(F.length<3)pot();if(F.length<3)vel();if(F.length<3)res();return F.slice(0,3)}
@@ -167,7 +170,7 @@ function ultimo(r,a){const o=ler(r,a);if(o.t==='med')return o.e&&o.h?`<b>${f1(o.
   return o.txt==='—'?'':`<b>${o.txt} ${o.un}</b>${esc(o.nivel.replace(' (acima da média)',''))}`}
 
 /* ---------- tela inicial ---------- */
-const PROX={pot:['chao','Fazer o teste de salto'],vel:['sprint','Fazer o teste de sprint'],res:['intermitente','Fazer o vai e vem'],equ:['chao','Medir uma perna de cada vez']};
+const PROX={pot:['chao','Fazer o teste de salto'],vel:['sprint','Fazer o teste de sprint'],res:['cooper','Fazer o teste de Cooper'],equ:['chao','Medir uma perna de cada vez']};
 function inicio(){const a=cur(),h=new Date().getHours(),ola=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite',pe=S().papel==='personal',nome=pe?PERSONAL():prim(a);
   $('#oiH').textContent=nome?ola+', ':ola;$('#hName').textContent=nome;
   const q=a?qualidades(a,S().results):{Q:QUAL.map(([k,n,cor,rota])=>({k,nome:n,cor,rota,o:null,nota:null})),geral:null,n:0,falta:[]},med=q.Q.filter(x=>x.o).length,semCad=a&&(!idadeDe(a)||!a.sexo);
@@ -254,27 +257,35 @@ function cenaVV(o,ant){const F=FG(),T=o.r.test,L=LV[T],[l,s]=o.est||[L[0],0],k=M
     if(v>0){marca(km,'média da idade: nível '+L[km]);if(ka>=0&&ka!==km)marca(ka,`${ant.dia}: ${ant.v.nivel}`)}
     const xx=ate*lw,yy=top(ic),yb=ic&&ic===Math.floor(ate)?F.mix(top(ic-1),yy,F.lim((ate-ic)/.25,0,1)):yy;F.atleta(g,F.mapa(S,Math.max(S*.22,xx-S*.05),yb),F.corre(xx/(S*1.2)+.1,8),0,.01,F.estilo(p.c))}}}
 
+/* teste de Cooper: a rua inteira na largura do desenho; o atleta corre até a distância que fez e as referências ficam marcadas */
+function cenaCOO(o,ant){const F=FG(),me=o.p&&o.p.meio>0?o.p.meio:0,mx=Math.max(o.x,me,ant?ant.x:0)*1.1,D=2.4;return{dur:D+4.2,fim:D+4.2,des(g,w,h,t,p){const y0=h-26,S=Math.min(h*.31,122),X=m=>18+(w-34)*m/mx,u=F.suave(F.lim(t/D,0,1)),m=o.x*u,x=X(m),v=F.entra(t,D,.4);
+    const fila=(L,c)=>{g.fillStyle=F.tinta(p.c,INK,c);for(const[a,l,k]of L)g.fillRect(a*w,y0-k*h,l*w,k*h)};fila([[.02,.1,.2],[.15,.07,.29],[.25,.13,.16],[.42,.08,.25],[.53,.14,.18],[.7,.07,.31],[.8,.17,.21]],.06);fila([[0,.07,.1],[.1,.12,.14],[.3,.09,.09],[.47,.1,.13],[.64,.13,.1],[.85,.1,.14]],.12);
+    F.chao(g,w,y0);g.fillStyle=INK;g.fillRect(0,y0,w,h-y0);g.fillStyle=F.tinta(INK,p.c,.9);g.fillRect(0,y0+2,Math.max(0,x),4);
+    for(let k=500;k<mx;k+=500){g.fillStyle=LUZ;g.fillRect(X(k)-1,y0+2,2,6);if(k%1000===0)txt(g,k/1000+' km',X(k),h-5,11.5,'center',LUZ)}
+    const pose=m=>F.corre(m/(o.x/9)+.1,9),px=q=>Math.max(S*.24,q);for(let i=4;i>0;i--){const q=m-i*mx*.035;if(q>0&&u<1)F.atleta(g,F.mapa(S,px(X(q)),y0),pose(q),0,.012,F.eco(p.c,.08+.06*(5-i)))}F.atleta(g,F.mapa(S,px(x),y0),pose(m),0,.012,F.estilo(p.c));
+    if(v>0){g.globalAlpha=v;const R=[];if(me)R.push([me,'média '+mil(me)+' m']);if(ant)R.push([ant.x,ant.dia+': '+ant.txt+' m']);R.sort((a,b)=>a[0]-b[0]).forEach(([k,s],i)=>{const y=y0-S*1.12-i*19;traco(g,X(k),y0,X(k),y+4,LUZ,2,[5,4]);const f=X(k)>w*.5;txt(g,s,X(k)+(f?5:-5),y,12.5,f?'right':'left')});g.globalAlpha=1}}}}
+
 /* altura e envergadura na proporção real, dentro do quadrado do lado da altura */
 function cenaMED(o){const F=FG(),R=o.h&&o.e?o.e/o.h:1,Q=Math.max(1,R);return{dur:6,fim:6,des(g,w,h,t,p){const S=Math.min(h*.54,(w-104)/Q),x=w-18-S*Q/2,u=F.entra(t,.1,1.1),m=F.mapa(S,x,h),bra=(R-.232)/.796,ab=F.mix(12,90,u),v=F.entra(t,1.1,.5);
     if(o.h){g.globalAlpha=v;g.strokeStyle=LUZ;g.lineWidth=2;g.setLineDash([5,5]);g.strokeRect(x-S/2,h-S,S,S);g.setLineDash([]);g.globalAlpha=1}
     for(const a of[14,38,64])if(ab>a)F.frente(g,m,0,0,a,{cor:F.tinta(p.c,INK,.13),bra});F.frente(g,m,0,0,ab,{cor:INK,pano:LUZ,pontos:LUZ,bra});
     if(v>0){g.globalAlpha=v;const ye=h-S-14,xa=x-S*Q/2-14;if(o.e){F.cota(g,F.mix(x,x-S*R/2,v),ye,F.mix(x,x+S*R/2,v),ye,INK,2.5,6);txt(g,f1(o.e,0)+' cm',x,ye-10,16,'center',INK,800)}
       if(o.h){F.cota(g,xa,h-1.5,xa,F.mix(h,h-S,v),INK,2.5,6);txt(g,f1(o.h,0),xa-10,h-S/2,16,'right',INK,800);txt(g,'cm',xa-10,h-S/2+15,12,'right')}g.globalAlpha=1}}}}
-const cena=(o,ant)=>!FG()?null:o.t==='sa'?cenaSA(o):o.t==='cmj'?cenaCMJ(o,ant):o.t==='uni'?cenaUNI(o):o.t==='sprint'&&o.x>0&&o.d>0?cenaSPR(o,ant):o.t==='vo2'?cenaVV(o,ant):o.t==='med'?cenaMED(o):{...FIG.CENA.salto,des:(g,w,h,t,p)=>FIG.CENA.salto.des(g,w,h,t,{...p,pe:0,topo:h*.34,v:o.x,rot:false})};
+const cena=(o,ant)=>!FG()?null:o.t==='sa'?cenaSA(o):o.t==='cmj'?cenaCMJ(o,ant):o.t==='uni'?cenaUNI(o):o.t==='sprint'&&o.x>0&&o.d>0?cenaSPR(o,ant):o.t==='vo2'?cenaVV(o,ant):o.t==='coo'?cenaCOO(o,ant):o.t==='med'?cenaMED(o):{...FIG.CENA.salto,des:(g,w,h,t,p)=>FIG.CENA.salto.des(g,w,h,t,{...p,pe:0,topo:h*.34,v:o.x,rot:false})};
 
 /* ---------- textos do resultado ---------- */
-const DE=g=>(/^(mulheres|meninas)/.test(g)?'das ':'dos ')+g,falta=(v,s)=>(v<2?'Falta ':'Faltam ')+s,cx=s=>s?s[0].toUpperCase()+s.slice(1):s,mil=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.');
+const DE=g=>(/^(mulheres|meninas)/.test(g)?'das ':'dos ')+g,falta=(v,s)=>(v<2?'Falta ':'Faltam ')+s,cx=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const nb=s=>String(s).replace(/(\d) (cm|m|s|km\/h|ml|anos|%)(?![\wà-ú])/g,'$1\u00a0$2'),lista=t=>String(t).split(' / ').join(', ').replace(/, ([^,]*)$/,' e $1');
-const fmt=(o,x)=>f1(x,o.t==='sa'?0:o.t==='sprint'?2:1),UN={'ml/kg/min':'ml/kg/min',s:'s',cm:'cm'};
+const fmt=(o,x)=>o.t==='coo'?mil(x):f1(x,o.t==='sa'?0:o.t==='sprint'?2:1),UN={'ml/kg/min':'ml/kg/min',s:'s',cm:'cm'};
 /* quem é o sujeito das frases: "você" no celular do aluno, o primeiro nome no do personal */
 function voz(o){const n=perso()?prim(o.a):'';return{V:n||'Você',v:n||'você',seu:(x,f)=>n?`${f?'a':'o'} ${x} de ${n}`:`${f?'sua':'seu'} ${x}`}}
 /* limites de cada faixa como o app mostra (no sprint, com o tempo do bipe até a saída já somado), da pior para a melhor */
-function faixas(p){const d=p.casas,e=Math.pow(10,-d),C=p.cortes.map(c=>c+(p.corr||0)),F=x=>f1(x,d);
+function faixas(p){const d=p.casas,e=Math.pow(10,-d),C=p.cortes.map(c=>c+(p.corr||0)),F=x=>p.un==='m'?mil(x):f1(x,d);
   if(p.inv){const L=C.map(x=>Math.floor(x/e+1e-6)*e);return['mais de '+F(L[0]),...[1,2,3].map(i=>`${F(L[i]+e)} a ${F(L[i-1])}`),'até '+F(L[3])]}
   const L=C.map(x=>Math.ceil(x/e-1e-6)*e);return['menos de '+F(L[0]),...[1,2,3].map(i=>`${F(L[i-1])} a ${F(L[i]-e)}`),F(L[3])+' ou mais']}
 /* lugar dentro da própria faixa, de 0 (começo) a 1 (fim) */
 function dentro(p){const C=p.cortes,k=p.inv?-1:1,E=[C[0]-(C[1]-C[0]),...C,C[3]+(C[3]-C[2])].map(c=>c*k);return lim((p.x*k-E[p.i])/(E[p.i+1]-E[p.i]),.04,.96)}
-const NOME={sa:['salta mais que','salto'],cmj:['salta mais que','salto'],vo2:['tem mais fôlego que','fôlego'],sprint:['corre mais rápido que','tiro']};
+const NOME={sa:['salta mais que','salto'],cmj:['salta mais que','salto'],vo2:['tem mais fôlego que','fôlego'],coo:['tem mais fôlego que','fôlego'],sprint:['corre mais rápido que','tiro']};
 /* a frase grande do cartaz e a linha de apoio */
 function frase(o){const{V,v,seu}=voz(o),p=o.p,M=meta(o);
   if(o.t==='uni'){const d=Math.abs(o.D-o.E),f=o.fraca==='esquerda'?'direita':'esquerda';return!o.fraca?[`${cx(seu('salto',0))} é igual nas duas pernas.`,'Continue medindo as duas a cada 8 semanas.']
@@ -287,7 +298,7 @@ function frase(o){const{V,v,seu}=voz(o),p=o.p,M=meta(o);
     return o.t==='sprint'?[`${V} fez uma média de ${f1(o.kmh)} km/h.`,`Não há tabela publicada para ${f1(o.d,o.d%1?1:0)} m nesta idade. Com ${id<18?20:30} m, o app classifica.`]:['Resultado salvo no histórico.','Não há tabela publicada para esta idade. Compare com os seus próprios resultados.']}
   const[mais,nome]=NOME[o.t],g=DE(p.grupo),prox=M&&M.prox,pr=prox?`${falta(prox.falta,fmt(o,prox.falta))} ${p.un} para o próximo nível: ${prox.nome.replace(' (acima da média)','')}.`:'É a faixa mais alta da tabela.';
   const med=p.pct?p.meio:p.cortes[1],fm=Math.abs(p.x-med),sub=p.pct?p.pct<36:p.i<2;
-  if(sub)return[`${falta(fm,fmt(o,Math.max(fm,o.t==='sprint'?.01:o.t==='sa'?1:.1)))} ${p.un} para ${v} chegar à média ${g}.`,prox&&prox.v!==med+(p.corr||0)&&p.i===0?pr:'É a primeira meta. Dá para treinar isso.'];
+  if(sub)return[`${falta(fm,fmt(o,Math.max(fm,o.t==='sprint'?.01:o.t==='sa'||o.t==='coo'?1:.1)))} ${p.un} para ${v} chegar à média ${g}.`,prox&&prox.v!==med+(p.corr||0)&&p.i===0?pr:'É a primeira meta. Dá para treinar isso.'];
   if(p.pct)return[`${V} ${mais} ${p.pct}% ${g}.`,pr];
   if(p.i===4)return[`${cx(seu(nome,0))} está na melhor faixa ${g}.`,pr];
   return[`${falta(prox.falta,fmt(o,prox.falta))} ${p.un} para ${v} chegar ao nível ${prox.nome.replace(' (acima da média)','')}.`,`Hoje ${seu(nome,0)} está ${p.i===3?'acima da':'na'} média ${g}.`]}
@@ -309,6 +320,10 @@ function achados(o){const v=o.v,a=o.a||{},id=idadeDe(a),{V}=voz(o),A=[],ad=(n,u,
   if(o.t==='vo2'){const k=o.r.test==='leger'?20:40,vel=o.est?(k===20?8+.5*o.est[0]:VYY(o.r.test,o.est[0])):0;if(o.dist)ad(mil(o.dist),'m','Distância',k===20?`São ${o.dist/20} corridas de 20 m, uma atrás da outra.`:`São ${o.dist/40} tiros de ida e volta (2 × 20 m).`);
     if(vel){const s=Math.round(3600/vel);ad(f1(vel,vel%1?1:0),'km/h','Velocidade no fim',`É o ritmo de ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} por quilômetro.`)}
     if(o.x>0)ad(f1(o.x),'ml/kg/min','VO₂máx estimado','É quanto oxigênio o corpo consegue usar no esforço máximo. A tabela da idade usa este número.')}
+  if(o.t==='coo'){const C=root.CORRIDA&&CORRIDA.NUCLEO,ve=o.dist/720;if(o.vo2)ad(f1(o.vo2),'ml/kg/min','VO₂máx estimado',`É quanto oxigênio o corpo consegue usar no esforço máximo: ${f1(o.vo2/3.5,0)} vezes o que gasta parado.`);
+    if(C&&ve>0)ad(C.porKm(ve),'por km','Ritmo médio',`São ${f1(ve*3.6)} km/h sem parar por 12 minutos.`);const fo=C&&id>=20&&o.vo2?C.idadeFolego(o.vo2,a.sexo):null;
+    if(fo)ad((fo<=25?'até ':'')+fo+(fo>=75?'+':''),'anos','Idade do fôlego',`É a idade em que este VO₂máx é a média ${a.sexo==='F'?'das mulheres':'dos homens'}.${Math.abs(fo-id)>=3&&!(fo<=25&&id<=25)?fo<id?` ${V} tem ${id}: fôlego de gente mais nova.`:` ${V} tem ${id}: treinar baixa este número.`:''}`);
+    if(+a.massa>0)ad(f1(a.massa*o.dist/1000,0),'kcal','Energia gasta','Perto de 1 kcal por quilo a cada quilômetro corrido.')}
   if(o.t==='med'){if(o.h&&o.e)ad(f1(o.e/o.h,2),'','Envergadura ÷ altura','Braço longo ajuda a alcançar mais alto e mais longe.');if(o.al)ad(f1(o.al/100,2),'m','Alcance em pé','É a partir dele que o app mede o salto e alcance.');
     const W=id>=6&&id<=19&&(a.sexo==='M'||a.sexo==='F')&&OMS[a.sexo][id];if(W&&o.h)ad(f1(W[1],0),'cm','Altura do meio na idade',`Aos ${id} anos, a faixa mais comum vai de ${f1(W[0],0)} a ${f1(W[2],0)} cm (OMS).`)}
   return A}
@@ -317,14 +332,14 @@ function achados(o){const v=o.v,a=o.a||{},id=idadeDe(a),{V}=voz(o),A=[],ad=(n,u,
 const sec=(t,x='')=>`<div class="sh"><h3>${t}</h3>${x}</div>`,ini=r=>r.date.slice(8,10)+'/'+r.date.slice(5,7)+'/'+r.date.slice(0,4);
 const PES='<svg viewBox="0 0 26 82" aria-hidden="true"><circle cx="13" cy="6.6" r="5.6"/><path d="M7 14.6h12a3.6 3.6 0 0 1 3.6 3.6v20a2 2 0 0 1-4 0V21h-.9v57.6a2.2 2.2 0 0 1-4.4 0V47h-.6v31.6a2.2 2.2 0 0 1-4.4 0V21h-.9v17.2a2 2 0 0 1-4 0v-20A3.6 3.6 0 0 1 7 14.6z"/></svg>';
 /* número do cartaz: valor, casas para a contagem e a palavra que vai embaixo */
-function placa(o){if(o.t==='vo2'&&o.est)return[o.v.nivel,null,'nível em que parou'];if(o.t==='vo2')return[o.txt,o.x,o.x>0?'ml/kg/min':'nenhum nível completo'];if(o.t==='uni')return[o.txt,o.x,'% de diferença'];if(o.t==='sprint')return[o.txt,o.x,'segundos'];if(o.t==='med')return[f1(o.h||o.e||o.al,0),o.h||o.e||o.al,'centímetros'+(o.h&&o.e?' de altura':'')];return[o.txt,o.x,'centímetros']}
+function placa(o){if(o.t==='coo')return[o.txt,o.x,'metros em 12 minutos'];if(o.t==='vo2'&&o.est)return[o.v.nivel,null,'nível em que parou'];if(o.t==='vo2')return[o.txt,o.x,o.x>0?'ml/kg/min':'nenhum nível completo'];if(o.t==='uni')return[o.txt,o.x,'% de diferença'];if(o.t==='sprint')return[o.txt,o.x,'segundos'];if(o.t==='med')return[f1(o.h||o.e||o.al,0),o.h||o.e||o.al,'centímetros'+(o.h&&o.e?' de altura':'')];return[o.txt,o.x,'centímetros']}
 /* escada das faixas: serve de gráfico e de tabela */
 function escada(o){const p=o.p;if(o.t==='uni'){const R=[['Pequena','até 3,3%'],['Moderada','3,4 a 8,7%'],['Grande','8,8 a 14,9%'],['Muito grande','15% ou mais']],E=[0,3.35,8.75,14.95,25];
     return`<ol class="esc">${R.map(([n,f],i)=>`<li${i===o.i?` class="on" style="--p:${f1(100-lim((o.as-E[i])/(E[i+1]-E[i]),.04,.96)*100,0)}%"`:''}><span>${n}</span><b>${f}</b>${i===o.i?`<em><i></i></em>`:''}</li>`).join('')}</ol>`}
   if(!p)return'';const M=meta(o),F=faixas(p),fx=M&&M.prox?`${o.t==='sprint'?'−':'+'}${fmt(o,M.prox.falta)}${o.t==='vo2'?'':' '+p.un}`:'';
   return`<ol class="esc">${[4,3,2,1,0].map(i=>`<li${i===p.i?` class="on" style="--p:${Math.round(dentro(p)*100)}%"`:''}><span>${i===p.i?p.n[i].replace(' (acima da média)',''):p.n[i]}</span>${i===p.i+1&&fx?`<small>${fx}</small>`:''}<b>${F[i]}</b>${i===p.i?'<em><i></i></em>':''}</li>`).join('')}</ol>`}
 /* de cada 10 pessoas do grupo, quantas ficam abaixo */
-function dez(o){const p=o.p;if(!p||!p.pct||p.pct<36)return'';const k=lim(Math.round(p.pct/10),1,10),{v}=voz(o),q=o.t==='vo2'?'têm menos fôlego que':o.t==='sprint'?'correm menos que':'saltam menos que';
+function dez(o){const p=o.p;if(!p||!p.pct||p.pct<36)return'';const k=lim(Math.round(p.pct/10),1,10),{v}=voz(o),q=o.t==='vo2'||o.t==='coo'?'têm menos fôlego que':o.t==='sprint'?'correm menos que':'saltam menos que';
   return`<div class="card dez" data-ap><div class="pess" role="img" aria-label="${k} de 10">${Array.from({length:10},(_,i)=>`<i class="${i<k?'s':''}" style="--i:${i}">${PES}</i>`).join('')}</div><p>De cada 10 ${esc(p.grupo)}, <b>${k} ${k===1?q.replace('têm','tem').replace('correm','corre').replace('saltam','salta'):q} ${esc(v)}</b>.</p></div>`}
 /* evolução e meta: resultados já feitos, a próxima faixa e o que os estudos encontraram em 8 semanas */
 function curva(o,W){const T=serie(o.r,S().results).filter(r=>r.date<=o.r.date).slice(-5).map(r=>ler(r,o.a)).filter(q=>q.x>0),M=meta(o),n=T.length;if(!M||!n||(M.sem&&n<2))return'';
@@ -339,11 +354,11 @@ function curva(o,W){const T=serie(o.r,S().results).filter(r=>r.date<=o.r.date).s
     ${n>1?`<polyline class="ln" pathLength="100" points="${T.map((q,i)=>X(i)+','+Y(q.x)).join(' ')}"/>`:''}
     ${T.map((q,i)=>`<g class="pt" data-l="${q.dia}: ${F(q.x)} ${M.un}"><circle cx="${X(i)}" cy="${Y(q.x)}" r="${i===n-1?7:5}"/>${rot(q,i)}<text class="dx" x="${X(i)}" y="${H-8}" text-anchor="${i===0&&n>1?'start':'middle'}">${q.dia}</text><rect x="${X(i)-22}" y="0" width="44" height="${base}" fill="transparent"/></g>`).join('')}</svg>`}
 function metaTxt(o){const M=meta(o),T=serie(o.r,S().results).filter(r=>r.date<=o.r.date),F=x=>fmt(o,x),{v}=voz(o);if(!M)return null;const p0=T.length>1?ler(T[0],o.a):null,d=p0?o.x-p0.x:0,pos=M.inv?d<0:d>0;
-  const evo=p0&&Math.abs(d)>=(o.t==='sprint'?.01:o.t==='sa'?1:.1)?`<b>${d>0?'+':'−'}${F(Math.abs(d))}${o.t==='uni'?'%':' '+o.un}</b> desde ${p0.dia}${pos?'':'. Oscilar é normal: vale a média dos últimos testes'}.`:'';
+  const evo=p0&&Math.abs(d)>=(o.t==='sprint'?.01:o.t==='sa'||o.t==='coo'?1:.1)?`<b>${d>0?'+':'−'}${F(Math.abs(d))}${o.t==='uni'?'%':' '+o.un}</b> desde ${p0.dia}${pos?'':'. Oscilar é normal: vale a média dos últimos testes'}.`:'';
   if(M.sem)return{evo,tit:'Sua evolução',txt:M.prox?`O próximo nível é <b>${esc(M.prox.nome)}</b>, a partir de ${F(M.prox.v)} ${o.un}.`:'',nota:o.t==='uni'?'No gráfico, mais alto é mais equilibrado.':''};
   const igual=F(M.lo)===F(M.hi);return{evo,tit:perso()?'Próxima meta':'Sua próxima meta',txt:`Com cerca de 8 semanas de ${M.g.que}, o ganho médio dos estudos leva ${esc(v)} de ${F(o.x)} para <b>${igual?'perto de '+F(M.med):`${F(M.lo)} a ${F(M.hi)}`} ${o.un}</b>.${M.prox?M.prox.alcanca?` Dá para chegar ao nível <b>${esc(M.prox.nome.replace(' (acima da média)',''))}</b>.`:` O nível ${esc(M.prox.nome.replace(' (acima da média)',''))} começa em ${F(M.prox.v)} ${o.un}.`:''}`,nota:`Fonte do ganho: ${M.g.fonte}. Não é promessa: depende do treino, do sono e da alimentação.${M.inv?' No gráfico, mais alto é mais rápido.':''}`}}
 /* as quatro qualidades em barras, com a linha da média da idade no meio */
-function perfil(q,o){const at=o&&{sa:'pot',cmj:'pot',sprint:'vel',vo2:'res',uni:'equ'}[o.t];return`<div class="card pf" data-ap>${q.Q.map(x=>`<a class="pfl${x.k===at?' eu':''}" href="#${x.o?'resultado/'+encodeURIComponent(x.o.r.id):x.rota}" style="--g:var(--g-${x.cor});--c:var(--c-${x.cor})"><span>${x.nome}</span>${x.nota?`<i><u style="--v:${x.nota}%"></u></i><b>${x.nota}</b>`:x.o?`<em>${x.o.txt} ${esc(x.o.un)}, sem tabela</em>`:'<em class="md">medir agora</em>'}</a>`).join('')}<p class="note">A linha no meio é a média da idade (50).${q.geral?` ${q.n<4?'Nota parcial':'Nota geral'}: <b>${q.geral}</b>.`:''}</p></div>`}
+function perfil(q,o){const at=o&&{sa:'pot',cmj:'pot',sprint:'vel',vo2:'res',coo:'res',uni:'equ'}[o.t];return`<div class="card pf" data-ap>${q.Q.map(x=>`<a class="pfl${x.k===at?' eu':''}" href="#${x.o?'resultado/'+encodeURIComponent(x.o.r.id):x.rota}" style="--g:var(--g-${x.cor});--c:var(--c-${x.cor})"><span>${x.nome}</span>${x.nota?`<i><u style="--v:${x.nota}%"></u></i><b>${x.nota}</b>`:x.o?`<em>${x.o.txt} ${esc(x.o.un)}, sem tabela</em>`:'<em class="md">medir agora</em>'}</a>`).join('')}<p class="note">A linha no meio é a média da idade (50).${q.geral?` ${q.n<4?'Nota parcial':'Nota geral'}: <b>${q.geral}</b>.`:''}</p></div>`}
 /* convite: o que trabalhar, em três linhas, e o botão. O treino em si é o serviço do personal */
 function palco(o,q,a){const pe=perso(),M=o&&meta(o),L=focos(o,q,a),n=prim(a),T=root.TREINO,preco=T&&T.SERV.preco,pr=M&&M.prox&&M.prox.nome.replace(' (acima da média)','');
   const tit=pe?`O que trabalhar com ${esc(n)}`:o&&o.t==='uni'&&o.i?'Como igualar as pernas':pr?`Como chegar ao nível ${esc(pr)}`:o?'Como ir além':'Como subir a sua nota',tr=a&&a.tr,ped=a&&a.ped;
@@ -351,17 +366,17 @@ function palco(o,q,a){const pe=perso(),M=o&&meta(o),L=focos(o,q,a),n=prim(a),T=r
   return`<div class="palco of" id="rOf"><canvas data-cena="treino" aria-hidden="true"></canvas><div class="ofx"><small>Treino individual</small><h3 class="metal">${tit}</h3></div>
     <ol>${L.map(f=>`<li style="--c:var(--c-${f.cor})"><b>${esc(f.t)}</b><span>${esc(f.d)}</span></li>`).join('')}</ol>
     <p class="ofp">${pe?'São pontos de partida pelos resultados. Você decide o treino.':`${esc(PERSONAL())} monta os exercícios, as cargas e a progressão em cima dos seus números e envia para este app.`}</p>${bot}</div>`}
-const FONTES={sa:'Salto e alcance é o ponto mais alto da mão no salto menos o alcance em pé (teste de Sargent). Vale a média dos 3 saltos mais parecidos.',cmj:'A altura vem do tempo no ar: gravidade × tempo² ÷ 8. Mãos no quadril. Vale a média dos 3 saltos mais parecidos.',uni:'Diferença = (perna maior − perna menor) ÷ perna maior. As faixas são os quartis de 203 jogadores profissionais de futebol (Read et al., 2021).',sprint:'O tempo vai do bipe até o corpo cruzar a linha na câmera. No desenho, as posições no meio do caminho são uma estimativa com o formato da corrida de Usain Bolt em Berlim, 2009.',vo2:'O VO₂máx é estimado pelo nível em que a pessoa parou (vai e vem: Léger, 1988 e 1989; Yo-Yo: Bangsbo, 2008).',med:'Medida por foto com referência, na parede ou pelo Medir o ambiente.',solto:'Um salto isolado. A classificação usa a média de 3.'};
+const FONTES={sa:'Salto e alcance é o ponto mais alto da mão no salto menos o alcance em pé (teste de Sargent). Vale a média dos 3 saltos mais parecidos.',cmj:'A altura vem do tempo no ar: gravidade × tempo² ÷ 8. Mãos no quadril. Vale a média dos 3 saltos mais parecidos.',uni:'Diferença = (perna maior − perna menor) ÷ perna maior. As faixas são os quartis de 203 jogadores profissionais de futebol (Read et al., 2021).',sprint:'O tempo vai do bipe até o corpo cruzar a linha na câmera. No desenho, as posições no meio do caminho são uma estimativa com o formato da corrida de Usain Bolt em Berlim, 2009.',vo2:'O VO₂máx é estimado pelo nível em que a pessoa parou (vai e vem: Léger, 1988 e 1989; Yo-Yo: Bangsbo, 2008).',coo:'VO₂máx = 22,351 × quilômetros − 11,288 (Cooper, 1968). A fórmula nasceu com homens adultos; em jovens e em mulheres a margem de erro é maior. Em uma revisão de vários estudos, a distância em 12 minutos acompanhou o VO₂máx de laboratório com correlação de 0,78 (Mayorga-Vega et al., 2016). Para comparar, repita no mesmo percurso, com clima parecido.',med:'Medida por foto com referência, na parede ou pelo Medir o ambiente.',solto:'Um salto isolado. A classificação usa a média de 3.'};
 function fontes(o){const p=o.p,M=meta(o),L=[FONTES[o.t]];if(p)L.push(`Tabela: ${p.fonte}, ${p.grupo}.${p.corr?` Os tempos da tabela já estão somados aos ${f1(BIPE,2)} s entre o bipe e o primeiro passo (Haugen et al., 2012).`:''}`,p.pct?'A nota de 0 a 100 é a porcentagem do grupo que fica abaixo deste resultado.':'A nota de 0 a 100 divide as cinco faixas em partes iguais: 50 é o meio da faixa Média.');
   if(o.t==='uni')L.push('A nota de equilíbrio vai de 100 (pernas iguais) para baixo: 50 é o fim da faixa Moderada.');
-  if(M&&!M.sem)L.push(`Projeção de 8 semanas: ${M.g.fonte}, média de vários estudos.`);if(o.t==='cmj'||o.t==='uni')L.push('Futebol profissional: Read et al., J Athl Train, 2021.');
+  if(M&&!M.sem)L.push(`Projeção de 8 semanas: ${M.g.fonte}, média de vários estudos.`);if(o.t==='coo')L.push(`${{gps:'Distância pelo GPS do celular, com filtro para tirar o tremor do sinal'+(+o.v.precisao_gps_m>0?` (precisão informada de ${o.v.precisao_gps_m} m por ponto)`:'')+'. Em lugar aberto o erro costuma ficar em poucos por cento.',pista:'Distância contada em voltas e metros.'}[o.v.metodo]||''}`.trim(),'Os metros da tabela são o VO₂máx da tabela passado pela mesma fórmula.','Tempos em 5 e 10 km: Riegel, 1981. Ritmos de treino: partes da velocidade média do teste (65 a 75%, 88 a 92%, 100 a 105% e 110 a 120%), como ponto de partida. Batimentos: máximo de 208 − 0,7 × idade (Tanaka et al., 2001), que varia uns 10 bpm de pessoa para pessoa, com as faixas do ACSM.');if(o.t==='cmj'||o.t==='uni')L.push('Futebol profissional: Read et al., J Athl Train, 2021.');
   return`<details class="card ft"><summary>Como calculamos</summary>${L.map(x=>`<p class="note">${esc(x)}</p>`).join('')}</details>`}
 
 /* ---------- a tela do resultado ---------- */
 const dec=s=>{try{return decodeURIComponent(s||'')}catch(e){return''}};
 let presos=[],largura=0;const larga=()=>{presos.forEach(x=>x&&x.solta());presos=[]};
 const prende=(el,c,o)=>{const F=FG();if(!F||!el)return null;const x=F.vivo(el,c,o);presos.push(x);return x};
-function cartaz(o){const[n,num,un]=placa(o),[h,s]=frase(o),c=n.length>3?' m':'',v=o.v,det=o.t==='sa'||o.t==='cmj'?v.saltos_cm?`3 saltos: ${esc(String(v.saltos_cm).replace(/ \/ /g,' · '))}`:'':o.t==='vo2'&&o.x>0?`VO₂máx ${o.txt}`:o.t==='sprint'&&o.kmh>0?`${f1(o.kmh)} km/h`:'';
+function cartaz(o){const[n,num,un]=placa(o),[h,s]=frase(o),c=n.length>3?' m':'',v=o.v,det=o.t==='sa'||o.t==='cmj'?v.saltos_cm?`3 saltos: ${esc(String(v.saltos_cm).replace(/ \/ /g,' · '))}`:'':o.t==='vo2'&&o.x>0?`VO₂máx ${o.txt}`:o.t==='coo'&&o.vo2?`VO₂máx ${f1(o.vo2)}`:o.t==='sprint'&&o.kmh>0?`${f1(o.kmh)} km/h`:'';
   return`<article class="cz" style="--c:var(--c-${o.cor})" data-ap><div class="cena"><canvas id="rCena" role="img" aria-label="${esc(o.nome)}: ${esc(n)} ${esc(un)}"></canvas><div class="pl"><small>${o.t==='uni'?'Uma perna':esc(o.nome)}</small><b class="${c}"${num!=null&&num>0?` data-n="${num}" data-c="${(n.split(',')[1]||'').length}" data-t="${esc(n)}" data-d="1500"`:''}>${esc(n)}</b><span>${esc(un)}</span></div></div>
     <div class="pe2">${o.nivel?`<p class="nv">${o.p?barras(o.p.i):o.t==='uni'?barras(4-o.i):''}<b>${esc(o.nivel.replace(' (acima da média)',''))}</b></p>`:''}<h2>${nb(esc(h))}</h2><p>${nb(esc(s))}</p><p class="dt">${[perso()&&o.a?esc(o.a.nome):'',ini(o.r),det].filter(Boolean).join(' · ')}</p></div></article>`}
 function relatorio(){const B=$('#rBox');if(!B)return;larga();const id=dec(location.hash.split('/')[1]),r=S().results.find(x=>x.id===id);
@@ -370,10 +385,11 @@ function relatorio(){const B=$('#rBox');if(!B)return;larga();const id=dec(locati
   const o=ler(r,a),L=S().results,q=a?qualidades(a,L):null,ant=serie(r,L).filter(x=>x.date<r.date||x.date===r.date&&L.indexOf(x)<L.indexOf(r)).map(x=>ler(x,a)).filter(x=>x.x>0).at(-1),semCad=a&&(!idadeDe(a)||!a.sexo),cf=o.v.conferir;
   largura=B.clientWidth;const W=Math.max(240,largura-38),M=metaTxt(o),cv=curva(o,W),A=achados(o),es=escada(o);
   B.innerHTML=cartaz(o)
-    +(cf?`<div class="card avs"><b>Vale conferir esta medida</b><p class="note">${esc(cx(String(cf)))}. A média pode estar errada: refaça em vídeo de 60 q/s, de frente, com a mão inteira na imagem.</p></div>`:'')
+    +(cf?`<div class="card avs"><b>Vale conferir esta medida</b><p class="note">${esc(cx(String(cf)))}${o.t==='coo'?'. A distância pode estar errada: refaça em lugar aberto, longe de prédios altos.':'. A média pode estar errada: refaça em vídeo de 60 q/s, de frente, com a mão inteira na imagem.'}</p></div>`:'')
     +(!a?`<div class="card avs"><b>De quem é este resultado?</b><p class="note">Cadastre nome, idade e sexo para saber onde ele fica.</p><div class="row"><a class="btn pri" href="#atletas">Fazer cadastro</a></div></div>`:semCad?`<div class="card avs"><b>Complete o cadastro</b><p class="note">Com idade e sexo, o app mostra em que faixa este resultado fica.</p><div class="row"><button class="pri" data-r="cad">Completar agora</button></div></div>`:'')
     +(es?sec(o.t==='uni'?'Tamanho da diferença':'Onde '+(perso()?esc(prim(a)):'você')+' está',o.p?`<span>${esc(cx(o.p.grupo))}</span>`:'')+`<div class="card" style="--c:var(--c-${o.cor})">${es}</div>`:'')+(a?`<div style="--g:var(--g-${o.cor})">${dez(o)}</div>`:'')
     +(A.length?sec('O que os números dizem')+`<div class="ach">${A.map(x=>`<div data-ap><b>${x.n}${x.u?`<small${x.u.length>4?' class="q"':''}>${x.u}</small>`:''}</b><span><strong>${x.t}</strong>${nb(x.d)}</span></div>`).join('')}</div>`:'')
+    +(o.t==='coo'&&root.CORRIDA&&CORRIDA.extra?`<div style="--g:var(--g-vv)">${CORRIDA.extra(o,{alvo:(meta(o)||{}).prox?Math.ceil(meta(o).prox.v):0,V:voz(o).V,idade:a?idadeDe(a):0})}</div>`:'')
     +(M&&cv?sec(M.tit)+`<div class="card mt0" data-ap>${M.evo?`<p class="evo" style="--g:var(--g-${o.cor})">${M.evo}</p>`:''}${cv}<p class="lei" id="rLei" hidden></p>${M.txt?`<p class="mtx">${nb(M.txt)}</p>`:''}${M.nota?`<p class="note">${esc(M.nota)}</p>`:''}</div>`:'')
     +(q&&o.t!=='med'?sec(q.n>1?(perso()?'Perfil de '+esc(prim(a)):'Seu perfil'):'Complete o perfil','<a href="#resultados">ver tudo</a>')+perfil(q,o):'')
     +(q&&o.t!=='med'?palco(o,q,a):'')
@@ -387,7 +403,7 @@ let ofe=null;function fita(o,a){let f=$('#rFita');if(f)f.remove();if(ofe)ofe.dis
 
 /* ---------- perfil do atleta (#resultados) ---------- */
 const faisca=(T,inv)=>{if(T.length<2)return'';const V=T.map(q=>q.x*(inv?-1:1)),a=Math.min(...V),b=Math.max(...V),X=i=>5+110*i/(T.length-1),Y=v=>30-22*(b>a?(v-a)/(b-a):.5);return`<svg class="fa" viewBox="0 0 120 36" aria-hidden="true"><polyline pathLength="100" points="${V.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>${V.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i===V.length-1?4.4:2.6}"/>`).join('')}</svg>`};
-function quadro(x,a){const o=x.o,cs=`--c:var(--c-${x.cor})`;if(!o)return`<a class="ql vz" href="#${x.rota}" style="${cs}"><b>${x.nome}</b><span>${{pot:'3 saltos com a câmera',vel:'Um tiro de 10 a 100 m',res:'Vai e vem ou Yo-Yo, com bipes',equ:'3 saltos em cada perna'}[x.k]}</span><em>Medir agora${SETA}</em></a>`;
+function quadro(x,a){const o=x.o,cs=`--c:var(--c-${x.cor})`;if(!o)return`<a class="ql vz" href="#${x.rota}" style="${cs}"><b>${x.nome}</b><span>${{pot:'3 saltos com a câmera',vel:'Um tiro de 10 a 100 m',res:'12 minutos de corrida na rua',equ:'3 saltos em cada perna'}[x.k]}</span><em>Medir agora${SETA}</em></a>`;
   const T=serie(o.r,S().results).map(r=>ler(r,a)).filter(q=>q.x>0).slice(-8),p0=T[0],d=T.length>1?o.x-p0.x:0,z=fmt(o,Math.abs(d)),u=o.t==='uni'?'%':' '+o.un,bom=o.t==='sprint'||o.t==='uni'?d<0:d>0;
   const evo=T.length<2?'Primeiro teste':/^0(,0+)?$/.test(z)?`Igual a ${p0.dia}`:`${d>0?'+':'−'}${z}${u} desde ${p0.dia}`;
   return`<a class="ql" href="#resultado/${encodeURIComponent(o.r.id)}" style="${cs}" data-ap><b>${x.nome}</b>${x.nota?`<i class="nt"><u data-n="${x.nota}">${x.nota}</u><small>de 100</small></i>`:''}<strong>${esc(curto(o)[0])}<small>${esc(curto(o)[1])}</small></strong><span>${esc(o.nome)}${o.nivel?` · ${esc(o.nivel.replace(' (acima da média)',''))}`:''}</span>

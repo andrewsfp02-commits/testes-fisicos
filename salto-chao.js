@@ -160,7 +160,7 @@ function measure(E,o={}){
   else{t1=use.t1;t0=sw0?sw0.t:use.t0}
   const tf=t1-t0;
   const okFit=mode!=='fit'||!!use;
-  // 7) pouso (versão 43). Cair com o calcanhar no chão ou com o joelho dobrado deixa o corpo mais baixo no pouso que na decolagem:
+  // 7) pouso (versão 45). Cair com o calcanhar no chão ou com o joelho dobrado deixa o corpo mais baixo no pouso que na decolagem:
   //    o pé toca o chão mais tarde, o tempo no ar cresce e o salto parece maior (Gonçalves et al., PeerJ 2024: até 18% num salto de 30 cm).
   //    Na descida a sola fica mais alta que na subida, na mesma parábola. A curvatura (a gravidade) é a mesma dos dois lados, então dá para
   //    medir esse degrau em cm sem saber a escala da imagem, e a altura pela subida (da decolagem ao ponto mais alto) não depende do pouso.
