@@ -387,7 +387,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
 
 <section id="inicio">
   <div class="oi"><h2><span id="oiH">Olá</span><span id="hName"></span></h2><p id="oiP">Avaliação física com a câmera do celular.</p></div>
-  <div class="card" id="avApp" hidden><p class="note" id="avTx" style="margin:0"></p><div class="row" id="avRow" hidden><button class="go" id="avGo">Atualizar agora</button></div></div>
+  <div class="card" id="avApp" hidden><p class="note" id="avTx" style="margin:0"></p><div class="row" id="avRow" hidden><button class="go" id="avGo">Atualizar agora</button><button id="avNo" hidden>Agora não</button></div></div>
   <div class="hero" id="hero">
     <div class="hl"><b id="hTit">Nota geral</b><span id="hMeta"></span></div>
     <div class="hg"><div class="anel" id="hAnel"></div><div class="hq" id="hQual"></div></div>
@@ -408,7 +408,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 31/12/2026 (48) · funciona sem internet · voz da abertura gerada por computador</p>
+  <p class="note" id="ver">Versão 31/12/2026 (49) · funciona sem internet · voz da abertura gerada por computador</p>
 </section>
 
 <!-- SALTO -->
@@ -687,10 +687,24 @@ try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch(e
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){setTimeout(()=>toast('Não salvou: a memória do app está cheia. Copie o CSV em Atletas e apague resultados antigos.'),0);return false}};
 const curA=()=>S.athletes.find(a=>a.id===S.cur);
 function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,date:now(),summary,values};S.results.push(r);const ok=save();renderHist();if(ok)toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'));dispatchEvent(new CustomEvent('kinetra:resultado',{detail:r}));return r}
-/* app Android: aviso de versão nova já baixada (app 9 em diante) e de app antigo: até o 8 demora a abrir com internet ruim, até o 9 perde a corrida se o GPS parar com a tela apagada */
-function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp\/(\d+)/),velho=/; wv\)/.test(navigator.userAgent)&&(!m||+m[1]<10),n=A?A.nova():0,at=+(($('#ver').textContent.match(/\((\d+)\)/)||[])[1]||0);
-  $('#avRow').hidden=!(n>at);$('#avApp').hidden=!(velho||n>at);$('#avTx').innerHTML=n>at?`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`:velho?'<b>Instale o Kinetra 10 por cima deste.</b> Ele continua medindo a corrida quando o GPS do celular para com a tela apagada. Os resultados continuam no celular.':''}
-$('#avGo').onclick=()=>window.KinetraApp&&KinetraApp.atualizar();addEventListener('kinetra:nova',avisoApp);avisoApp();
+/* app Android: um aviso por vez no início. Telas novas já baixadas (app 9 em diante); app antigo, que se instala por cima uma última vez;
+   e o aplicativo que baixa e instala as próprias versões (11 em diante): o que ele já fez, o que falta permitir e o que não deu certo.
+   APK = número do que está em apk/kinetra.apk */
+const APK=11,APK_URL='https://raw.githubusercontent.com/andrewsfp02-commits/testes-fisicos/main/apk/kinetra.apk';let avFaz=null;
+function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp\/(\d+)/),vn=m?+m[1]:0,velho=/; wv\)/.test(navigator.userAgent)&&vn<11,n=A?A.nova():0,at=+(($('#ver').textContent.match(/\((\d+)\)/)||[])[1]||0);
+  let a=null;try{a=A&&A.aplicativo?JSON.parse(A.aplicativo()):null}catch(e){}
+  const baixar=()=>{location.href=APK_URL},q=!a?0:a.pronto||a.nova,mb=a&&a.bytes?`, ${Math.round(a.bytes/1e6)} MB`:'';
+  const [t,b,f,nao]=n>at?[`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`,'Atualizar agora',()=>A.atualizar()]
+    :velho?[`<b>Instale o Kinetra ${APK} por cima deste.</b> ${vn<10?'A corrida continua medida com a tela apagada, e as':'As'} próximas versões entram sozinhas. Quando o download acabar, toque em Abrir e em Atualizar. Seus resultados continuam no celular.`,`Baixar o Kinetra ${APK}`,baixar]
+    :!a?[]:a.pct>=0?[`<b>Baixando o Kinetra ${q}: ${a.pct}%.</b> Pode continuar usando o app.`]
+    :a.recusou?[`<b>O celular não deixou o Kinetra ${q} entrar sozinho.</b> Baixe e instale por cima deste. Seus resultados continuam no celular.`,`Baixar o Kinetra ${q}`,baixar]
+    :a.pronto?a.sozinho?[`<b>Kinetra ${q} pronto.</b> Ele entra sozinho alguns minutos depois que você sair do app. Para instalar já, o app fecha e você abre de novo.`,'Instalar agora',()=>A.instalar()]
+      :[`<b>Kinetra ${q} pronto.</b> Toque em Instalar e confirme no aviso do celular. Seus resultados continuam.`,'Instalar',()=>A.instalar()]
+    :a.nova?a.cabe?[`<b>Kinetra ${q} disponível${mb}.</b> Ele baixa sozinho no Wi-Fi.`,'Baixar agora',()=>A.baixar()]:[`<b>Falta espaço para o Kinetra ${q}.</b> Libere uns ${Math.ceil(a.bytes*4/1e8)*100} MB no celular e abra o app de novo.`]
+    :!a.pode&&a.silencio&&!localStorage['ftlab.naoInstala']?['<b>Deixe o Kinetra se atualizar sozinho.</b> Permita uma vez que ele instale as próprias versões novas. Depois disso, nada mais a fazer.','Permitir',()=>A.permitir(),true]:[];
+  $('#avApp').hidden=!t;$('#avRow').hidden=!b;$('#avNo').hidden=!nao;$('#avTx').innerHTML=t||'';if(b)$('#avGo').textContent=b;avFaz=f||null}
+$('#avGo').onclick=()=>avFaz&&avFaz();$('#avNo').onclick=()=>{try{localStorage['ftlab.naoInstala']='1'}catch(e){}avisoApp()};
+for(const e of['kinetra:nova','kinetra:aplicativo'])addEventListener(e,avisoApp);document.addEventListener('visibilitychange',()=>{if(!document.hidden)avisoApp()});avisoApp();
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
 /* ---------- navegação ---------- */
