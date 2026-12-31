@@ -1,4 +1,4 @@
-/* Kinetra · Resultado bem elaborado (versão 41)
+/* Kinetra · Resultado bem elaborado (versão 48)
    Recebe os resultados salvos (S.results) e o cadastro do atleta e monta:
    - #resultado/<id>: o resultado de um teste, com figura própria, posição na tabela da idade e do sexo, o que os números
      querem dizer, evolução, meta para 8 semanas e o convite para o treino individual;
@@ -9,7 +9,7 @@
    Tabelas (cada resultado cita a sua):
    - Salto e alcance: Beashel e Taylor 1997, Davis 2000, Arkinstall 2010 (as mesmas do index.html).
    - Salto com mãos no quadril: Koivunen et al., 2026 (a mesma do index.html).
-   - VO2máx, adultos: Kaminsky et al., Mayo Clin Proc 2015 (registro FRIEND, esteira). 9 a 17 anos: Tomkinson et al., Br J Sports Med 2017.
+   - VO2máx, adultos: Kaminsky et al., Mayo Clin Proc 2022 (registro FRIEND, 16.278 testes em esteira). 9 a 17 anos: Tomkinson et al., Br J Sports Med 2017.
    - Sprint 20 m, 6 a 17 anos: PROESP-Br, Gaya et al., 2021. 30 m: Davis 2000. 35 m: Arkinstall 2010.
    - Início do cronômetro: Haugen, Tønnessen e Seiler, 2012. O app conta desde o bipe; as tabelas, desde o primeiro pé no chão.
    - Assimetria: Read et al., J Athl Train 2021. Estatura 6 a 19 anos: OMS 2007.
@@ -17,9 +17,9 @@
      Chen et al. 2023 (saltos, 10 a 19 anos) e Costigan et al. 2015 (VO2máx, 13 a 18 anos). */
 (function(root){'use strict';
 /* ================= 1. TABELAS ================= */
-const FRIEND={P:[5,10,25,50,75,90,95],
-  M:[[20,29,29.0,32.1,40.1,48.0,55.2,61.8,66.3],[30,39,27.2,30.2,35.9,42.4,49.2,56.5,59.8],[40,49,24.2,26.8,31.9,37.8,45.0,52.1,55.6],[50,59,20.9,22.8,27.1,32.6,39.7,45.6,50.7],[60,69,17.4,19.8,23.7,28.2,34.5,40.3,43.0],[70,79,16.3,17.1,20.4,24.4,30.4,36.6,39.7]],
-  F:[[20,29,21.7,23.9,30.5,37.6,44.7,51.3,56.0],[30,39,19.0,20.9,25.3,30.2,36.1,41.4,45.8],[40,49,17.0,18.8,22.1,26.7,32.4,38.4,41.7],[50,59,16.0,17.3,19.9,23.4,27.6,32.0,35.9],[60,69,13.4,14.6,17.2,20.0,23.8,27.0,29.4],[70,79,13.1,13.6,15.6,18.3,20.8,23.1,24.1]]};
+const FRIEND={P:[10,20,30,40,50,60,70,80,90],
+  M:[[20,29,28.6,35.2,40.0,43.6,46.5,49.0,51.9,54.5,58.6],[30,39,24.9,29.8,33.5,37.0,39.7,43.4,46.4,50.0,55.5],[40,49,22.1,26.7,29.7,32.4,35.3,37.9,40.9,45.2,50.8],[50,59,18.6,22.2,24.5,26.9,29.2,31.8,34.3,38.3,43.4],[60,69,15.8,18.5,20.7,22.8,24.6,26.5,28.7,32.0,37.1],[70,79,13.6,15.9,17.3,19.1,20.6,22.2,23.8,25.9,29.4],[80,89,12.9,14.8,16.1,16.6,17.6,18.4,20.0,21.4,22.8]],
+  F:[[20,29,22.5,27.2,30.8,34.0,36.6,39.0,41.8,44.8,49.0],[30,39,18.6,21.9,24.2,26.4,28.3,31.0,33.6,37.0,42.1],[40,49,17.2,19.7,21.8,23.9,25.7,27.7,30.0,33.0,37.8],[50,59,16.5,18.5,20.1,21.5,22.9,24.6,26.3,28.4,32.4],[60,69,13.4,15.4,17.0,18.3,19.6,20.9,22.4,24.3,27.3],[70,79,12.3,14.0,15.2,16.2,17.2,18.3,19.6,20.8,22.8],[80,89,11.4,12.6,13.7,14.7,15.4,16.0,17.3,18.4,20.8]]};
 const TOMK={P:[10,30,50,70,90],
   M:{9:[43.1,46.1,48.1,50.2,53.2],10:[41.3,44.6,46.9,49.2,52.5],11:[39.5,43.2,45.8,48.4,52.1],12:[38.0,42.3,45.2,48.2,52.4],13:[36.9,41.7,45.0,48.3,53.1],14:[35.8,41.0,44.6,48.3,53.5],15:[34.5,40.1,44.0,47.9,53.4],16:[33.2,39.1,43.2,47.3,53.3],17:[32.0,38.2,42.6,46.9,53.2]},
   F:{9:[42.5,45.0,46.7,48.4,50.8],10:[40.4,43.2,45.1,47.0,49.8],11:[38.3,41.4,43.5,45.7,48.7],12:[36.2,39.6,42.0,44.3,47.7],13:[34.3,37.9,40.4,42.9,46.5],14:[32.4,36.2,38.8,41.4,45.2],15:[30.5,34.5,37.2,39.9,43.9],16:[28.7,32.8,35.6,38.4,42.5],17:[26.8,31.1,34.1,37.0,41.3]}};
@@ -50,6 +50,12 @@ const zP=p=>{let a=-4,b=4;for(let i=0;i<50;i++){const m=(a+b)/2;Phi(m)<p/100?a=m
 function reta(X,Y,x){const n=X.length;let i=0;while(i<n-2&&x>X[i+1])i++;return Y[i]+(x-X[i])/(X[i+1]-X[i])*(Y[i+1]-Y[i])}
 const CLP=['Abaixo da média','Média','Acima da média','Bom','Excelente'],ZC=[-.84,.25,.84,1.65];// cortes P20, P60, P80 e P95 (os mesmos de CLS no index.html)
 const CLF=['Abaixo da média','Um pouco abaixo da média','Média','Bom (acima da média)','Excelente'];
+/* Nota de 0 a 100: 50 é a média da idade e do sexo, e cada desvio-padrão vale 20 pontos (30 = à frente de 16% do grupo, 70 = de 84%, 90 = de 98%).
+   Até a versão 47 a nota era o próprio percentil, que quase não anda perto das pontas: 150 m a mais no Cooper rendiam 3 pontos para um homem de 24
+   anos que corre 1.600 m e 12 para um que corre 2.600 m. Assim cada metro ou centímetro vale quase o mesmo em qualquer nível, como já era nas
+   tabelas de cinco faixas. No fôlego não há dado abaixo do percentil 10: dali a nota desce em linha reta até 1, que é o passo de uma caminhada
+   lenta (800 m em 12 minutos). */
+const notaZ=z=>lim(Math.round(50+20*z),1,99);
 const idadeDe=a=>Math.floor(+(a&&a.idade))||0;
 const quem=(sx,lo,hi,pal)=>`${pal||(sx==='M'?(hi<18?'meninos':'homens'):(hi<18?'meninas':'mulheres'))} de ${hi>=100?lo+' anos ou mais':lo===hi?lo+' anos':lo+' a '+hi+' anos'}`;
 /* "homens, 21 a 25 anos" → sexo e faixa em que o resultado foi classificado no dia do teste */
@@ -65,18 +71,18 @@ const noChao=r=>(r.values||{}).metodo==='chão';
    cortes = começo de cada faixa, do pior para o melhor (no sprint, tempo que cai); pct = percentil, só quando a tabela permite */
 function posicao(r,a){const v=r.values||{},t=tipoDe(r),K=root.KN&&root.KN.NORM,g=leGrupo(v.grupo),sx=g?g.sx:a&&a.sexo,id=g?g.id:idadeDe(a);
   if(sx!=='M'&&sx!=='F'||!id)return null;
-  const porPct=(x,X,Z,o)=>{const z=reta(X,Z,x),i=ZC.filter(c=>z>=c).length,inv=o.inv?-1:1;return{...o,x:x*inv,z,pct:lim(Math.round(Phi(z)*100),1,99),nota:lim(Math.round(Phi(z)*100),1,99),i,n:CLP,cortes:ZC.map(c=>inv*reta(Z,X,c)),meio:inv*reta(Z,X,0)}};
-  const porFaixa=(x,C,o)=>{const i=C.filter(c=>x>=c).length,E=[C[0]-(C[1]-C[0]),...C,C[3]+(C[3]-C[2])],inv=o.inv?-1:1;return{...o,x:x*inv,i,n:CLF,nota:lim(Math.round(reta(E,[0,20,40,60,80,100],x)),2,99),cortes:C.map(c=>c*inv),meio:inv*(C[1]+C[2])/2}};
+  const porPct=(x,X,Z,o)=>{const z=reta(X,Z,x),i=ZC.filter(c=>z>=c-1e-9).length,inv=o.inv?-1:1;return{...o,x:x*inv,z,pct:lim(Math.round(Phi(z)*100),1,99),...(x<X[0]&&o.piso!=null?{nota:lim(Math.round(mix(1,50+20*Z[0],(x-o.piso)/(X[0]-o.piso))),1,99),pto:(X[0]-o.piso)/(49+20*Z[0])}:{nota:notaZ(z),pto:Math.abs(reta(Z,X,z+.25)-x)/5}),i,n:CLP,cortes:ZC.map(c=>inv*reta(Z,X,c)),meio:inv*reta(Z,X,0)}};
+  const porFaixa=(x,C,o)=>{const i=C.filter(c=>x>=c).length,E=[C[0]-(C[1]-C[0]),...C,C[3]+(C[3]-C[2])],inv=o.inv?-1:1;return{...o,x:x*inv,i,n:CLF,nota:lim(Math.round(reta(E,[0,20,40,60,80,100],x)),2,99),pto:(E[Math.min(i,4)+1]-E[Math.min(i,4)])/20,cortes:C.map(c=>c*inv),meio:inv*(C[1]+C[2])/2}};
   if(t==='sa'&&K){const S=K.SARGENT.find(q=>id>=q[0]&&id<=q[1]);if(!S)return null;return porFaixa(Math.round(+v.media_cm),(sx==='M'?S[3]:S[4]).map(Math.ceil),{fonte:S[2],grupo:quem(sx,S[0],S[1],g&&g.pal),un:'cm',casas:0})}
   if(t==='cmj'&&K){const R=K.CMJ_REF.find(q=>id>=q[0]&&id<=q[1]);if(!R)return null;const mu=sx==='M'?R[2]:R[4],sd=sx==='M'?R[3]:R[5];
     return{...porPct(Math.round(+v.media_cm*10)/10,[mu-sd,mu+sd],[-1,1],{fonte:'Koivunen et al., 2026',grupo:quem(sx,R[0],R[1],g&&g.pal),un:'cm',casas:1}),mu,sd}}
   if(t==='vo2'||t==='coo'){const coo=t==='coo',x=coo?+v.distancia_m:+v.vo2max;if(!(x>0))return null;let X,P,lo,hi,fonte;
     if(id<18){const L=TOMK[sx][Math.max(9,id)];if(!L||id<8)return null;X=L;P=TOMK.P;lo=hi=Math.max(9,id);fonte='Tomkinson et al., 2017'}
-    else{const L=FRIEND[sx].find(q=>id<=q[1])||FRIEND[sx].at(-1);X=L.slice(2);P=FRIEND.P;lo=L[0];hi=L[1];fonte='Kaminsky et al., 2015'}
-    return porPct(x,coo?X.map(mCoo):X,P.map(zP),{fonte,grupo:quem(sx,lo,hi),un:coo?'m':'ml/kg/min',casas:coo?0:1})}
-  if(t==='sprint'){const d=+v.distancia_m,x=+v.tempo_s-BIPE;if(!(x>0))return null;
-    if(id>=6&&id<=17&&Math.abs(d-20)<.5){const L=PROESP[sx][id],Z=PROESP.P.map(zP),z=reta([...L].reverse().map(q=>-q).sort((p,q)=>p-q),[...Z].sort((p,q)=>p-q),-x),i=[...L].reverse().filter(c=>x<=c).length;
-      return{fonte:'PROESP-Br, Gaya et al., 2021',grupo:quem(sx,id,id),un:'s',casas:2,inv:true,x,z,pct:lim(Math.round(Phi(z)*100),1,99),nota:lim(Math.round(Phi(z)*100),1,99),i,n:CLP,cortes:[...L].reverse(),corr:BIPE,meio:-reta([...Z].sort((p,q)=>p-q),[...L].reverse().map(q=>-q).sort((p,q)=>p-q),0)}}
+    else{const L=FRIEND[sx].find(q=>id<=q[1])||FRIEND[sx].at(-1);X=L.slice(2);P=FRIEND.P;lo=L[0];hi=L[1];fonte='Kaminsky et al., 2022'}
+    return porPct(x,coo?X.map(mCoo):X,P.map(zP),{fonte,grupo:quem(sx,lo,hi),un:coo?'m':'ml/kg/min',casas:coo?0:1,piso:coo?800:800*.022351-11.288,fora:x<X[0]?P[0]:0})}
+  if(t==='sprint'){const d=+v.distancia_m,x=+((+v.tempo_s).toFixed(2)-BIPE).toFixed(4);if(!(x>0))return null;// vale o tempo como aparece na tela: 3,992 s é mostrado como 3,99 e tem de cair em "até 3,99"
+    if(id>=6&&id<=17&&Math.abs(d-20)<.5){const L=PROESP[sx][id],Z=PROESP.P.map(zP),Xo=[...L].map(q=>-q).sort((p,q)=>p-q),Zo=[...Z].sort((p,q)=>p-q),z=reta(Xo,Zo,-x),i=[...L].reverse().filter(c=>x<=c).length;
+      return{fonte:'PROESP-Br, Gaya et al., 2021',grupo:quem(sx,id,id),un:'s',casas:2,inv:true,x,z,pct:lim(Math.round(Phi(z)*100),1,99),nota:notaZ(z),pto:Math.abs(reta(Zo,Xo,z+.25)+x)/5,i,n:CLP,cortes:[...L].reverse(),corr:BIPE,meio:-reta(Zo,Xo,0)}}
     const T=TIRO[Math.round(d)];if(!T||Math.abs(d-Math.round(d))>.5||id<T.id)return null;// a tabela de 30 m não separa por idade
     return porFaixa(-x,[...T[sx]].reverse().map(q=>-q),{fonte:T.fonte,grupo:id<18?quem(sx,16,17):sx==='M'?'homens adultos':'mulheres adultas',un:'s',casas:2,inv:true,corr:BIPE})}
   return null}
@@ -110,9 +116,10 @@ function qualidades(a,L){const R=L.filter(r=>r.aid===a.id).map(r=>ler(r,a)),ult=
   return{Q,geral,n:C.length,forte:dif?ord[0]:null,fraca:dif?ord.at(-1):null,falta:Q.filter(q=>!q.o)}}
 
 /* meta: a próxima faixa e o que o treino costuma render em 8 semanas, nos estudos */
+/* M.prox.v = começo do próximo nível, arredondado como na tabela da tela; falta = a diferença entre os dois números que a pessoa vê */
 function meta(o){if(o.t==='uni')return{sem:true,inv:true,c:1,un:'%',prox:null};const id=idadeDe(o.a),g=(id>=12&&id<18?GANHO.jo:id<=45?GANHO.ad:{})[o.t]||(GANHO.ad[o.t]?{f:[0,0,0]}:null),p=o.p,sem=!g||!g.fonte||id<12;if(!g||!(o.x>0))return null;const inv=o.t==='sprint',c=o.t==='sa'||o.t==='coo'?0:o.t==='sprint'?2:1,val=k=>g.f?o.x*(1+g.f[k]):o.x+g.s[k];
   const M={g,c,sem,lo:val(0),med:val(1),hi:val(2),inv,un:o.un,prox:null};
-  if(p&&p.i<4){const alvo=p.cortes[p.i]+(p.corr||0),falta=inv?o.x-alvo:alvo-o.x;M.prox={nome:p.n[p.i+1],v:alvo,falta:Math.max(inv?.01:o.t==='sa'||o.t==='coo'?1:.1,falta),alcanca:inv?val(2)<=alvo:val(2)>=alvo}}return M}
+  if(p&&p.i<4){const e=Math.pow(10,-p.casas),lim0=(p.cortes[p.i]+(p.corr||0))/e,alvo=(inv?Math.floor(lim0+1e-6):Math.ceil(lim0-1e-6))*e,x=+o.x.toFixed(p.casas),falta=inv?x-alvo:alvo-x;M.prox={nome:p.n[p.i+1],v:alvo,falta:Math.max(inv?.01:o.t==='sa'||o.t==='coo'?1:.1,falta),alcanca:inv?val(2)<=alvo:val(2)>=alvo}}return M}
 const soma=(d,n)=>{const x=new Date(d.slice(0,10)+'T12:00');x.setDate(x.getDate()+n);return isNaN(x)?null:x};
 
 /* resultado em duas partes curtas (número e unidade) e a próxima meta em poucas palavras */
@@ -322,7 +329,7 @@ function achados(o){const v=o.v,a=o.a||{},id=idadeDe(a),{V}=voz(o),A=[],ad=(n,u,
     if(o.x>0)ad(f1(o.x),'ml/kg/min','VO₂máx estimado','É quanto oxigênio o corpo consegue usar no esforço máximo. A tabela da idade usa este número.')}
   if(o.t==='coo'){const C=root.CORRIDA&&CORRIDA.NUCLEO,ve=o.dist/720;if(o.vo2)ad(f1(o.vo2),'ml/kg/min','VO₂máx estimado',`É quanto oxigênio o corpo consegue usar no esforço máximo: ${f1(o.vo2/3.5,0)} vezes o que gasta parado.`);
     if(C&&ve>0)ad(C.porKm(ve),'por km','Ritmo médio',`São ${f1(ve*3.6)} km/h sem parar por 12 minutos.`);const fo=C&&id>=20&&o.vo2?C.idadeFolego(o.vo2,a.sexo):null;
-    if(fo)ad((fo<=25?'até ':'')+fo+(fo>=75?'+':''),'anos','Idade do fôlego',`É a idade em que este VO₂máx é a média ${a.sexo==='F'?'das mulheres':'dos homens'}.${Math.abs(fo-id)>=3&&!(fo<=25&&id<=25)?fo<id?` ${V} tem ${id}: fôlego de gente mais nova.`:` ${V} tem ${id}: treinar baixa este número.`:''}`);
+    if(fo)ad((fo<=25?'até ':'')+fo+(fo>=85?'+':''),'anos','Idade do fôlego',`É a idade em que este VO₂máx é a média ${a.sexo==='F'?'das mulheres':'dos homens'}.${Math.abs(fo-id)>=3&&!(fo<=25&&id<=25)?fo<id?` ${V} tem ${id}: fôlego de gente mais nova.`:` ${V} tem ${id}: treinar baixa este número.`:''}`);
     if(+a.massa>0)ad(f1(a.massa*o.dist/1000,0),'kcal','Energia gasta','Perto de 1 kcal por quilo a cada quilômetro corrido.')}
   if(o.t==='med'){if(o.h&&o.e)ad(f1(o.e/o.h,2),'','Envergadura ÷ altura','Braço longo ajuda a alcançar mais alto e mais longe.');if(o.al)ad(f1(o.al/100,2),'m','Alcance em pé','É a partir dele que o app mede o salto e alcance.');
     const W=id>=6&&id<=19&&(a.sexo==='M'||a.sexo==='F')&&OMS[a.sexo][id];if(W&&o.h)ad(f1(W[1],0),'cm','Altura do meio na idade',`Aos ${id} anos, a faixa mais comum vai de ${f1(W[0],0)} a ${f1(W[2],0)} cm (OMS).`)}
@@ -333,11 +340,15 @@ const sec=(t,x='')=>`<div class="sh"><h3>${t}</h3>${x}</div>`,ini=r=>r.date.slic
 const PES='<svg viewBox="0 0 26 82" aria-hidden="true"><circle cx="13" cy="6.6" r="5.6"/><path d="M7 14.6h12a3.6 3.6 0 0 1 3.6 3.6v20a2 2 0 0 1-4 0V21h-.9v57.6a2.2 2.2 0 0 1-4.4 0V47h-.6v31.6a2.2 2.2 0 0 1-4.4 0V21h-.9v17.2a2 2 0 0 1-4 0v-20A3.6 3.6 0 0 1 7 14.6z"/></svg>';
 /* número do cartaz: valor, casas para a contagem e a palavra que vai embaixo */
 function placa(o){if(o.t==='coo')return[o.txt,o.x,'metros em 12 minutos'];if(o.t==='vo2'&&o.est)return[o.v.nivel,null,'nível em que parou'];if(o.t==='vo2')return[o.txt,o.x,o.x>0?'ml/kg/min':'nenhum nível completo'];if(o.t==='uni')return[o.txt,o.x,'% de diferença'];if(o.t==='sprint')return[o.txt,o.x,'segundos'];if(o.t==='med')return[f1(o.h||o.e||o.al,0),o.h||o.e||o.al,'centímetros'+(o.h&&o.e?' de altura':'')];return[o.txt,o.x,'centímetros']}
+/* quanto falta correr, saltar ou baixar para a nota subir: "cada 30 m a mais valem 1 ponto" */
+function ponto(o){const p=o.p,k=p&&p.pto;if(!(k>0)||!p.nota||p.nota>=99)return'';const n=x=>x===1?'vale 1 ponto':`vale ${x} pontos`,cm=1/k;
+  return o.t==='coo'?`cada ${Math.max(5,Math.round(k/5)*5)} m a mais valem 1 ponto`:o.t==='vo2'?`cada ${f1(k)} de VO₂máx a mais vale 1 ponto`:o.t==='sprint'?`cada ${f1(Math.max(.01,k),2)} s a menos vale 1 ponto`:cm>=1.5?`cada 1 cm a mais ${n(Math.round(cm))}`:`cada ${Math.round(k)||1} cm a mais vale 1 ponto`}
+const linhaNota=o=>{const p=o.p,t=ponto(o);return p&&p.nota?`<p class="ntl"><b>Nota ${p.nota}</b><span>A média ${DE(p.grupo)} é 50${t?`, e ${t}`:''}.</span></p>`:''};
 /* escada das faixas: serve de gráfico e de tabela */
 function escada(o){const p=o.p;if(o.t==='uni'){const R=[['Pequena','até 3,3%'],['Moderada','3,4 a 8,7%'],['Grande','8,8 a 14,9%'],['Muito grande','15% ou mais']],E=[0,3.35,8.75,14.95,25];
     return`<ol class="esc">${R.map(([n,f],i)=>`<li${i===o.i?` class="on" style="--p:${f1(100-lim((o.as-E[i])/(E[i+1]-E[i]),.04,.96)*100,0)}%"`:''}><span>${n}</span><b>${f}</b>${i===o.i?`<em><i></i></em>`:''}</li>`).join('')}</ol>`}
   if(!p)return'';const M=meta(o),F=faixas(p),fx=M&&M.prox?`${o.t==='sprint'?'−':'+'}${fmt(o,M.prox.falta)}${o.t==='vo2'?'':' '+p.un}`:'';
-  return`<ol class="esc">${[4,3,2,1,0].map(i=>`<li${i===p.i?` class="on" style="--p:${Math.round(dentro(p)*100)}%"`:''}><span>${i===p.i?p.n[i].replace(' (acima da média)',''):p.n[i]}</span>${i===p.i+1&&fx?`<small>${fx}</small>`:''}<b>${F[i]}</b>${i===p.i?'<em><i></i></em>':''}</li>`).join('')}</ol>`}
+  return`<ol class="esc">${[4,3,2,1,0].map(i=>`<li${i===p.i?` class="on" style="--p:${Math.round(dentro(p)*100)}%"`:''}><span>${i===p.i?p.n[i].replace(' (acima da média)',''):p.n[i]}</span>${i===p.i+1&&fx?`<small>${fx}</small>`:''}<b>${F[i]}</b>${i===p.i?'<em><i></i></em>':''}</li>`).join('')}</ol>${linhaNota(o)}`}
 /* de cada 10 pessoas do grupo, quantas ficam abaixo */
 function dez(o){const p=o.p;if(!p||!p.pct||p.pct<36)return'';const k=lim(Math.round(p.pct/10),1,10),{v}=voz(o),q=o.t==='vo2'||o.t==='coo'?'têm menos fôlego que':o.t==='sprint'?'correm menos que':'saltam menos que';
   return`<div class="card dez" data-ap><div class="pess" role="img" aria-label="${k} de 10">${Array.from({length:10},(_,i)=>`<i class="${i<k?'s':''}" style="--i:${i}">${PES}</i>`).join('')}</div><p>De cada 10 ${esc(p.grupo)}, <b>${k} ${k===1?q.replace('têm','tem').replace('correm','corre').replace('saltam','salta'):q} ${esc(v)}</b>.</p></div>`}
@@ -367,7 +378,7 @@ function palco(o,q,a){const pe=perso(),M=o&&meta(o),L=focos(o,q,a),n=prim(a),T=r
     <ol>${L.map(f=>`<li style="--c:var(--c-${f.cor})"><b>${esc(f.t)}</b><span>${esc(f.d)}</span></li>`).join('')}</ol>
     <p class="ofp">${pe?'São pontos de partida pelos resultados. Você decide o treino.':`${esc(PERSONAL())} monta os exercícios, as cargas e a progressão em cima dos seus números e envia para este app.`}</p>${bot}</div>`}
 const FONTES={sa:'Salto e alcance é o ponto mais alto da mão no salto menos o alcance em pé (teste de Sargent). Vale a média dos 3 saltos mais parecidos.',cmj:'A altura vem do tempo no ar: gravidade × tempo² ÷ 8. Mãos no quadril. Vale a média dos 3 saltos mais parecidos.',uni:'Diferença = (perna maior − perna menor) ÷ perna maior. As faixas são os quartis de 203 jogadores profissionais de futebol (Read et al., 2021).',sprint:'O tempo vai do bipe até o corpo cruzar a linha na câmera. No desenho, as posições no meio do caminho são uma estimativa com o formato da corrida de Usain Bolt em Berlim, 2009.',vo2:'O VO₂máx é estimado pelo nível em que a pessoa parou (vai e vem: Léger, 1988 e 1989; Yo-Yo: Bangsbo, 2008).',coo:'VO₂máx = 22,351 × quilômetros − 11,288 (Cooper, 1968). A fórmula nasceu com homens adultos; em jovens e em mulheres a margem de erro é maior. Em uma revisão de vários estudos, a distância em 12 minutos acompanhou o VO₂máx de laboratório com correlação de 0,78 (Mayorga-Vega et al., 2016). Para comparar, repita no mesmo percurso, com clima parecido.',med:'Medida por foto com referência, na parede ou pelo Medir o ambiente.',solto:'Um salto isolado. A classificação usa a média de 3.'};
-function fontes(o){const p=o.p,M=meta(o),L=[FONTES[o.t]];if(p)L.push(`Tabela: ${p.fonte}, ${p.grupo}.${p.corr?` Os tempos da tabela já estão somados aos ${f1(BIPE,2)} s entre o bipe e o primeiro passo (Haugen et al., 2012).`:''}`,p.pct?'A nota de 0 a 100 é a porcentagem do grupo que fica abaixo deste resultado.':'A nota de 0 a 100 divide as cinco faixas em partes iguais: 50 é o meio da faixa Média.');
+function fontes(o){const p=o.p,M=meta(o),L=[FONTES[o.t]];if(p)L.push(`Tabela: ${p.fonte}, ${p.grupo}.${p.corr?` Os tempos da tabela já estão somados aos ${f1(BIPE,2)} s entre o bipe e o primeiro passo (Haugen et al., 2012).`:''}`,p.pct?`Este resultado fica à frente de ${p.fora?`menos de ${p.fora}`:p.pct}% do grupo. Na nota de 0 a 100, 50 é a média e cada desvio-padrão vale 20 pontos: 30 fica à frente de 16% do grupo, 70 de 84% e 90 de 98%.`:'A nota de 0 a 100 divide as cinco faixas em partes iguais: 50 é o meio da faixa Média.');
   if(o.t==='uni')L.push('A nota de equilíbrio vai de 100 (pernas iguais) para baixo: 50 é o fim da faixa Moderada.');
   if(M&&!M.sem)L.push(`Projeção de 8 semanas: ${M.g.fonte}, média de vários estudos.`);if(o.t==='coo')L.push(`${{gps:'Distância pelo GPS do celular, com filtro para tirar o tremor do sinal'+(+o.v.precisao_gps_m>0?` (precisão informada de ${o.v.precisao_gps_m} m por ponto)`:'')+'. Em lugar aberto o erro costuma ficar em poucos por cento.',pista:'Distância contada em voltas e metros.'}[o.v.metodo]||''}`.trim(),'Os metros da tabela são o VO₂máx da tabela passado pela mesma fórmula.','Tempos em 5 e 10 km: Riegel, 1981. Ritmos de treino: partes da velocidade média do teste (65 a 75%, 88 a 92%, 100 a 105% e 110 a 120%), como ponto de partida. Batimentos: máximo de 208 − 0,7 × idade (Tanaka et al., 2001), que varia uns 10 bpm de pessoa para pessoa, com as faixas do ACSM.');if(o.t==='cmj'||o.t==='uni')L.push('Futebol profissional: Read et al., J Athl Train, 2021.');
   return`<details class="card ft"><summary>Como calculamos</summary>${L.map(x=>`<p class="note">${esc(x)}</p>`).join('')}</details>`}
@@ -385,7 +396,7 @@ function relatorio(){const B=$('#rBox');if(!B)return;larga();const id=dec(locati
   const o=ler(r,a),L=S().results,q=a?qualidades(a,L):null,ant=serie(r,L).filter(x=>x.date<r.date||x.date===r.date&&L.indexOf(x)<L.indexOf(r)).map(x=>ler(x,a)).filter(x=>x.x>0).at(-1),semCad=a&&(!idadeDe(a)||!a.sexo),cf=o.v.conferir;
   largura=B.clientWidth;const W=Math.max(240,largura-38),M=metaTxt(o),cv=curva(o,W),A=achados(o),es=escada(o);
   B.innerHTML=cartaz(o)
-    +(cf?`<div class="card avs"><b>Vale conferir esta medida</b><p class="note">${esc(cx(String(cf)))}${o.t==='coo'?'. A distância pode estar errada: refaça em lugar aberto, longe de prédios altos.':'. A média pode estar errada: refaça em vídeo de 60 q/s, de frente, com a mão inteira na imagem.'}</p></div>`:'')
+    +(cf?`<div class="card avs"><b>Vale conferir esta medida</b><p class="note">${esc(cx(String(cf)))}${o.t==='coo'?/fechou o app/.test(cf)?'. A distância pode estar errada. Antes do próximo teste, abra os ajustes do celular em Aplicativos, Kinetra, Bateria e escolha Sem restrições.':'. A distância pode estar errada: refaça em lugar aberto, longe de prédios altos'+(/GPS (parou|ficou)/.test(cf)?', sem apagar a tela. O botão Tela preta, durante a corrida, deixa guardar o celular no bolso.':'.'):'. A média pode estar errada: refaça em vídeo de 60 q/s, de frente, com a mão inteira na imagem.'}</p></div>`:'')
     +(!a?`<div class="card avs"><b>De quem é este resultado?</b><p class="note">Cadastre nome, idade e sexo para saber onde ele fica.</p><div class="row"><a class="btn pri" href="#atletas">Fazer cadastro</a></div></div>`:semCad?`<div class="card avs"><b>Complete o cadastro</b><p class="note">Com idade e sexo, o app mostra em que faixa este resultado fica.</p><div class="row"><button class="pri" data-r="cad">Completar agora</button></div></div>`:'')
     +(es?sec(o.t==='uni'?'Tamanho da diferença':'Onde '+(perso()?esc(prim(a)):'você')+' está',o.p?`<span>${esc(cx(o.p.grupo))}</span>`:'')+`<div class="card" style="--c:var(--c-${o.cor})">${es}</div>`:'')+(a?`<div style="--g:var(--g-${o.cor})">${dez(o)}</div>`:'')
     +(A.length?sec('O que os números dizem')+`<div class="ach">${A.map(x=>`<div data-ap><b>${x.n}${x.u?`<small${x.u.length>4?' class="q"':''}>${x.u}</small>`:''}</b><span><strong>${x.t}</strong>${nb(x.d)}</span></div>`).join('')}</div>`:'')
@@ -472,6 +483,7 @@ const CSS=`
 .esc{list-style:none;margin:-4px 0;padding:0}
 .esc li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-bottom:1px solid var(--line);font-size:15.5px}
 .esc li:last-child{border-bottom:0}.esc li:has(+.on){border-bottom:0}
+.ntl{display:flex;align-items:center;gap:14px;margin:12px 0 0;padding-top:14px;border-top:1px solid var(--line)}.ntl b{flex:none;font:800 21px/1 var(--fd);font-stretch:80%;font-variant-numeric:tabular-nums}.ntl span{font-size:14px;line-height:1.4;color:var(--mut)}
 .esc span{flex:1}.esc b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
 .esc small{font:700 12.5px/1 var(--ff);padding:6px 9px;border-radius:999px;background:var(--pan2);white-space:nowrap}
 .esc .on{position:relative;min-height:66px;padding-bottom:14px;border:0;border-radius:15px;background:var(--c);color:#0a0a0a}

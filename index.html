@@ -408,7 +408,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 29/12/2026 (47) · funciona sem internet · voz da abertura gerada por computador</p>
+  <p class="note" id="ver">Versão 31/12/2026 (48) · funciona sem internet · voz da abertura gerada por computador</p>
 </section>
 
 <!-- SALTO -->
@@ -538,7 +538,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
     <p class="ath" id="kAth"></p>
     <p class="lbl">Como medir</p>
     <div class="seg" id="kMode"><button data-v="gps" aria-pressed="true">GPS, na rua</button><button data-v="pista">Pista, por voltas</button></div>
-    <p class="note" id="kSemGps" hidden><b>O Kinetra instalado neste celular é antigo e não lê o GPS.</b> Instale o Kinetra 9 para Android por cima dele (os resultados continuam) ou use o modo Pista.</p>
+    <p class="note" id="kSemGps" hidden><b>O Kinetra instalado neste celular é antigo e não lê o GPS.</b> Instale o Kinetra 10 para Android por cima dele (os resultados continuam) ou use o modo Pista.</p>
   </div>
     <div class="beep">
     <div class="blbl" id="kLbl">GPS</div>
@@ -547,6 +547,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
     <div class="row"><button class="go" id="kGo">Ligar GPS</button><button id="kOff" hidden>Desligar</button></div>
     <div class="row" id="kAjusteRow"><button id="kAjuste" hidden>Abrir ajustes do celular</button></div>
     <p id="kDica" hidden></p>
+    <div id="kBat" hidden><p><b>Falta um ajuste para correr com a tela apagada.</b> Deixe o Android não limitar a bateria do Kinetra. Sem isso, ele pode cortar o GPS no meio do teste.</p><button id="kBatGo">Permitir</button></div>
   </div>
   <div class="step"><i>2</i><b>Como fazer</b></div>
   <div class="card">
@@ -567,8 +568,9 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
 <div id="kRun" hidden role="dialog" aria-label="Teste em andamento">
   <div><div id="rTop"></div><div id="rBig">10</div><div id="rSub"></div></div>
   <div><svg id="rMap" viewBox="0 0 320 150" aria-hidden="true"></svg><div id="rBars" aria-hidden="true"></div><div class="bst"><div><span id="rT">0:00</span><small>Tempo</small></div><div><span id="rR">—</span><small id="rL">Ritmo por km</small></div><div id="rMb"><span id="rM">—</span><small>Ritmo médio</small></div></div></div>
-  <div><button id="rVolta" hidden>+1 volta</button><button id="rStop"><span>Segure para encerrar</span></button><p id="rDica"></p></div>
+  <div><button id="rVolta" hidden>+1 volta</button><button id="rPreta" hidden>Tela preta para o bolso</button><button id="rStop"><span>Segure para encerrar</span></button><p id="rDica"></p></div>
 </div>
+<div id="kPreta" hidden><b id="pM"></b><span id="pT"></span><p>O teste continua. Pode guardar o celular: a tela fica assim, escura e sem aceitar toque.</p><div id="pDes" role="button" tabindex="0" aria-label="Voltar para a tela do teste"><i></i>Deslize para voltar</div></div>
 
 <!-- MEDIDAS -->
 <section id="medidas">
@@ -685,9 +687,9 @@ try{const raw=localStorage.getItem(KEY);let s=null;try{s=JSON.parse(raw)}catch(e
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){setTimeout(()=>toast('Não salvou: a memória do app está cheia. Copie o CSV em Atletas e apague resultados antigos.'),0);return false}};
 const curA=()=>S.athletes.find(a=>a.id===S.cur);
 function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,date:now(),summary,values};S.results.push(r);const ok=save();renderHist();if(ok)toast('Salvo'+(aid?' para '+((S.athletes.find(a=>a.id===aid)||{}).nome||''):' (sem atleta)'));dispatchEvent(new CustomEvent('kinetra:resultado',{detail:r}));return r}
-/* app Android: aviso de versão nova já baixada (Android 9 em diante) e de app antigo, que demora a abrir com internet ruim e não lê o GPS */
-function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp\/(\d+)/),velho=/; wv\)/.test(navigator.userAgent)&&(!m||+m[1]<9),n=A?A.nova():0,at=+(($('#ver').textContent.match(/\((\d+)\)/)||[])[1]||0);
-  $('#avRow').hidden=!(n>at);$('#avApp').hidden=!(velho||n>at);$('#avTx').innerHTML=n>at?`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`:velho?'<b>Seu Kinetra instalado é antigo.</b> Instale o Kinetra 9 por cima dele para abrir na hora sem internet e medir a corrida pelo GPS. Os resultados continuam no celular.':''}
+/* app Android: aviso de versão nova já baixada (app 9 em diante) e de app antigo: até o 8 demora a abrir com internet ruim, até o 9 perde a corrida se o GPS parar com a tela apagada */
+function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp\/(\d+)/),velho=/; wv\)/.test(navigator.userAgent)&&(!m||+m[1]<10),n=A?A.nova():0,at=+(($('#ver').textContent.match(/\((\d+)\)/)||[])[1]||0);
+  $('#avRow').hidden=!(n>at);$('#avApp').hidden=!(velho||n>at);$('#avTx').innerHTML=n>at?`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`:velho?'<b>Instale o Kinetra 10 por cima deste.</b> Ele continua medindo a corrida quando o GPS do celular para com a tela apagada. Os resultados continuam no celular.':''}
 $('#avGo').onclick=()=>window.KinetraApp&&KinetraApp.atualizar();addEventListener('kinetra:nova',avisoApp);avisoApp();
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
@@ -1127,7 +1129,7 @@ function jClass(hs,atts){J.res=null;
   if(b.cv>CV_MAX)return box(`<b>Saltos muito diferentes entre si</b> <span class="note">(variação de ${f1(b.cv)}%, o limite é ${CV_MAX}%). Faça mais um salto: o app usa os 3 mais parecidos.</span>`);
   const R=CMJ_REF.find(r=>age>=r[0]&&age<=r[1]);
   if(!R)return box(`<p class="note">Sem referência para ${age} anos.</p>`);
-  const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(Math.round(b.m*10)/10-mu)/sdv,c=CLS.find(c=>z>=c[1]&&z<c[2]),cm=z=>f1(mu+z*sdv);
+  const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(Math.round(b.m*10)/10-mu)/sdv,c=CLS.find(c=>z>=c[1]-1e-9&&z<c[2]-1e-9),cm=z=>f1(mu+z*sdv);
   J.res={kind:'voo',m:b.m,cv:b.cv,v:b.v,nivel:c[0],grupo:`${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')}, ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}`,norma:'Koivunen et al., 2026',atts:b.idx.map(i=>atts[i])};
   return pronto('Média dos 3 saltos',f1(b.m),'cm',c[0],`${J.res.grupo} · variação de ${f1(b.cv)}%`,`<p class="nt">${S?'Celular no quadril não mede o alcance: a':'Abaixo de 15 anos a'} classificação usa o salto pelo tempo de voo, com as mãos no quadril.</p>`,J.res.atts.every(a=>a.saved),'jRes')}
 /* cartão do resultado da série, na cor do teste. As faixas, a comparação e a meta ficam na tela de resultado */
@@ -1318,7 +1320,7 @@ function cClass(hs,atts){C.res=null;atts=cBons(atts);hs=atts.map(a=>a.h);const a
   const b=best3(hs);if(b.cv>CV_MAX)return box(`<b>Saltos muito diferentes entre si</b> <span class="note">(variação de ${f1(b.cv)}%, o limite é ${CV_MAX}%). Faça mais um salto: o app usa os 3 mais parecidos.</span>`);
   const R=age&&(sx==='M'||sx==='F')&&CMJ_REF.find(r=>age>=r[0]&&age<=r[1]);
   if(!R){C.res={m:b.m,cv:b.cv,v:b.v,nivel:'',grupo:'',norma:'',atts:b.idx.map(i=>atts[i])};return pronto('Média dos 3 saltos',f1(b.m),'cm','',`variação de ${f1(b.cv)}%`,'<p class="nt">Para classificar, informe idade (6 anos ou mais) e sexo do atleta em Atletas (botão Editar).</p>'+cNotaPouso(C.res.atts),C.res.atts.every(a=>a.saved),'cRes')}
-  const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(Math.round(b.m*10)/10-mu)/sdv,c=CLS.find(c=>z>=c[1]&&z<c[2]),cm=z=>f1(mu+z*sdv),grp=`${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')}, ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}`;
+  const mu=sx==='M'?R[2]:R[4],sdv=sx==='M'?R[3]:R[5],z=(Math.round(b.m*10)/10-mu)/sdv,c=CLS.find(c=>z>=c[1]-1e-9&&z<c[2]-1e-9),cm=z=>f1(mu+z*sdv),grp=`${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')}, ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}`;
   C.res={m:b.m,cv:b.cv,v:b.v,nivel:c[0],grupo:grp,norma:'Koivunen et al., 2026',atts:b.idx.map(i=>atts[i])};
   return pronto('Média dos 3 saltos',f1(b.m),'cm',c[0],`${grp} · variação de ${f1(b.cv)}%`,cNotaPouso(C.res.atts),C.res.atts.every(a=>a.saved),'cRes')}
 /* salto com uma perna: média dos 3 mais parecidos em cada perna, assimetria e comparação com o salto com os dois pés */
@@ -1347,7 +1349,7 @@ function cUniSave(){const q=C.uni;if(!q)return;const all=[...q.D.atts,...q.E.att
 function cRelData(){const a=curA();if(!a)return null;const rs=S.results.filter(r=>r.aid===S.cur&&r.test==='salto'&&r.values&&r.values.metodo==='chão');
   const bis=rs.filter(r=>r.values.tipo==='dois pés'&&+r.values.media_cm>0),unis=rs.filter(r=>r.values.tipo==='uma perna'&&+r.values.direita_cm>0&&+r.values.esquerda_cm>0);
   const age=Math.floor(+a.idade)||null,sx=a.sexo,R=age&&(sx==='M'||sx==='F')&&CMJ_REF.find(r=>age>=r[0]&&age<=r[1]);
-  const cls=m=>{if(!R)return null;const mu=sx==='M'?R[2]:R[4],sd=sx==='M'?R[3]:R[5],z=(Math.round(m*10)/10-mu)/sd,c=CLS.find(c=>z>=c[1]&&z<c[2]);
+  const cls=m=>{if(!R)return null;const mu=sx==='M'?R[2]:R[4],sd=sx==='M'?R[3]:R[5],z=(Math.round(m*10)/10-mu)/sd,c=CLS.find(c=>z>=c[1]-1e-9&&z<c[2]-1e-9);
     return{nivel:c[0],faixa:c[3],z,grupo:`${sx==='M'?(age<18?'meninos':'homens'):(age<18?'meninas':'mulheres')} de ${R[1]>100?R[0]+' anos ou mais':R[0]+' a '+R[1]+' anos'}`}};
   const B=bis.at(-1),Bp=bis.at(-2),U=unis.at(-1),Up=unis.at(-2),v=U&&U.values,cvM=v?Math.max(+v.variacao_dir_pct||0,+v.variacao_esq_pct||0):0;
   return{nome:a.nome,idade:age,sexo:sx,
@@ -1440,7 +1442,7 @@ function sTab(){const d=+$('#sDist').value,a=curA(),id=a?Math.floor(+a.idade)||0
 $('#sQuick').onclick=e=>{const m=e.target.dataset.m;if(!m)return;$('#sDist').value=m;sTab()};$('#sDist').addEventListener('input',sTab);
 function sShow(t){const d=+$('#sDist').value||NaN;SP.res={t,d};$('#sT').innerHTML=f1(t,2)+'<small>s</small>';$('#sMsg').textContent='Chegada!';
   $('#sKv').innerHTML=`<div><b>${f1(d/t,2)} m/s</b><span>Velocidade média</span></div><div><b>${f1(d/t*3.6,1)} km/h</b><span>Velocidade média</span></div>`;$('#sSave').disabled=false}
-$('#sSave').onclick=()=>{const r=SP.res;if(!r)return;const novo=addResult('sprint',`${f1(r.d,0)} m em ${f1(r.t,2)} s (${f1(r.d/r.t*3.6,1)} km/h)`,{distancia_m:r.d,tempo_s:+r.t.toFixed(3),vel_media_ms:+(r.d/r.t).toFixed(2)});$('#sSave').disabled=true;verRes(novo)};
+$('#sSave').onclick=()=>{const r=SP.res;if(!r)return;const novo=addResult('sprint',`${f1(r.d,r.d%1?1:0)} m em ${f1(r.t,2)} s (${f1(r.d/r.t*3.6,1)} km/h)`,{distancia_m:r.d,tempo_s:+r.t.toFixed(3),vel_media_ms:+(r.d/r.t).toFixed(2)});$('#sSave').disabled=true;verRes(novo)};
 
 /* ---------- SHUTTLE / YO-YO ---------- */
 const YY1=[[5,10,1],[9,12,1],[11,13,2],[12,13.5,3],[13,14,4],[14,14.5,8],[15,15,8],[16,15.5,8],[17,16,8],[18,16.5,8],[19,17,8],[20,17.5,8],[21,18,8],[22,18.5,8],[23,19,8]];
