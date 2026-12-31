@@ -691,10 +691,18 @@ function addResult(test,summary,values,aid=S.cur){const r={id:uid(),aid,test,dat
    e o aplicativo que baixa e instala as próprias versões (11 em diante): o que ele já fez, o que falta permitir e o que não deu certo.
    APK = número do que está em apk/kinetra.apk */
 const APK=11,APK_URL='https://raw.githubusercontent.com/andrewsfp02-commits/testes-fisicos/main/apk/kinetra.apk';let avFaz=null;
+/* telas novas que acabaram de baixar entram na hora se a pessoa ainda não tocou em nada: no início, até 1 minuto depois de abrir o app ou de
+   voltar para ele depois de 5 minutos fora. Uma tentativa por versão. Fora disso fica o aviso com o botão, ou entram na próxima abertura */
+let solto=performance.now(),saiu=0;const naIntro=()=>!!document.getElementById('intro');
+for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>{if(!naIntro())solto=NaN},{capture:true,passive:true});
+function troca(n){try{sessionStorage['ftlab.auto']=n}catch(e){}window.KinetraApp.atualizar()}
+function entraNova(n){let ja='';try{ja=sessionStorage['ftlab.auto']}catch(e){return}
+  if(ja===String(n)||!(performance.now()-solto<6e4)||document.hidden||!['','#','#inicio'].includes(location.hash)||document.querySelector('[role=dialog]:not([hidden])'))return;
+  if(naIntro()){clearTimeout(entraNova.h);entraNova.h=setTimeout(avisoApp,300)}else troca(n)}
 function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp\/(\d+)/),vn=m?+m[1]:0,velho=/; wv\)/.test(navigator.userAgent)&&vn<11,n=A?A.nova():0,at=+(($('#ver').textContent.match(/\((\d+)\)/)||[])[1]||0);
   let a=null;try{a=A&&A.aplicativo?JSON.parse(A.aplicativo()):null}catch(e){}
   const baixar=()=>{location.href=APK_URL},q=!a?0:a.pronto||a.nova,mb=a&&a.bytes?`, ${Math.round(a.bytes/1e6)} MB`:'';
-  const [t,b,f,nao]=n>at?[`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`,'Atualizar agora',()=>A.atualizar()]
+  const [t,b,f,nao]=n>at?[`<b>Versão ${n} pronta.</b> Já está no celular e entra na próxima vez que o app abrir.`,'Atualizar agora',()=>troca(n)]
     :velho?[`<b>Instale o Kinetra ${APK} por cima deste.</b> ${vn<10?'A corrida continua medida com a tela apagada, e as':'As'} próximas versões entram sozinhas. Quando o download acabar, toque em Abrir e em Atualizar. Seus resultados continuam no celular.`,`Baixar o Kinetra ${APK}`,baixar]
     :!a?[]:a.pct>=0?[`<b>Baixando o Kinetra ${q}: ${a.pct}%.</b> Pode continuar usando o app.`]
     :a.recusou?[`<b>O celular não deixou o Kinetra ${q} entrar sozinho.</b> Baixe e instale por cima deste. Seus resultados continuam no celular.`,`Baixar o Kinetra ${q}`,baixar]
@@ -702,9 +710,10 @@ function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp
       :[`<b>Kinetra ${q} pronto.</b> Toque em Instalar e confirme no aviso do celular. Seus resultados continuam.`,'Instalar',()=>A.instalar()]
     :a.nova?a.cabe?[`<b>Kinetra ${q} disponível${mb}.</b> Ele baixa sozinho no Wi-Fi.`,'Baixar agora',()=>A.baixar()]:[`<b>Falta espaço para o Kinetra ${q}.</b> Libere uns ${Math.ceil(a.bytes*4/1e8)*100} MB no celular e abra o app de novo.`]
     :!a.pode&&a.silencio&&!localStorage['ftlab.naoInstala']?['<b>Deixe o Kinetra se atualizar sozinho.</b> Permita uma vez que ele instale as próprias versões novas. Depois disso, nada mais a fazer.','Permitir',()=>A.permitir(),true]:[];
-  $('#avApp').hidden=!t;$('#avRow').hidden=!b;$('#avNo').hidden=!nao;$('#avTx').innerHTML=t||'';if(b)$('#avGo').textContent=b;avFaz=f||null}
+  $('#avApp').hidden=!t;$('#avRow').hidden=!b;$('#avNo').hidden=!nao;$('#avTx').innerHTML=t||'';if(b)$('#avGo').textContent=b;avFaz=f||null;if(n>at)entraNova(n)}
 $('#avGo').onclick=()=>avFaz&&avFaz();$('#avNo').onclick=()=>{try{localStorage['ftlab.naoInstala']='1'}catch(e){}avisoApp()};
-for(const e of['kinetra:nova','kinetra:aplicativo'])addEventListener(e,avisoApp);document.addEventListener('visibilitychange',()=>{if(!document.hidden)avisoApp()});avisoApp();
+for(const e of['kinetra:nova','kinetra:aplicativo'])addEventListener(e,avisoApp);document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();return}if(Date.now()-saiu>3e5)solto=performance.now();avisoApp()});avisoApp();
+try{const S=sessionStorage,v=($('#ver').textContent.match(/\((\d+)\)/)||[])[1];if(S['ftlab.auto']===v){S['ftlab.auto']='';toast('Kinetra atualizado para a versão '+v)}}catch(e){}
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
 /* ---------- navegação ---------- */
