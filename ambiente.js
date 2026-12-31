@@ -469,7 +469,7 @@ function build(){const sec=$('#ambiente');if(!sec||sec.dataset.ok)return;sec.dat
   $('#ambReset').onclick=()=>{if(!confirmReset())return;Mem.d={fk:1,fn:0,cls:{},corr:[],auto:0,cal:[]};Mem.save();learnPanel();recompute()};
   sec.querySelectorAll('#ambProtoD button').forEach(b=>b.onclick=()=>{st.protoD=+b.dataset.d;st.pr.buf=[];st.pr.lock=null;st.pr.last=null;
     sec.querySelectorAll('#ambProtoD button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#ambProtoHow').hidden=!st.protoD;
-    if(st.protoD)loadPoseAmb().catch(()=>{});if(st.frozen)refinePeople(st.frozen).then(()=>{recompute();draw(st.frozen.c,st.frozen.W,st.frozen.H)});else recompute();protoPanel();
+    if(st.protoD)loadPoseAmb().catch(()=>{});if(st.frozen){const fr=st.frozen;refinePeople(fr).then(()=>{if(st.frozen!==fr)return;recompute();draw(fr.c,fr.W,fr.H)})}else recompute();protoPanel();
     msg(st.protoD?'Marca de '+st.protoD+' m: calcanhares na linha amarela, de frente, braços ao lado do corpo':'')});
   $('#ambProtoCalGo').onclick=()=>{const v=parseFloat(String($('#ambProtoReal').value||$('#ambProtoReal').placeholder).replace(',','.'));if(!(v>0))return;
     if(protoCalibrate(v>10?v/100:v)){$('#ambProtoReal').value='';recompute();learnPanel();protoPanel();if(st.frozen)draw(st.frozen.c,st.frozen.W,st.frozen.H);msg('Lente calibrada. As próximas medidas já saem corrigidas.')}else msg('Espere a medida travar (fique parado na marca) antes de calibrar')};
