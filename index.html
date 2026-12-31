@@ -716,7 +716,7 @@ function avisoApp(){const A=window.KinetraApp,m=navigator.userAgent.match(/TFApp
 $('#avGo').onclick=()=>avFaz&&avFaz();$('#avNo').onclick=()=>{try{localStorage['ftlab.naoInstala']='1'}catch(e){}avisoApp()};
 for(const e of['kinetra:nova','kinetra:aplicativo'])addEventListener(e,avisoApp);addEventListener('kinetra:nova',entraNova);
 document.addEventListener('visibilitychange',()=>{clearTimeout(sair);if(document.hidden){saiu=Date.now();sair=setTimeout(()=>{if(document.hidden&&Date.now()-saiu<1e4)entraNova()},3e3);return}
-  if(Date.now()-saiu>3e5)solto=performance.now();avisoApp()});avisoApp();
+  if(Date.now()-saiu>3e5)solto=performance.now();avisoApp()});avisoApp();if(!document.hidden)entraNova();// pode ter acabado de baixar antes de a página abrir
 try{const S=sessionStorage,v=telas(),diz=()=>toast('Kinetra atualizado para a versão '+v);if(S['ftlab.auto']===String(v)){S['ftlab.auto']='';if(document.hidden)document.addEventListener('visibilitychange',diz,{once:true});else diz()}}catch(e){}
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
