@@ -412,7 +412,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
     <a class="tile" href="#conta" id="ctTile" hidden><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-6 15-6 16 0"/></svg></span><span class="tx"><b>Conta</b><span>Login, professor e privacidade</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 02/01/2027 (52) · funciona sem internet · voz da abertura gerada por computador</p>
+  <p class="note" id="ver">Versão 02/01/2027 (53) · funciona sem internet · voz da abertura gerada por computador</p>
 </section>
 
 <!-- SALTO -->
@@ -1259,7 +1259,7 @@ const CF=8;// passo 1: quadros 8× menores
 function cJob(e,fps,W,H){const ch=Math.floor(H/CF),X0=Math.max(0,(e.x0-2)*CF),X1=Math.min(W,(e.x1+3)*CF),Y0=Math.max(0,Math.round((e.yc-.16*ch)*CF)),Y1=Math.min(H,(e.yc+5)*CF);
   const r3=Math.round(.3*fps),ref=e.s0!=null?[Math.max(e.s0,e.s1-r3),e.s1]:[e.n0,Math.min(e.n1,e.n0+r3)],ref2=e.n0!=null?[e.n0,Math.min(e.n1,e.n0+r3)]:null;
   const fa=Math.max(e.i0,e.f0-r3),fb=Math.min(e.i1,e.f1+r3);
-  return{e,X0,X1,Y0,Y1,cw:X1-X0,ch:Y1-Y0,ref,ref2,fa,fb,lo:Math.min(ref[0],fa),hi:Math.max(fb,ref2?ref2[1]:fb),F:[],T:[],idx:[],Rs:null,nRs:0,Rs2:null,nRs2:0,ap:Math.round((e.f0+e.f1)/2),apx:null}}
+  return{e,kMin:.25*Math.max(W,H),X0,X1,Y0,Y1,cw:X1-X0,ch:Y1-Y0,ref,ref2,fa,fb,lo:Math.min(ref[0],fa),hi:Math.max(fb,ref2?ref2[1]:fb),F:[],T:[],idx:[],Rs:null,nRs:0,Rs2:null,nRs2:0,ap:Math.round((e.f0+e.f1)/2),apx:null}}
 // quadro do ponto mais alto (versão 45): guarda o quadro inteiro, pequeno, para a foto com a medida. img = canvas colorido; g = cinza (ao vivo)
 function cGrab(img,W,H,g){const k=Math.min(1,560/W),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');
   if(img)x.drawImage(img,0,0,W,H,0,0,c.width,c.height);else{const t=document.createElement('canvas');t.width=W;t.height=H;const tx=t.getContext('2d'),d=tx.createImageData(W,H);
@@ -1277,11 +1277,12 @@ function cApex(j,r,h){const A=j.apx;if(!A||!r.apex||!(r.apex.z>3))return null;co
 // guarda o recorte do quadro i (cinza) no trabalho j
 function cTake(j,i,g,W,t){const inR=i>=j.ref[0]&&i<=j.ref[1],inR2=j.ref2&&i>=j.ref2[0]&&i<=j.ref2[1],inE=i>=j.fa&&i<=j.fb;if(!inR&&!inR2&&!inE)return;
   const c=new Uint8Array(j.cw*j.ch);for(let y=0;y<j.ch;y++)c.set(g.subarray((j.Y0+y)*W+j.X0,(j.Y0+y)*W+j.X1),y*j.cw);
+  if(SC.level)SC.level(c,j.cw,j.ch,j.Y0,CF,j.e,i);// brilho automático da câmera (versão 51)
   const acc=(k)=>{if(!j[k])j[k]=new Float32Array(c.length);const R=j[k];for(let p=0;p<c.length;p++)R[p]+=c[p];j['n'+k]++};
   if(inR)acc('Rs');if(inR2)acc('Rs2');if(inE){j.F.push(c);j.T.push(t);j.idx.push(i)}}
 function cMeasure(j){const div=(R,n)=>{if(!R||!n)return null;for(let p=0;p<R.length;p++)R[p]/=n;return R};
   const k0=Math.max(0,j.idx.indexOf(j.e.f0)),k1=j.idx.indexOf(j.e.f1);
-  const r=SC.measure({F:j.F,ts:j.T,cw:j.cw,ch:j.ch,ycF:j.e.yc*CF+(CF>>1)-j.Y0,Rs:div(j.Rs,j.nRs),Rs2:div(j.Rs2,j.nRs2),k0,k1:k1<0?j.F.length-1:k1},{mode:'fit'});
+  const r=SC.measure({F:j.F,ts:j.T,cw:j.cw,ch:j.ch,ycF:j.e.yc*CF+(CF>>1)-j.Y0,Rs:div(j.Rs,j.nRs),Rs2:div(j.Rs2,j.nRs2),split:!!j.e.split,kMin:j.kMin,k0,k1:k1<0?j.F.length-1:k1},{mode:'fit'});
   r.thumb=r.ok?cThumb(j,r):null;r.box=[j.X0,j.Y0,j.X1,j.Y1];if(r.ok){const p=r.pouso;r.dl=p?p.dl*100:null;r.pz=r.dl!=null&&r.dl>=POUSO_CM}r.apx=r.ok?cApex(j,r,r.h*100):null;j.apx=null;return r}
 /* pouso (versão 45): o detector mede o degrau da sola entre a subida e a descida (salto-chao.js). Com o pouso mais baixo que a decolagem
    (joelho dobrado ou calcanhar no chão), o tempo no ar cresce cerca de metade do degrau e o salto parece maior (Gonçalves et al., PeerJ 2024).
@@ -1315,7 +1316,7 @@ async function cVid(ctx){// ctx: atleta e apoio de quando a análise começou (p
   finally{src.close()}
   if(run!==C.run)return;
   const sc=SC.scan(Q,ts,cw,ch),eff=sc.fps||fps*slow,jobs=sc.eps.filter(e=>e.ok).map(e=>cJob(e,eff,W,H));
-  let found=0;const miss=[];const shadow=sc.eps.some(e=>!e.ok&&/sombra/.test(e.why||''));
+  let found=0;const miss=[];const shadow=sc.eps.some(e=>!e.ok&&e.s0!=null&&e.n0!=null&&/sombra/.test(e.why||''));// só entre duas paradas: no começo e no fim é a pessoa mexendo no celular
   if(jobs.length){cMsg('Medindo os saltos…');src=await cSrc();
     const g=document.createElement('canvas');g.width=W;g.height=H;const gx=g.getContext('2d',{willReadFrequently:true});
     try{let jn=0;const lo=Math.min(...jobs.map(j=>j.lo)),hi=Math.max(...jobs.map(j=>j.hi));if(lo>0)src.release(lo);
@@ -1326,16 +1327,17 @@ async function cVid(ctx){// ctx: atleta e apoio de quando a análise começou (p
         const ys=jobs.filter(j=>!j.done&&i>=j.lo&&i<=j.hi),y0=Math.min(...ys.map(j=>j.Y0)),y1=Math.max(...ys.map(j=>j.Y1));
         gx.drawImage(fr.img,0,y0,W,y1-y0,0,y0,W,y1-y0);const d=gx.getImageData(0,y0,W,y1-y0).data,gr=new Uint8Array(W*H);SC.gray(d,W*(y1-y0),gr.subarray(y0*W,y1*W));
         for(const j of ys){cTake(j,i,gr,W,ts[i]);if(i===j.ap&&!j.apx)try{j.apx=cGrab(fr.img,W,H)}catch(e){}}src.release(i+1);
-        for(const j of jobs)if(!j.done&&i>=j.hi){j.done=true;const r=cMeasure(j);j.F=null;if(r.ok){cAdd(r,eff,'vid',ctx);found++}else miss.push(r.why);jn++;cMsg(`Medindo os saltos… ${jn} de ${jobs.length}`);await new Promise(r=>setTimeout(r,0))}}
-      for(const j of jobs)if(!j.done&&j.F&&j.F.length>8){j.done=true;const r=cMeasure(j);j.F=null;if(r.ok){cAdd(r,eff,'vid',ctx);found++}else miss.push(r.why)}}
+        for(const j of jobs)if(!j.done&&i>=j.hi){j.done=true;const r=cMeasure(j);j.F=null;if(r.ok){cAdd(r,eff,'vid',ctx);found++}else miss.push(j.e.split&&!/poucos/.test(r.why||'')?'passo':r.why);jn++;cMsg(`Medindo os saltos… ${jn} de ${jobs.length}`);await new Promise(r=>setTimeout(r,0))}}
+      for(const j of jobs)if(!j.done&&j.F&&j.F.length>8){j.done=true;const r=cMeasure(j);j.F=null;if(r.ok){cAdd(r,eff,'vid',ctx);found++}else miss.push(j.e.split&&!/poucos/.test(r.why||'')?'passo':r.why)}}
     catch(e){C.vrErr=String(e&&e.message||e);if(!src.compat&&run===C.run){C.noVR=true;return cVid(ctx)}}finally{src.close()}}
   if(run!==C.run)return;
   const last=C.att.filter(a=>a.src===C.key).at(-1);if(last&&last.box)cDrawFloor(last.box,last.yc);
   // só conta como "não medido" o trecho em que o pé saiu do chão mas a parábola não fechou
   const nm=miss.filter(w=>/nítido|visto/.test(w||'')).length;
   cMsg((found?`Pronto: ${found} salto(s)`:'Nenhum salto medido.')+(nm?` · ${nm} salto(s) sem medida: o pé não ficou nítido no ar. Câmera lenta (120 ou 240 q/s) e boa luz resolvem.`:'')
+    +(miss.some(w=>/poucos/.test(w||''))?' · Há saltos seguidos com uma perna que não dá para medir com segurança nesses quadros por segundo: grave em câmera lenta (120 ou 240 q/s).':'')
     +(shadow?' · Há sombra ou reflexo no chão perto do celular: evite luz forte (janela, sol) atrás do atleta.':'')
-    +(!found&&!nm&&!shadow?' Confira o passo a passo: celular rente ao chão, pés inteiros na imagem e 2 s parado antes e depois de cada salto.':'')
+    +(!found&&!nm&&!shadow&&!miss.some(w=>/poucos/.test(w||''))?' Confira o passo a passo: celular rente ao chão, pés inteiros na imagem e 2 s parado antes e depois de cada salto.':'')
     +` · ${f1((performance.now()-T0)/1000,1)} s`);$('#cRe').hidden=false}
 function cDrawFloor(b,yc){cX.save();cX.strokeStyle='#ff2d55';cX.lineWidth=Math.max(2,cC.width/360);cX.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);cX.beginPath();cX.moveTo(b[0],b[1]+yc+.5);cX.lineTo(b[2],b[1]+yc+.5);cX.stroke();
   cX.fillStyle='#ff2d55';cX.font=`800 ${Math.max(14,cC.width/30)}px Archivo,sans-serif`;cX.fillText('chão',b[0]+2,b[1]-6);cX.restore()}
@@ -1424,7 +1426,7 @@ function cLive(){const run=++C.run,W0=cV.videoWidth,H0=cV.videoHeight,k=Math.min
   const analyze=()=>{const n0=Math.max(L.base,L.n-Math.round(10*L.fps)),Q=L.Q.slice(n0-L.base),ts=L.ts.slice(n0-L.base);if(Q.length<20)return;
     const sc=SC.scan(Q,ts,cw,ch);L.fps=sc.fps||L.fps;
     for(const e of sc.eps){if(!e.ok||e.n0==null||e.n1-e.n0<Math.round(.3*L.fps))continue;const tf0=ts[e.f0];if(L.done.some(t=>Math.abs(t-tf0)<.25))continue;
-      const g={...e};for(const kk of['i0','i1','s0','s1','n0','n1','f0','f1'])if(g[kk]!=null)g[kk]+=n0;const j=cJob(g,L.fps,W,H);
+      const g={...e};for(const kk of['i0','i1','s0','s1','n0','n1','f0','f1'])if(g[kk]!=null)g[kk]+=n0;g.lv0=n0;const j=cJob(g,L.fps,W,H);
       if(!L.ring.has(j.lo)){L.done.push(tf0);continue}// já saiu da memória
       L.done.push(tf0);for(let i=j.lo;i<=j.hi;i++){const f=L.ring.get(i);if(f)cTake(j,i,f,W,L.ts[i-L.base])}{const f=L.ring.get(j.ap);if(f)try{j.apx=cGrab(null,W,H,f)}catch(e){}}
       const r=cMeasure(j);if(r.ok){cAdd(r,L.fps,'cam');L.box=r.box;L.yc=r.yc;beepNow(880,.25)}

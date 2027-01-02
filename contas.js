@@ -1,4 +1,4 @@
-/* Kinetra · Telas de conta, turmas e acompanhamento (versão 52)
+/* Kinetra · Telas de conta, turmas e acompanhamento (versão 53)
    Entrada: aluno ou professor. Professor: turmas > grupos > alunos, quem precisa de atenção, convite por link, pedir testes.
    Aluno: ficha (anamnese), como está hoje, o que o professor pediu, o que já foi enviado.
    As turmas funcionam sem conta; convite e envio automático precisam do servidor (nuvem.js). */

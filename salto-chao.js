@@ -20,6 +20,20 @@ function down(src,w,h,f,dst){const cw=Math.floor(w/f),ch=Math.floor(h/f),o=dst||
 // RGBA (ImageData) -> cinza
 function gray(rgba,n,dst){const o=dst||new Uint8Array(n);for(let i=0,p=0;i<n;i++,p+=4)o[i]=(rgba[p]*77+rgba[p+1]*150+rgba[p+2]*29)>>8;return o}
 
+/* ---------- brilho da câmera (versão 51) ----------
+   No primeiro vídeo real (02/01/2027) a exposição automática clareou e escureceu a imagem inteira em 5 a 10 níveis durante o voo, e o app
+   tomou isso por sombra no chão. Em cada linha da imagem pequena, a mediana da diferença para a referência é a mudança de brilho (os pés
+   ocupam menos da metade da linha). Mudança abaixo de 3 níveis fica como está. */
+function rowOff(c,R,cw,ch,out){const o=out||new Float32Array(ch),h=new Int32Array(511),half=cw*3/2;// mediana de 3 linhas vizinhas
+  let mx=0;for(let y=0;y<ch;y++){h.fill(0);const a=Math.max(0,Math.min(ch-3,y-1));for(let p=a*cw;p<(a+3)*cw;p++){const d=Math.round(c[p]-R[p]);h[d+255]++}
+    let s=0,k=0;while(s+h[k]<half)s+=h[k++];o[y]=k-255;if(Math.abs(o[y])>mx)mx=Math.abs(o[y])}
+  if(mx<3)o.fill(0);return o}
+// tira do recorte (resolução de trabalho, começa na linha Y0) a mudança de brilho achada no passo 1 para o quadro i do trecho e
+function level(c,cw,ch,Y0,f,e,i){const o=e.lv&&e.lv.get(i-(e.lv0||0));if(!o)return c;
+  for(let y=0;y<ch;y++){const u=(Y0+y+.5)/f-.5,a=Math.max(0,Math.min(o.length-1,Math.floor(u))),b=Math.min(o.length-1,a+1),d=o[a]+(o[b]-o[a])*Math.max(0,Math.min(1,u-a));
+    if(d)for(let p=y*cw,q=p+cw;p<q;p++){const v=c[p]-d;c[p]=v<0?0:v>255?255:v+.5|0}}
+  return c}
+
 /* ---------- passo 1 ----------
    C: quadros pequenos (Uint8Array cw×ch, quadro inteiro), ts: tempo de cada quadro em segundos.
    Devolve {fps, still[], eps:[{i0,i1,r0,r1,yc,x0,x1,ok}]} em coordenadas dos quadros pequenos.
@@ -49,14 +63,15 @@ function scan(C,ts,cw,ch,o={}){
     const r0s=Math.max(a[0],a[1]-Math.round(.5*fps));eps.push({i0,i1,s0:r0s,s1:a[1],n0:b?b[0]:null,n1:b?Math.min(b[1],b[0]+Math.round(.5*fps)):null})}
   // trecho antes da primeira parada: sem referência anterior, usa a parada seguinte
   if(runs.length&&runs[0][0]>Math.round(.4*fps)){const b=runs[0];eps.unshift({i0:0,i1:b[0]-1,s0:null,s1:null,n0:b[0],n1:Math.min(b[1],b[0]+Math.round(.5*fps))})}
-  const TC=o.tChange??14,out=[];
+  const TC=o.tChange??14,out=[],off=new Float32Array(ch);
   for(const e of eps){
     const ref=e.s0!=null?[e.s0,e.s1]:[e.n0,e.n1];const Rs=new Float32Array(cw*ch);let m=0;
     for(let i=ref[0];i<=ref[1];i++){const c=C[i];for(let p=0;p<Rs.length;p++)Rs[p]+=c[p];m++}for(let p=0;p<Rs.length;p++)Rs[p]/=m;
-    const low=new Int16Array(e.i1-e.i0+1).fill(-1),cols=[];
-    for(let i=e.i0;i<=e.i1;i++){const c=C[i];let ly=-1,cs=null;
+    const lv=new Map();for(let i=Math.min(ref[0],e.i0);i<=Math.max(ref[1],e.i1,e.n1??0);i++){rowOff(C[i],Rs,cw,ch,off);if(off.some(v=>v))lv.set(i,Float32Array.from(off))}e.lv=lv;
+    const Z=new Float32Array(ch),low=new Int16Array(e.i1-e.i0+1).fill(-1),cols=[];
+    for(let i=e.i0;i<=e.i1;i++){const c=C[i],lo=lv.get(i)||Z;let ly=-1,cs=null;
       for(let y=ch-1;y>=r0&&ly<0;y--){let run=0,best=0,xa=-1,xb=-1,sx=-1;
-        for(let x=0;x<cw;x++){const d=c[y*cw+x]-Rs[y*cw+x];if(d>TC||d<-TC){if(run===0)sx=x;run++;if(run>best){best=run;xa=sx;xb=x}}else run=0}
+        for(let x=0;x<cw;x++){const d=c[y*cw+x]-Rs[y*cw+x]-lo[y];if(d>TC||d<-TC){if(run===0)sx=x;run++;if(run>best){best=run;xa=sx;xb=x}}else run=0}
         if(best>=2){ly=y;cs=[xa,xb]}}
       low[i-e.i0]=ly;cols.push(cs)}
     // linha mais baixa que muda por pelo menos 2 quadros (e 8 ms)
@@ -68,10 +83,39 @@ function scan(C,ts,cw,ch,o={}){
     if(yc>=ch-2){out.push({...e,ok:false,yc,why:'sombra ou reflexo no chão perto do celular'});continue}
     // quadros em que a mudança chega até a linha dos pés e as colunas que mudaram nessas linhas
     let x0=cw,x1=-1,f0=-1,f1=-1;
-    for(let k=0;k<low.length;k++)if(low[k]>=yc-1){const i=e.i0+k;if(f0<0)f0=i;f1=i;const c=C[i];
-      for(let y=Math.max(r0,yc-3);y<=Math.min(ch-1,yc);y++)for(let x=0;x<cw;x++){const d=c[y*cw+x]-Rs[y*cw+x];if(d>TC||d<-TC){if(x<x0)x0=x;if(x>x1)x1=x}}}
+    for(let k=0;k<low.length;k++)if(low[k]>=yc-1){const i=e.i0+k;if(f0<0)f0=i;f1=i;const c=C[i],lo=lv.get(i)||Z;
+      for(let y=Math.max(r0,yc-3);y<=Math.min(ch-1,yc);y++)for(let x=0;x<cw;x++){const d=c[y*cw+x]-Rs[y*cw+x]-lo[y];if(d>TC||d<-TC){if(x<x0)x0=x;if(x>x1)x1=x}}}
     out.push({...e,ok:x1>=x0,yc,x0,x1,f0,f1,low:Array.from(low)})}
-  return{fps,dt,mo:Array.from(mo),thr,still:Array.from(still),eps:out}}
+  return{fps,dt,mo:Array.from(mo),thr,still:Array.from(still),eps:separa(C,ts,cw,ch,fps,out,o)}}
+/* saltos seguidos, sem 0,3 s parado entre eles (versão 51): numa perna o corpo e a perna livre não param, e vários saltos viravam um trecho só.
+   Em trechos longos, procura cada voo na faixa do chão: a faixa fica igual antes e depois (o pé está lá) e diferente no meio (o pé saiu). */
+function separa(C,ts,cw,ch,fps,eps,o){
+  const ycs=eps.filter(e=>e.ok).map(e=>e.yc);const yf=ycs.length?Math.round(med(ycs)):-1,out=[];
+  for(const e of eps){const yc=e.ok?e.yc:yf;if(ts[e.i1]-ts[e.i0]<(o.longo??2)||yc<6){out.push(e);continue}
+    const b0=yc-4,NB=5*cw,a0=Math.max(0,e.i0-Math.round(.4*fps)),a1=Math.min(C.length-1,e.i1+Math.round(.4*fps)),n=a1-a0+1,w=Math.max(2,Math.round(.06*fps));
+    // faixa do chão de cada quadro sem o brilho da linha (mediana), e soma acumulada para médias rápidas
+    const B=new Float32Array(NB*(n+1)),h=new Int32Array(256),V=new Float32Array(NB*n);
+    for(let i=0;i<n;i++){const c=C[a0+i];for(let y=0;y<5;y++){h.fill(0);const q=(b0+y)*cw;for(let x=0;x<cw;x++)h[c[q+x]]++;let s=0,k=0;while(s+h[k]<cw/2)s+=h[k++];
+        for(let x=0;x<cw;x++)V[i*NB+y*cw+x]=c[q+x]-k}
+      for(let p=0;p<NB;p++)B[(i+1)*NB+p]=B[i*NB+p]+V[i*NB+p]}
+    const T=o.tChange??14,S=new Float32Array(n);
+    for(const hs of[.17,.26,.36]){const g=Math.round(hs*fps);for(let i=g+w;i<n-g-w;i++){let c=0;
+        for(let p=0;p<NB;p++){const A=(B[(i-g)*NB+p]-B[(i-g-w)*NB+p])/w,D=(B[(i+g+w)*NB+p]-B[(i+g)*NB+p])/w,m=V[i*NB+p],u=m-A,v=m-D;
+          if((u>T&&v>T)||(u<-T&&v<-T))c++}
+        if(c>S[i])S[i]=c}}
+    const pk=pct(Array.from(S),.99),found=[];if(pk>=8)for(let i=0;i<n;){if(S[i]<.45*pk){i++;continue}let j=i;while(j<n&&S[j]>=.45*pk)j++;
+      const d=(j-i)/fps;if(d>=.1&&d<=.75)found.push([i,j-1]);i=j}
+    if(!found.length||(found.length<2&&e.ok)){out.push(e);continue}// um voo só num trecho bom: fica como estava
+    const rs=Math.round(.3*fps),mg=Math.round(.06*fps);
+    for(const[i,j]of found){const s1=Math.max(0,i-Math.round(.12*fps)),s0=Math.max(0,s1-Math.round(.12*fps));let x0=cw,x1=-1;const m=(i+j)>>1;
+      for(let y=0;y<5;y++)for(let x=0;x<cw;x++){const p=y*cw+x,A=(B[(s1+1)*NB+p]-B[s0*NB+p])/(s1-s0+1),u=V[m*NB+p]-A;if(u>T||u<-T){if(x<x0)x0=x;if(x>x1)x1=x}}
+      if(x1<x0)continue;// referência: o pé apoiado logo antes do voo
+      const E={i0:a0+Math.max(0,i-rs),i1:a0+Math.min(n-1,j+rs),s0:a0+s0,s1:a0+s1,n0:null,n1:null,ok:true,split:true,yc,x0:Math.max(0,x0-1),x1:Math.min(cw-1,x1+1),f0:a0+Math.max(0,i-mg),f1:a0+Math.min(n-1,j+mg)};
+      const R=new Float32Array(cw*ch),off=new Float32Array(ch);for(let q=E.s0;q<=E.s1;q++)for(let p=0;p<R.length;p++)R[p]+=C[q][p]/(E.s1-E.s0+1);
+      E.lv=new Map();for(let q=E.i0;q<=E.i1;q++){rowOff(C[q],R,cw,ch,off);if(off.some(v=>v))E.lv.set(q,Float32Array.from(off))}
+      out.push(E)}}
+  return out}
+
 
 /* ---------- passo 2 ----------
    E = {F:[Uint8Array cw×ch recortes], ts:[s], cw, ch, ycF (linha dos pés no recorte, estimativa do passo 1),
@@ -91,7 +135,9 @@ function measure(E,o={}){
   const Rs=E.Rs||avg(E.ref);
   // 1) núcleo do voo: faixa de baixo (perto do chão) diferente do pé parado
   const yb0=Math.max(0,E.ycF-10),yb1=Math.min(ch-1,E.ycF);
-  const s=new Float32Array(n);for(let i=0;i<n;i++){const f=F[i];let c=0;for(let y=yb0;y<=yb1;y++)for(let x=0;x<cw;x++){const d=f[y*cw+x]-Rs[y*cw+x];if(d>T||d<-T)c++}s[i]=c}
+  const s=new Float32Array(n),difere=(f,R)=>{let c=0;for(let y=yb0;y<=yb1;y++)for(let x=0;x<cw;x++){const d=f[y*cw+x]-R[y*cw+x];if(d>T||d<-T)c++}return c};
+  // no voo a faixa difere da parada de antes e da de depois; o pé que pousa em outro lugar difere só da de antes (versão 51)
+  for(let i=0;i<n;i++){s[i]=difere(F[i],Rs);if(E.Rs2&&s[i])s[i]=Math.min(s[i],difere(F[i],E.Rs2))}
   const k0=E.k0??0,k1=E.k1??n-1;const smax=pct(Array.from(s).slice(k0,k1+1),.95);if(!(smax>8))return{ok:false,why:'sem troca na faixa do chão'};
   let best=null;for(let i=k0;i<=k1;){if(s[i]<.6*smax){i++;continue}let j=i;while(j<=k1&&s[j]>=.6*smax)j++;if(!best||j-i>best[1]-best[0])best=[i,j-1];i=j}
   if(!best||best[1]-best[0]<2)return{ok:false,why:'voo curto demais'};
@@ -134,7 +180,7 @@ function measure(E,o={}){
     const c=solve3([[S[0],S[1],S[2]],[S[1],S[2],S[3]],[S[2],S[3],S[4]]],R);if(!c||!(c[2]<0))return null;const D=c[1]*c[1]-4*c[2]*c[0];if(!(D>0))return null;
     const r1=(-c[1]+Math.sqrt(D))/(2*c[2]),r2=(-c[1]-Math.sqrt(D))/(2*c[2]);const f=u=>c[0]+c[1]*u+c[2]*u*u;
     let ss=0;for(const q of Q)ss+=(q.z-f(q.t-tm))**2;return{t0:tm+Math.min(r1,r2),t1:tm+Math.max(r1,r2),rms:Math.sqrt(ss/Q.length),f:t=>f(t-tm),n:Q.length,
-      ta:tm-c[1]/(2*c[2]),za:c[0]-c[1]*c[1]/(4*c[2])}};// ta, za = ponto mais alto da sola (instante e altura em pixels acima da linha do chão)
+      k:-2*c[2]/G,ta:tm-c[1]/(2*c[2]),za:c[0]-c[1]*c[1]/(4*c[2])}};// ta, za = ponto mais alto da sola (instante e altura em pixels acima da linha do chão)
   let lo=.45,hi=.85,Q=[];for(;lo>.15;lo-=.1){Q=P.filter(q=>q.z>=lo*zmax&&q.z<=hi*zmax);if(Q.filter(q=>!q.side).length>=2&&Q.filter(q=>q.side).length>=2)break}
   let fit=fitP(Q);
   if(fit){for(const side of[0,1]){// estende em direção ao chão enquanto os pontos concordam
@@ -160,13 +206,20 @@ function measure(E,o={}){
   else{t1=use.t1;t0=sw0?sw0.t:use.t0}
   const tf=t1-t0;
   const okFit=mode!=='fit'||!!use;
+  function duvida(){
+    if(!E.split)return null;
+    // saltos seguidos: entre eles há passos. No passo a parábola passa longe do tempo em que a faixa do chão ficou vazia, ou é aberta demais para a gravidade
+    if(use.t0<ts[best[0]]-.04||use.t1>ts[best[1]]+.04||(E.kMin&&use.k<E.kMin))return'passo';
+    // a 60 q/s um quadro vale ~1 cm num salto de 9 cm com uma perna, tanto quanto a diferença entre as pernas que se quer ver
+    if(dt>.01)return'poucos quadros por segundo para uma perna';return null}
   // 7) pouso (versão 45). Cair com o calcanhar no chão ou com o joelho dobrado deixa o corpo mais baixo no pouso que na decolagem:
   //    o pé toca o chão mais tarde, o tempo no ar cresce e o salto parece maior (Gonçalves et al., PeerJ 2024: até 18% num salto de 30 cm).
   //    Na descida a sola fica mais alta que na subida, na mesma parábola. A curvatura (a gravidade) é a mesma dos dois lados, então dá para
   //    medir esse degrau em cm sem saber a escala da imagem, e a altura pela subida (da decolagem ao ponto mais alto) não depende do pouso.
   //    Só com pontos bastantes dos dois lados e a parábola bem ajustada; nos vídeos simulados com pouso igual à decolagem, o degrau ficou entre −2 e +1 cm.
   const NP=o.nPouso??6,pouso=use&&nA>=NP&&nB>=NP&&use.rms<=(o.rmsPouso??1.2)?degrau(Q):null;
-  return{ok:okFit&&tf>.08&&tf<1.2,why:okFit?undefined:'pé não ficou nítido no ar',t0,t1,tf,h:G*tf*tf/8,how:use?(mode==='mix'?'misto':'parábola'):'quadros',sw,fit:fit&&{t0:fit.t0,t1:fit.t1,rms:fit.rms,n:fit.n,nA,nB},yc,zmax,core:best,
+  const nao=!okFit?'pé não ficou nítido no ar':use&&mode==='fit'?duvida():null;
+  return{ok:!nao&&tf>.08&&tf<1.2,why:nao||undefined,t0,t1,tf,h:G*tf*tf/8,how:use?(mode==='mix'?'misto':'parábola'):'quadros',sw,k:fit?fit.k:null,fit:fit&&{t0:fit.t0,t1:fit.t1,rms:fit.rms,n:fit.n,nA,nB},yc,zmax,core:best,
     apex:use?{t:use.ta,z:use.za}:null,pouso,
     z:Array.from(z).map(v=>isNaN(v)?null:+v.toFixed(1))}}
 /* parábola da sola com um degrau d na descida: z = A·u² + B·u + C + d·(lado da descida). Mínimos quadrados em 4 incógnitas.
@@ -182,5 +235,5 @@ function solveN(A,b){const n=b.length,m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<
 function solve3(A,b){const m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let k=i+1;k<3;k++)if(Math.abs(m[k][i])>Math.abs(m[p][i]))p=k;[m[i],m[p]]=[m[p],m[i]];if(Math.abs(m[i][i])<1e-12)return null;
     for(let k=0;k<3;k++)if(k!==i){const f=m[k][i]/m[i][i];for(let j=i;j<4;j++)m[k][j]-=f*m[i][j]}}return[m[0][3]/m[0][0],m[1][3]/m[1][1],m[2][3]/m[2][2]]}
 
-root.SC={G,down,gray,scan,measure,med,pct};
+root.SC={G,down,gray,scan,level,measure,med,pct};
 })(typeof window!=='undefined'?window:module.exports);

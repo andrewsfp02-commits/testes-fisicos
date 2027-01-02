@@ -1,4 +1,4 @@
-/* Kinetra · Conta e envio entre aluno e professor (versão 52)
+/* Kinetra · Conta e envio entre aluno e professor (versão 53)
    Fala direto com o Firebase (login e banco Firestore) pela internet, sem biblioteca. As regras de quem vê o quê ficam no servidor:
    servidor/firestore.rules. A chave abaixo NÃO é secreta: só diz qual é o projeto. Quem protege os dados são o login e as regras.
    O celular continua sendo o dono do trabalho: tudo é salvo nele primeiro e sobe quando há internet.
