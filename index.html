@@ -21,6 +21,8 @@
 <script src="ambiente.js"></script>
 <script src="treinos.js"></script>
 <script src="corrida.js"></script>
+<script src="nuvem.js"></script>
+<script src="contas.js"></script>
 <meta name="claude:search" content="Kinetra: aplicativo de celular para avaliação física com câmera ao vivo. Detecta sozinho o chão, a decolagem, a aterrissagem e o alcance máximo do salto, mede sprint com linha de chegada pela câmera, mede a corrida do teste de Cooper pelo GPS e calcula o VO₂máx, mede altura e envergadura por foto e guarda o histórico de cada atleta. Cada teste tem a sua cor e um atleta em movimento; o resultado mostra a posição na tabela da idade, a evolução, a meta e o convite para o treino individual. Modo claro e escuro, barra embaixo (Testes, Resultados, Treino, Atletas).">
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -388,6 +390,7 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
 <section id="inicio">
   <div class="oi"><h2><span id="oiH">Olá</span><span id="hName"></span></h2><p id="oiP">Avaliação física com a câmera do celular.</p></div>
   <div class="card" id="avApp" hidden><p class="note" id="avTx" style="margin:0"></p><div class="row" id="avRow" hidden><button class="go" id="avGo">Atualizar agora</button><button id="avNo" hidden>Agora não</button></div></div>
+  <div id="ctIni"></div>
   <div class="hero" id="hero">
     <div class="hl"><b id="hTit">Nota geral</b><span id="hMeta"></span></div>
     <div class="hg"><div class="anel" id="hAnel"></div><div class="hq" id="hQual"></div></div>
@@ -406,9 +409,10 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
   <div class="sh"><h3>Ferramentas</h3></div>
   <div class="tiles">
     <a class="tile" href="#ambiente"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5M2.5 6.5v4M21.5 6.5v4"/></svg></span><span class="tx"><b>Medir o ambiente</b><span>Altura, tamanho e distância pela câmera</span></span></a>
+    <a class="tile" href="#conta" id="ctTile" hidden><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-6 15-6 16 0"/></svg></span><span class="tx"><b>Conta</b><span>Login, professor e privacidade</span></span></a>
     <a class="tile" href="#atletas"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4.5 12.2-4.5 13 0M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2 .7 3.2 2.4 3.5 5.7"/></svg></span><span class="tx"><b>Atletas</b><span>Cadastro e nota de cada um</span><em id="athCount"></em></span></a>
   </div>
-  <p class="note" id="ver">Versão 31/12/2026 (50) · funciona sem internet · voz da abertura gerada por computador</p>
+  <p class="note" id="ver">Versão 02/01/2027 (52) · funciona sem internet · voz da abertura gerada por computador</p>
 </section>
 
 <!-- SALTO -->
@@ -654,6 +658,9 @@ if(!CSS.supports('color','light-dark(#000,#fff)')){const e=document.querySelecto
 
 <!-- TREINO INDIVIDUAL (treinos.js): treino = aluno ou lista do personal; aluno = resultados e montagem do treino de um aluno -->
 <section id="treino"><div id="tBox"><p class="card">Esta parte não carregou. Feche o app e abra de novo com internet.</p></div></section>
+<!-- CONTA E TURMAS (contas.js e nuvem.js): conta = entrar, cadastro, ficha; turma/<id> = alunos de uma turma -->
+<section id="conta"><div id="ctBox"><p class="card">Esta parte não carregou. Feche o app e abra de novo com internet.</p></div></section>
+<section id="turma"><div id="tuBox"></div></section>
 <section id="aluno"><div id="uBox"><p class="card">Esta parte não carregou. Feche o app e abra de novo com internet.</p></div></section>
 
 </main>
@@ -720,21 +727,23 @@ document.addEventListener('visibilitychange',()=>{clearTimeout(sair);if(document
 try{const S=sessionStorage,v=telas(),diz=()=>toast('Kinetra atualizado para a versão '+v);if(S['ftlab.auto']===String(v)){S['ftlab.auto']='';if(document.hidden)document.addEventListener('visibilitychange',diz,{once:true});else diz()}}catch(e){}
 const verRes=r=>{if(r&&window.RES&&RES.relatorio)location.hash='resultado/'+encodeURIComponent(r.id)};// depois de salvar, o resultado completo (resultado.js)
 
+// no navegador (link do convite, iPhone), guarda o app para abrir sem internet; o app Android já tem os arquivos dele
+if('serviceWorker'in navigator&&/\.github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- navegação ---------- */
-const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto vertical',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',cooper:'Cooper',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',resultados:'Resultados',resultado:'Resultado'};
+const T={inicio:APP_NAME,salto:'Salto e alcance',chao:'Salto vertical',sprint:'Sprint',intermitente:'Vai e vem e Yo-Yo',cooper:'Cooper',medidas:'Altura e envergadura',ambiente:'Medir o ambiente',atletas:'Atletas',treino:'Treino',aluno:'Aluno',conta:'Conta',turma:'Turma',resultados:'Resultados',resultado:'Resultado'};
 const ABAS=['inicio','resultados','treino','atletas'],tela=()=>{const h=location.hash.slice(1).split('/')[0];return T[h]?h:'inicio'};// a rota pode ter um id: #resultado/<id>
-let volta='resultados',rotaAnt='';// volta: de onde veio quem abriu um resultado
+let volta='resultados',voltaA='treino',rotaAnt='';// volta: de onde veio quem abriu um resultado
 // título comprido encolhe até caber; em tela muito estreita quebra em duas linhas
 function ttlFit(){const h=$('#ttl'),cabe=()=>h.scrollWidth<=h.clientWidth;h.style.cssText='';for(let f=21;f>15&&!cabe();f--)h.style.fontSize=f+'px';if(!cabe())h.style.cssText='font-size:16px;line-height:1.05;white-space:normal'}
 if(document.fonts)document.fonts.addEventListener('loadingdone',ttlFit);addEventListener('resize',ttlFit);
 function route(){const t=tela(),aba=ABAS.includes(t),base=location.hash.split('/').slice(0,2).join('/'),mesma=t==='resultado'&&base===rotaAnt;rotaAnt=base;if(mesma)return;// abriu ou fechou o cartão: continua no mesmo ponto da tela
   $$('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.body.dataset.scr=t;if(aba)document.body.dataset.tab=t;else document.body.removeAttribute('data-tab');
-  $$('#tabbar a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(t!=='resultado')volta=t;
+  $$('#tabbar a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(t!=='resultado')volta=t;if(t==='turma'||t==='treino')voltaA=location.hash.slice(1);
   $('#ttl').textContent=T[t];ttlFit();
   $('#back').hidden=aba;if(t==='sprint')sTab();closeCam();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
 if('scrollRestoration'in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);addEventListener('hashchange',()=>{if(['salto','sprint'].includes(tela()))setTimeout(()=>loadPose().catch(()=>{}),300)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});$('#back').onclick=()=>{const t=tela();location.hash=t==='aluno'?'treino':t==='resultado'?volta:'inicio'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});$('#back').onclick=()=>{const t=tela();location.hash=t==='aluno'?voltaA:t==='turma'?'treino':t==='resultado'?volta:'inicio'};
 
 /* ---------- câmera ---------- */
 let stream=null,loopStop=null,camReq=0;// camReq: número do último pedido de câmera; um pedido antigo que responde tarde é desligado
@@ -1579,7 +1588,7 @@ $('#aForm').onsubmit=e=>{e.preventDefault();const old=aEd&&S.athletes.find(a=>a.
   const salvou=save();aEdit('');renderAth();athSync();if(old&&J.last&&J.last.aid===old.id&&J.last.mode!=='acc')jShow(J.last);if(salvou)toast(msg)};
 const escolhe=id=>{if(S.cur===id)return;S.cur=id;save();renderAth();athSync()};
 $('#aList').onclick=e=>{const sel=e.target.closest('[data-sel]');if(sel){escolhe(sel.dataset.sel);return}if(e.target.dataset.vr){escolhe(e.target.dataset.vr);location.hash='resultados';return}if(e.target.dataset.ed){aEdit(e.target.dataset.ed);scrollTo(0,0);return}
-  const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';if(aEd===id)aEdit('');I.sel.delete(id);save();renderAth();athSync()};
+  const id=e.target.dataset.del;if(!id)return;const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar';return}if(window.NUVEM&&!NUVEM.removeu(id))return;S.athletes=S.athletes.filter(a=>a.id!==id);if(S.cur===id)S.cur='';if(aEd===id)aEdit('');I.sel.delete(id);save();renderAth();athSync()};
 const TN={salto:'Salto',medidas:'Medidas',sprint:'Sprint',leger:'Shuttle 20 m',ir1:'Yo-Yo IR1',ir2:'Yo-Yo IR2',cooper:'Teste de Cooper'};
 function renderHist(){const a=curA();$('#hNm').textContent=a?a.nome:'—';
   $$('[data-last]').forEach(e=>{const ks=e.dataset.last.split(' '),chao=r=>r.test==='salto'&&(r.values||{}).metodo==='chão',r=S.results.filter(r=>r.aid===S.cur&&(ks.includes('chao')?chao(r):ks.includes(r.test)&&!chao(r))).at(-1);

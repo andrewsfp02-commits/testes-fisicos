@@ -153,7 +153,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const S=()=>KN.S(),cur=()=>KN.curA(),prim=a=>a?(a.nome.trim().split(/\s+/)[0]||a.nome):'';
 const HEX={salto:'#ff7a3d',chao:'#ffc53d',sprint:'#4da3ff',vv:'#2fd6a0',med:'#b39bff'};
 const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const perso=()=>!!(root.TREINO&&TREINO.papel&&TREINO.papel()==='personal'),PERSONAL=()=>root.TREINO&&TREINO.SERV.personal||'o personal';
+const perso=()=>!!(root.TREINO&&TREINO.papel&&TREINO.papel()==='personal'),PERSONAL=()=>root.TREINO&&TREINO.quem()||'o personal';
 const SETA='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 /* nível em barrinhas: quantas das 5 faixas o atleta já passou */
 const barras=i=>`<svg class="nb" viewBox="0 0 22 16" aria-hidden="true">${[0,1,2,3,4].map(k=>`<rect x="${k*4.6}" y="${12-k*3}" width="3.4" height="${4+k*3}" rx="1"${k<=i?'':' opacity=".28"'}/>`).join('')}</svg>`;
@@ -550,7 +550,7 @@ function rota(){const t=KN.tela(),[,id,sub]=location.hash.slice(1).split('/');if
   else{feito='';const B=$('#rBox');if(B&&B.firstChild){larga();if(ofe)ofe.disconnect();B.innerHTML=''}if(t==='resultados')painel();else{const P=$('#pfBox');if(P&&P.firstChild){larga();P.innerHTML=''}}}}
 const AR={cartao:()=>{deDentro=true;location.hash='resultado/'+feito+'/cartao'},fecha:()=>{if(deDentro){deDentro=false;history.back()}else location.hash='resultado/'+feito},manda:async()=>{const d=$('#rCart');try{await navigator.share({files:[d._f]})}catch(e){}},
   cad:()=>{const a=cur();if(a)KN.editar(a.id)},desce:()=>{const e=$('#rOf');if(e)e.scrollIntoView({behavior:calmo()?'auto':'smooth',block:'center'})},todos:()=>{todos=true;KN.sync()},
-  apaga:b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toque de novo para apagar';return}const id=dec(feito);S().results=S().results.filter(r=>r.id!==id);KN.save();KN.sync();KN.toast('Resultado apagado');if(KN.tela()==='resultado')location.replace('#resultados')}};
+  apaga:b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Toque de novo para apagar';return}const id=dec(feito),ap=S().results.find(r=>r.id===id);S().results=S().results.filter(r=>r.id!==id);if(ap&&root.NUVEM)NUVEM.apagou(ap);KN.save();KN.sync();KN.toast('Resultado apagado');if(KN.tela()==='resultado')location.replace('#resultados')}};
 document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&AR[b.dataset.r])return AR[b.dataset.r](b);const p=e.target.closest('.cv .pt');if(p){const l=$('#rLei');if(l){l.hidden=false;l.textContent=p.dataset.l}$$('.cv .pt').forEach(x=>x.classList.toggle('on',x===p));return}
     if(e.target.id==='rCena'&&presos[0])presos[0].toca()});
