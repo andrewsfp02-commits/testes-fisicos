@@ -6,7 +6,7 @@
    nos resultados e treinos feitos: nu = já está no servidor. S.conta = quem está usando este celular. */
 (function(root){'use strict';
 /* ===== dados do projeto: trocar aqui. Vazios = o app funciona como antes, sem login ===== */
-const CFG=Object.assign({chave:'',projeto:'',site:'https://andrewsfp02-commits.github.io/testes-fisicos/',
+const CFG=Object.assign({chave:'AIzaSyBWgQJsPJfg-2gC4FW7gnTx5A5QQEmEXrg',projeto:'kinetra-a5b3b',site:'https://andrewsfp02-commits.github.io/testes-fisicos/',
   auth:'https://identitytoolkit.googleapis.com/v1',token:'https://securetoken.googleapis.com/v1',banco:'https://firestore.googleapis.com/v1'},root.NUVEM_TESTE||{});
 const TERMO='2027-01';// versão do texto de autorização que a pessoa aceitou
 const SESS='ftlab.sessao',S=()=>KN.S(),conta=()=>S().conta||null,pronta=()=>!!(CFG.chave&&CFG.projeto);

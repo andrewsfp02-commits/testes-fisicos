@@ -31,3 +31,7 @@ Passou do limite: o envio para até o dia seguinte e nada se perde, porque tudo 
 Precisa de Java 21 e `firebase-tools@14`. Nesta pasta:
 - `firebase emulators:exec --project demo-kinetra "node regras.test.js"`: 74 conferências de quem pode e quem não pode.
 - `firebase emulators:start --project demo-kinetra` e, em outro terminal, `node ida-e-volta.test.js` (Playwright): professor e aluna em celulares simulados, sem internet, celular novo, sair e apagar. `FOTOS=pasta` guarda as telas.
+- `REAL=1 node ida-e-volta.test.js`: o mesmo caminho no servidor de verdade, com contas inventadas que o teste apaga no fim. Última vez: 02/01/2027, 38 certos, 0 errados.
+
+## Estado
+Criado em 02/01/2027: projeto `kinetra-a5b3b`, plano Spark, banco em `southamerica-east1`. Mudou `firestore.rules`? Publicar de novo no console: o arquivo daqui não vai sozinho.
