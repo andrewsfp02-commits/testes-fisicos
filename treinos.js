@@ -18,6 +18,9 @@ const f1=x=>(+x).toFixed(1).replace('.',',');
 const dm=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?s.slice(8,10)+'/'+s.slice(5,7):'';
 const S=()=>KN.S(),cur=()=>KN.curA(),hoje=()=>KN.now().slice(0,10);
 // quem nunca escolheu: um atleta só = celular de aluno; vários = celular de quem avalia
+// nome de quem monta o treino: o professor da conta, se houver
+const nuv=()=>window.NUVEM&&NUVEM.conta(),quem=()=>{const c=nuv();return c?c.papel==='personal'?c.nome:c.p&&c.p.nome||'o professor':SERV.personal};
+const comProf=a=>{const c=nuv();return!!(c&&c.papel==='aluno'&&c.prof&&a&&a.uid===c.uid)},ligado=a=>{const c=nuv();return!!(c&&c.papel==='personal'&&a&&a.uid&&!a.saiu)};
 const papel=()=>S().papel||(S().athletes.length>1?'personal':'aluno');
 
 /* ---------- código que viaja no WhatsApp ---------- */
@@ -113,18 +116,18 @@ const focos=a=>{const R=window.RES;return R&&R.focos&&doAtleta(a).length?R.focos
 const listaF=F=>`<ol class="tfo">${F.map(f=>`<li style="--c:var(--c-${f.cor})"><b>${esc(f.t)}</b><span>${esc(f.d)}</span></li>`).join('')}</ol>`;
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const feitos=(a,n=10)=>{const L=(a.log||[]).slice(-n).reverse();return L.length?`<div class="card tfe">${L.map(l=>`<div><i aria-hidden="true"><b>${esc(String(+l.d.slice(8,10)||''))}</b>${MES[+l.d.slice(5,7)-1]||''}</i><p><b>${esc(l.n)}</b><span>${l.f} de ${l.t} exercícios${l.esf!==''?` · esforço ${l.esf} de 10`:''}</span>${l.c?`<small>Cargas: ${esc(l.c)}</small>`:''}${l.o?`<small>“${esc(l.o)}”</small>`:''}</p></div>`).join('')}</div>`:'<div class="card"><p class="note" style="margin:0">Nenhum treino marcado ainda.</p></div>'};
-const trocaPapel=p=>`<div class="row" style="justify-content:center"><button data-t="papel" data-v="${p==='personal'?'aluno':'personal'}" class="tlink">${p==='personal'?'Este celular é de um aluno':'Sou o personal'}</button></div>`;
+const trocaPapel=p=>nuv()?'':`<div class="row" style="justify-content:center"><button data-t="papel" data-v="${p==='personal'?'aluno':'personal'}" class="tlink">${p==='personal'?'Este celular é de um aluno':'Sou o personal'}</button></div>`;
 
 /* ---------- aluno ---------- */
 let form=false,ses=0;
 const OBJ=['Saltar mais alto','Ganhar velocidade','Ganhar força e massa muscular','Melhorar o fôlego','Emagrecer','Melhorar no meu esporte','Saúde e condicionamento'];
 const LOC=['academia completa','em casa, com pesos','em casa, sem equipamento','quadra ou campo'];
-const COMO=`<div class="sh"><h3>Como funciona</h3></div><ol class="card tcomo"><li><b>Você faz os testes</b><span>O app mostra onde você está em cada qualidade.</span></li><li><b>${esc(SERV.personal)} monta o treino</b><span>Exercício por exercício, para o seu objetivo e o lugar onde você treina.</span></li><li><b>Você treina e testa de novo</b><span>Marca o que fez, anota as cargas e vê no gráfico o quanto subiu.</span></li></ol>`;
+const COMO=()=>`<div class="sh"><h3>Como funciona</h3></div><ol class="card tcomo"><li><b>Você faz os testes</b><span>O app mostra onde você está em cada qualidade.</span></li><li><b>${esc(quem())} monta o treino</b><span>Exercício por exercício, para o seu objetivo e o lugar onde você treina.</span></li><li><b>Você treina e testa de novo</b><span>Marca o que fez, anota as cargas e vê no gráfico o quanto subiu.</span></li></ol>`;
 function oferta(a){const n=doAtleta(a).length,F=focos(a);
   return palco('Treino individual',n?'Feito para os seus resultados':'Primeiro o teste, depois o treino',
-    (F.length?`<p class="tpx">Pelos seus testes, o treino começa por aqui:</p>${listaF(F)}`:`<p class="tpx">${n?`${esc(SERV.personal)} olha seus testes, monta cada exercício e envia para este app.`:'O personal monta cada exercício em cima dos seus números. Faça pelo menos um teste antes.'}</p>`)+
-    (n?`<button class="tb1" data-t="form">Quero meu treino</button><p class="tpq">${SERV.preco?esc(SERV.preco):`Valor combinado direto com ${esc(SERV.personal)}`}</p>`:'<a class="btn tb1" href="#inicio">Escolher um teste</a>'))+COMO}
-function pedido(a){const p=a.ped||{};return`<div class="oi"><h2>Seu pedido</h2><p>${esc(SERV.personal)} recebe estas respostas junto com os seus resultados.</p></div><form class="card tform" id="tPed">
+    (F.length?`<p class="tpx">Pelos seus testes, o treino começa por aqui:</p>${listaF(F)}`:`<p class="tpx">${n?`${esc(quem())} olha seus testes, monta cada exercício e envia para este app.`:'O personal monta cada exercício em cima dos seus números. Faça pelo menos um teste antes.'}</p>`)+
+    (n?`<button class="tb1" data-t="form">Quero meu treino</button><p class="tpq">${SERV.preco?esc(SERV.preco):`Valor combinado direto com ${esc(quem())}`}</p>`:'<a class="btn tb1" href="#inicio">Escolher um teste</a>'))+COMO()}
+function pedido(a){const p=a.ped||{};return`<div class="oi"><h2>Seu pedido</h2><p>${esc(quem())} recebe estas respostas junto com os seus resultados.</p></div><form class="card tform" id="tPed">
     ${campo('Objetivo',`<select name="obj">${opt(OBJ,p.obj)}</select>`)}
     ${campo('Quantos dias por semana',`<select name="dias">${opt(['2 dias','3 dias','4 dias','5 dias','6 dias'],p.dias||'3 dias')}</select>`)}
     ${campo('Onde vai treinar',`<select name="local">${opt(LOC,p.local)}</select>`)}
@@ -132,7 +135,7 @@ function pedido(a){const p=a.ped||{};return`<div class="oi"><h2>Seu pedido</h2><
     ${campo('Mais alguma coisa',`<textarea name="obs" rows="2" maxlength="400" placeholder="Esporte, horário, experiência com treino">${esc(p.obs)}</textarea>`)}
     ${campo('Seu WhatsApp com DDD',`<input name="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p.tel)}">`)}
     <label class="tck"><input type="checkbox" name="ok" required><span>Autorizo o envio dos meus dados, resultados e respostas ao personal, só para montar meu treino. Se tenho menos de 18 anos, meu responsável autorizou.</span></label>
-    <div class="row"><button class="go" type="submit">Enviar pelo WhatsApp</button></div><div class="row"><button type="button" data-t="formx">Cancelar</button></div></form>`}
+    <div class="row"><button class="go" type="submit">${comProf(a)?'Enviar o pedido':'Enviar pelo WhatsApp'}</button></div><div class="row"><button type="button" data-t="formx">Cancelar</button></div></form>`}
 function treinoAluno(a){const t=a.tr;ses=Math.min(ses,Math.max(0,t.ses.length-1));const s=t.ses[ses];if(!s)return'<div class="card"><p class="note">Este treino veio sem exercícios. Avise o personal.</p></div>';
   const an=a.and&&a.and.tr===t.id&&a.and.i===ses?a.and:{ok:{},c:{}};let sem='';
   if(t.sem&&/^\d{4}-\d\d-\d\d$/.test(t.ini)){const w=Math.floor((new Date(hoje()+'T12:00')-new Date(t.ini+'T12:00'))/6048e5)+1;sem=w<1?`começa em ${dm(t.ini)}`:w>t.sem?`${t.sem} semanas concluídas: hora do reteste`:`semana ${w} de ${t.sem}`}else if(t.sem)sem=`${t.sem} semanas`;
@@ -146,22 +149,23 @@ function treinoAluno(a){const t=a.tr;ses=Math.min(ses,Math.max(0,t.ses.length-1)
       <div class="row"><button class="go" data-t="fim">Concluir treino</button></div></div>`}
 function telaAluno(){const a=cur();if(!a)return vazio+colar('Recebi meu treino','Copie a mensagem inteira que o personal mandou e cole aqui.','Abrir treino')+trocaPapel('aluno');
   if(form)return pedido(a);
-  const receb=ab=>colar(a.tr?'Recebi um treino novo':'Recebi meu treino','Copie a mensagem inteira que o personal mandou no WhatsApp e cole aqui.','Abrir treino',ab);
+  const cp=comProf(a),receb=ab=>cp?'':colar(a.tr?'Recebi um treino novo':'Recebi meu treino','Copie a mensagem inteira que o personal mandou no WhatsApp e cole aqui.','Abrir treino',ab);
   if(a.tr)return treinoAluno(a)+`<div class="sh"><h3>Treinos feitos</h3><span>${(a.log||[]).length}</span></div>${feitos(a,5)}
-    <div class="sh"><h3>Meus resultados</h3><a href="#resultados">ver tudo</a></div>${resultados(a)}<div class="row tcheia"><button class="pri" data-t="manda">Enviar resultados ao personal</button><button data-t="form">Pedir um novo treino</button></div>`+receb(false)+trocaPapel('aluno');
-  return(a.ped?palco('Treino individual','Pedido feito',`<p class="tpx">Em ${dm(a.ped.d)}. Quando o treino chegar no WhatsApp, copie a mensagem inteira e cole aqui embaixo. Se o pedido não foi enviado, mande de novo.</p><button class="tb1" data-t="manda">Enviar de novo</button><button class="tb2" data-t="form">Mudar o pedido</button>`)+receb(true)
+    <div class="sh"><h3>Meus resultados</h3><a href="#resultados">ver tudo</a></div>${resultados(a)}<div class="row tcheia">${cp?'':'<button class="pri" data-t="manda">Enviar resultados ao personal</button>'}<button data-t="form">Pedir um novo treino</button></div>`+receb(false)+trocaPapel('aluno');
+  return(a.ped&&cp?palco('Treino individual','Pedido enviado',`<p class="tpx">Em ${dm(a.ped.d)}. O treino aparece aqui quando ${esc(quem())} mandar.</p><button class="tb2" data-t="form">Mudar o pedido</button>`):a.ped?palco('Treino individual','Pedido feito',`<p class="tpx">Em ${dm(a.ped.d)}. Quando o treino chegar no WhatsApp, copie a mensagem inteira e cole aqui embaixo. Se o pedido não foi enviado, mande de novo.</p><button class="tb1" data-t="manda">Enviar de novo</button><button class="tb2" data-t="form">Mudar o pedido</button>`)+receb(true)
     :oferta(a)+receb(false))+trocaPapel('aluno')}
 
 /* ---------- personal ---------- */
-const situ=a=>a.ped&&(!a.env||a.ped.d>a.env)?['Pedido novo',0]:a.tr&&!a.env?['Rascunho',1]:a.mod?['Mudou, falta enviar',1]:a.env?['Treino enviado '+dm(a.env),3]:['Sem treino',2];
+const situ=a=>a.saiu?['Saiu',3]:a.trP?['Esperando internet',1]:a.ped&&(!a.env||a.ped.d>a.env)?['Pedido novo',0]:a.tr&&!a.env?['Rascunho',1]:a.mod?['Mudou, falta enviar',1]:a.env?['Treino enviado '+dm(a.env),3]:['Sem treino',2];
 function telaPersonal(){const L=S().athletes.map(a=>({a,s:situ(a)})).sort((x,y)=>x.s[1]-y.s[1]),n=L.filter(x=>x.s[1]===0).length,R=window.RES;
   const mini=a=>{if(!R||!R.qualidades)return'';const q=R.qualidades(a,S().results);return q.Q.some(x=>x.o)?`<span class="mq" aria-hidden="true">${q.Q.map(x=>`<i style="--c:var(--c-${x.cor});--v:${x.nota||(x.o?6:0)}%"></i>`).join('')}</span>`:''};
-  return`<div class="oi"><h2>Meus alunos</h2><p>${L.length?`${L.length} ${L.length===1?'pessoa':'pessoas'} neste celular${n?`, ${n} com pedido novo`:''}.`:'Receba os resultados e monte o treino de cada um.'}</p></div>`+
+  const C=window.CONTAS&&CONTAS.telaProf?CONTAS:null,tu=C?C.telaProf():'',lg=!!nuv();
+  return`<div class="oi"><h2>Meus alunos</h2><p>${L.length?`${L.length} ${L.length===1?'aluno':'alunos'}${n?`, ${n} com pedido de treino`:''}.`:'Receba os resultados e monte o treino de cada um.'}</p></div>`+
     (espera?`<div class="card tav"><b>Já existe ${esc(espera.a.nome)} neste celular.</b><p class="note" style="margin:4px 0 0">É a mesma pessoa? Se for, os resultados entram no histórico dela.</p><div class="row"><button class="pri" data-t="junta">É a mesma pessoa</button><button data-t="separa">Cadastrar separado</button></div></div>`:'')+
-    colar('Receber resultados de um aluno','Copie a mensagem inteira que o aluno mandou no WhatsApp e cole aqui.','Abrir resultados')+
-    (L.length?`<div class="card tlist">${L.map(({a,s})=>`<button data-t="abre" data-id="${esc(a.id)}"><i class="av" aria-hidden="true">${esc((a.nome.trim()[0]||'?').toUpperCase())}</i><span><b>${esc(a.nome)}</b><small>${[(x=>`${x} ${x===1?'resultado':'resultados'}`)(doAtleta(a).length),(a.log||[]).length?`${a.log.length} ${a.log.length===1?'treino feito':'treinos feitos'}`:'',a.pago?'pago em '+dm(a.pago):''].filter(Boolean).map(esc).join(' · ')}</small>${mini(a)}</span><em class="${s[1]===0?'n':''}">${esc(s[0])}</em></button>`).join('')}</div>`
-      :'<div class="card"><p class="note" style="margin:0">Cole aqui em cima a mensagem de um aluno ou cadastre alguém em Atletas.</p></div>')+trocaPapel('personal')}
-const novoTr=()=>({id:KN.uid(),nome:'',obj:'',sem:4,dias:'',ini:'',obs:'',de:SERV.personal,ses:[{n:'Treino A',it:[item()]}]});
+    tu+(lg?'':colar('Receber resultados de um aluno','Copie a mensagem inteira que o aluno mandou no WhatsApp e cole aqui.','Abrir resultados',!C))+
+    (C&&L.length?`<div class="sh"><h3>Todos os alunos</h3><span>${L.length}</span></div>`:'')+(L.length?`<div class="card tlist">${L.map(({a,s})=>`<button data-t="abre" data-id="${esc(a.id)}"><i class="av" aria-hidden="true">${esc((a.nome.trim()[0]||'?').toUpperCase())}</i><span><b>${esc(a.nome)}</b><small>${[(x=>`${x} ${x===1?'resultado':'resultados'}`)(doAtleta(a).length),(a.log||[]).length?`${a.log.length} ${a.log.length===1?'treino feito':'treinos feitos'}`:'',a.pago?'pago em '+dm(a.pago):''].filter(Boolean).map(esc).join(' · ')}</small>${mini(a)}</span><em class="${s[1]===0?'n':''}">${esc(s[0])}</em></button>`).join('')}</div>`
+      :lg?'':'<div class="card"><p class="note" style="margin:0">Cole aqui em cima a mensagem de um aluno ou cadastre alguém em Atletas.</p></div>')+trocaPapel('personal')}
+const novoTr=()=>({id:KN.uid(),nome:'',obj:'',sem:4,dias:'',ini:'',obs:'',de:quem(),ses:[{n:'Treino A',it:[item()]}]});
 const item=()=>({e:'',s:'3',r:'10',c:'',d:'',o:''});
 function sugestao(){const d=typeof RS!=='undefined'&&KN.relData();if(!d||(!d.bi&&!d.uni))return null;const p=RS.plano(d),t=novoTr();
   t.nome=p.nome;t.sem=6;t.dias='2 dias por semana';
@@ -183,11 +187,12 @@ function editor(a){const t=a.tr;
         ${inp(p+'o',x.o,'Observação (como fazer)','maxlength="300"')}</div>`}).join('')}
       <div class="row"><button data-t="maisI" data-i="${i}"${s.it.length>29?' disabled':''}>+ Exercício</button></div></div>`).join('')}
     <div class="row"><button data-t="maisS"${t.ses.length>9?' disabled':''}>+ Sessão de treino</button><button data-t="limpa">Apagar treino</button></div>
-    <div class="card"><p class="note" id="tSit" style="margin:0">${textoSit(a)}</p><div class="row"><button class="go" data-t="envia">Enviar pelo WhatsApp</button></div><div class="row"><button data-t="copia">Copiar a mensagem</button></div></div>`}
-const textoSit=a=>a.mod&&a.env?`Você mudou o treino depois do envio de ${dm(a.env)}. Envie de novo para o aluno receber.`:a.env?`Enviado em ${dm(a.env)}.`:'O rascunho fica salvo neste celular. O aluno só recebe quando você enviar.';
+    <div class="card"><p class="note" id="tSit" style="margin:0">${textoSit(a)}</p><div class="row"><button class="go" data-t="envia">${ligado(a)?'Enviar para o aluno':'Enviar pelo WhatsApp'}</button></div>${ligado(a)?grupoBt(a):'<div class="row"><button data-t="copia">Copiar a mensagem</button></div>'}</div>`}
+const grupoBt=a=>{const o=CONTAS.outros(a);return o?`<div class="row"><button data-t="enviaG">Enviar também para ${esc(o.nome)} (mais ${o.L.length})</button></div>${o.tem?`<p class="note" style="margin:0">${o.tem===1?'1 deles já tem treino, que será trocado':o.tem+' deles já têm treino, que será trocado'} por este.</p>`:''}`:''};
+const textoSit=a=>a.trP?'Salvo. Vai para o aluno assim que houver internet.':a.mod&&a.env?`Você mudou o treino depois do envio de ${dm(a.env)}. Envie de novo para o aluno receber.`:a.env?`Enviado em ${dm(a.env)}.`:'O rascunho fica salvo neste celular. O aluno só recebe quando você enviar.';
 function telaDoAluno(){const a=cur();if(!a)return'<div class="card"><p class="note" style="margin:0">Escolha o aluno no topo ou em Treino.</p></div>';const p=a.ped;
   const R=window.RES,F=focos(a);
-  return(R&&R.topo?R.topo(a):`<div class="oi"><h2>${esc(a.nome)}</h2></div>`)+
+  return(R&&R.topo?R.topo(a):`<div class="oi"><h2>${esc(a.nome)}</h2></div>`)+(window.CONTAS&&CONTAS.sobreAluno?CONTAS.sobreAluno(a):'')+
     (p?`<div class="sh"><h3>Pedido</h3><span>${dm(p.d)}</span></div><div class="card"><table><tbody>${[['Objetivo',p.obj],['Dias',p.dias],['Onde',p.local],['Dor ou lesão',p.dor||'Nenhuma informada'],['Observação',p.obs],['WhatsApp',p.tel]].filter(x=>x[1]).map(([k,v])=>`<tr><td class="note" style="width:34%">${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`:'')+
     (F.length?`<div class="sh"><h3>O que trabalhar</h3></div><div class="card">${listaF(F)}<p class="note" style="margin:10px 0 0">São pontos de partida pelos resultados. Você decide o treino.</p></div>`:'')+
     `<div class="sh"><h3>Resultados</h3>${doAtleta(a).length?'<a href="#resultados">ver tudo</a>':''}</div>${resultados(a)}
@@ -202,14 +207,14 @@ function render(){const e1=$('#tBox'),e2=$('#uBox');if(!e1||!window.KN)return;fi
   if(window.FIG)figs=[...e1.querySelectorAll('canvas[data-tf]')].map(c=>FIG.vivo(c,'treino',{c:'#0d0d0e',escuro:true,fx:.8,topo:18,pe:14}));prog();
   const k=b+'|'+S().cur;if(b==='aluno'&&k!==antes&&window.RES&&RES.liga)RES.liga(e2);else e2.classList.remove('anima');antes=k;// a nota só anima ao abrir o aluno, não a cada mudança no treino
   const n=S().athletes.filter(a=>situ(a)[1]===0).length,a=cur();
-  $('#tTile').textContent=pe?'Meus alunos':'Meu treino';
-  $('#tTileS').textContent=pe?'Ver resultados e montar o treino de cada um':a&&a.tr?'Abrir o treino de hoje':`${SERV.personal} monta em cima dos seus resultados`;
+  $('#tTile').textContent=pe?'Turmas e alunos':'Meu treino';if(window.CONTAS&&CONTAS.abas)CONTAS.abas();
+  $('#tTileS').textContent=pe?'Ver resultados e montar o treino de cada um':a&&a.tr?'Abrir o treino de hoje':`${quem()} monta em cima dos seus resultados`;
   $('#tTileE').textContent=pe?(n?`${n} pedido${n>1?'s':''} para responder`:''):a&&a.tr?a.tr.nome:a&&a.ped?'Pedido feito em '+dm(a.ped.d):''}
 const mexeu=a=>{a.mod=true;KN.save();const s=$('#tSit');if(s)s.innerHTML=textoSit(a)};
 function prog(){const B=$('#tFaz .tpg');if(!B)return;const C=[...document.querySelectorAll('#tFaz [data-ok]')],n=C.filter(c=>c.checked).length;$('b',B).textContent=n;$('i',B).style.width=n/C.length*100+'%';B.classList.toggle('fim',n===C.length)}
 const conf=b=>{if(b.dataset.c==='1')return true;b.dataset.c='1';b.textContent='Confirmar';return false};// 1º toque pergunta, 2º apaga
 function tratoPronto(a){const t=a.tr;if(!t.nome.trim()){KN.toast('Dê um nome ao treino');return null}
-  const c=limpaTr({...t,d:KN.now(),de:SERV.personal});c.ses.forEach(s=>s.it=s.it.filter(i=>i.e.trim()));c.ses=c.ses.filter(s=>s.it.length);
+  const c=limpaTr({...t,d:KN.now(),de:quem()});c.ses.forEach(s=>s.it=s.it.filter(i=>i.e.trim()));c.ses=c.ses.filter(s=>s.it.length);
   if(!c.ses.length){KN.toast('Coloque pelo menos um exercício');return null}return c}
 const enviado=a=>{a.env=KN.now();a.mod=false;KN.save();render()};
 const AC={
@@ -220,9 +225,9 @@ const AC={
   ses:b=>{ses=+b.dataset.i;render()},
   fim:()=>{const a=cur(),t=a.tr,s=t.ses[ses],an=and(a),f=s.it.filter((_,i)=>an.ok[i]).length;if(!f)return KN.toast('Marque os exercícios que você fez');
     a.log=[...(a.log||[]),{id:KN.uid(),d:KN.now(),n:s.n||'Treino '+(ses+1),f,t:s.it.length,c:s.it.map((x,i)=>an.c[i]?`${x.e} ${an.c[i]}`:'').filter(Boolean).join(', '),esf:an.esf?+an.esf:'',o:an.o||''}];
-    delete a.and;ses=(ses+1)%t.ses.length;if(KN.save())KN.toast('Treino concluído');render();scrollTo(0,0)},
+    delete a.and;ses=(ses+1)%t.ses.length;if(window.NUVEM)NUVEM.logo(50);if(KN.save())KN.toast('Treino concluído');render();scrollTo(0,0)},
   junta:()=>guardaAluno(espera.o,espera.a),separa:()=>guardaAluno(espera.o,null),
-  abre:b=>{S().cur=b.dataset.id;KN.save();KN.sync();location.hash='aluno'},
+  abre:b=>{S().cur=b.dataset.id;KN.save();if(window.CONTAS&&CONTAS.visto)CONTAS.visto(KN.curA());KN.sync();location.hash='aluno'},
   novo:()=>{const a=cur();a.tr=novoTr();if(a.ped)a.tr.obj=a.ped.obj;mexeu(a);render()},
   sug:()=>{const a=cur();a.tr=sugestao();mexeu(a);render()},
   dup:b=>{const a=cur(),i=+b.dataset.i,c=JSON.parse(JSON.stringify(a.tr.ses[i]));c.n=(c.n+' (cópia)').slice(0,60);a.tr.ses.splice(i+1,0,c);mexeu(a);render()},
@@ -232,7 +237,9 @@ const AC={
   maisI:b=>{const a=cur();a.tr.ses[+b.dataset.i].it.push(item());mexeu(a);render()},
   maisS:()=>{const a=cur();a.tr.ses.push({n:'Treino '+String.fromCharCode(65+a.tr.ses.length),it:[item()]});mexeu(a);render()},
   limpa:b=>{if(!conf(b))return;const a=cur();delete a.tr;delete a.mod;delete a.env;KN.save();render()},
-  envia:async()=>{const a=cur(),t=tratoPronto(a);if(!t)return;const m=await msgPersonal(a,t);enviado(a);whats(a.ped&&a.ped.tel,m)},
+  envia:async()=>{const a=cur(),t=tratoPronto(a);if(!t)return;if(ligado(a)){CONTAS.enviaTreino(a,t);render();return KN.toast(navigator.onLine?'Treino enviado para '+a.nome:'Salvo: vai quando houver internet')}const m=await msgPersonal(a,t);enviado(a);whats(a.ped&&a.ped.tel,m)},
+  enviaG:b=>{const a=cur(),t=tratoPronto(a),o=CONTAS.outros(a);if(!t||!o)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=`Toque de novo: enviar para ${o.L.length+1}`;return}
+    for(const x of[a,...o.L]){const c=x===a?t:{...JSON.parse(JSON.stringify(t)),id:KN.uid()};if(x!==a)x.tr=c;CONTAS.enviaTreino(x,c)}render();KN.toast(`Treino enviado para ${o.L.length+1}`)},
   copia:async()=>{const a=cur(),t=tratoPronto(a);if(!t)return;KN.copyText(await msgPersonal(a,t),()=>{enviado(a);KN.toast('Copiado: cole na conversa com o aluno')})},
   ofsim:()=>{const a=cur();form=!!a&&!a.ped&&!a.tr;if(location.hash==='#treino')render();else location.hash='treino'}};
 // treino em andamento: guardado a cada toque, para não se perder se o app fechar no meio
@@ -270,9 +277,9 @@ const eAluno=()=>papel()!=='personal';
 document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
   const dl=document.createElement('datalist');dl.id='tEx';dl.innerHTML=[...new Set([...(typeof RS!=='undefined'?Object.values(RS.EX).map(x=>x[0]):[]),'Supino reto','Supino inclinado','Desenvolvimento de ombros','Remada curvada','Remada baixa','Puxada na frente','Barra fixa','Flexão de braço','Rosca direta','Tríceps na polia','Elevação lateral','Leg press','Cadeira extensora','Mesa flexora','Levantamento terra','Tiros de 20 m','Tiros de 40 m','Corrida leve','Bicicleta','Mobilidade de quadril'])].map(x=>`<option value="${esc(x)}">`).join('');document.body.appendChild(dl);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&!b.disabled&&AC[b.dataset.t]){const r=AC[b.dataset.t](b);if(r&&r.catch)r.catch(x=>{console.error(x);KN.toast('Não deu certo. Tente de novo.')})}});
-  $('#tBox').addEventListener('submit',async e=>{e.preventDefault();const a=cur(),d=Object.fromEntries(new FormData(e.target));if(!a)return;
+  $('#tBox').addEventListener('submit',async e=>{if(e.target.id!=='tPed')return;e.preventDefault();const a=cur(),d=Object.fromEntries(new FormData(e.target));if(!a)return;
     const tel=String(d.tel||'').replace(/\D/g,'');if(tel&&tel.length<10)return KN.toast('Confira o WhatsApp: DDD e número');
-    a.ped=limpaPed({...d,tel,d:KN.now()});form=false;KN.save();const m=await msgAluno(a);render();whats(SERV.whats,m)});
+    a.ped=limpaPed({...d,tel,d:KN.now()});form=false;KN.save();if(comProf(a)){NUVEM.logo(50);render();return KN.toast(navigator.onLine?'Pedido enviado':'Salvo: vai quando houver internet')}const m=await msgAluno(a);render();whats(SERV.whats,m)});
   const guarda=e=>{const a=cur(),el=e.target;if(!a)return;
     if(el.id==='tPago'){a.pago=el.checked?KN.now():'';KN.save();render();return}
     if(el.id==='tCopia'){const o=S().athletes.find(x=>x.id===el.value);if(o&&o.tr&&e.type==='change'){a.tr={...JSON.parse(JSON.stringify(o.tr)),id:KN.uid(),ini:''};mexeu(a);render()}return}
@@ -283,5 +290,5 @@ document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement
   addEventListener('kinetra:atleta',()=>{form=false;ses=0;render()});
   addEventListener('kinetra:resultado',render);
   render()});
-window.TREINO={codifica,decodifica,msgAluno,msgPersonal,render,papel,SERV};// usado nos testes
+window.TREINO={quem,whats,limpa:{st,nu,li,vals:limpaVals,res:limpaRes,ped:limpaPed,log:limpaLog,tr:limpaTr},codifica,decodifica,msgAluno,msgPersonal,render,papel,SERV};// usado nos testes
 })();

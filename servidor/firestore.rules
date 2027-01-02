@@ -1,0 +1,95 @@
+rules_version = '2';
+// Kinetra: quem vê o quê. Cada aluno só vê o que é dele; cada professor só vê os alunos ligados a ele agora.
+// Colar inteiro em Firestore Database > Regras > Publicar. Teste: servidor/regras.test.js
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function on() { return request.auth != null; }
+    function eu() { return request.auth.uid; }
+    function agora() { return request.resource.data.at == request.time; }
+    function txt(k, n) { return !(k in request.resource.data) || (request.resource.data[k] is string && request.resource.data[k].size() <= n); }
+    function alunoDoc(u) { return get(/databases/$(db)/documents/alunos/$(u)).data; }
+    function profDe(u) { return on() && alunoDoc(u).prof == eu(); }
+
+    match /prof/{u} {
+      allow get: if on() && (eu() == u || alunoDoc(eu()).prof == u);
+      allow create, update: if on() && eu() == u && agora() && request.resource.data.keys().hasOnly(['j', 'at']) && txt('j', 2000);
+      allow delete: if on() && eu() == u;
+    }
+
+    // Quem tem o código vê só o nome do professor e da turma. Não dá para listar os códigos.
+    match /convites/{c} {
+      function bom() {
+        return request.resource.data.prof == eu() && agora()
+          && request.resource.data.keys().hasOnly(['prof', 'nome', 'turma', 'grupo', 'tn', 'gn', 'at'])
+          && request.resource.data.turma is string && request.resource.data.grupo is string
+          && txt('nome', 80) && txt('tn', 80) && txt('gn', 80) && txt('turma', 40) && txt('grupo', 40);
+      }
+      allow get: if true;
+      allow create: if on() && c.matches('[A-Z2-9]{8}') && bom() && exists(/databases/$(db)/documents/prof/$(eu()));
+      allow update: if on() && resource.data.prof == eu() && bom();
+      allow delete: if on() && resource.data.prof == eu();
+    }
+
+    match /turmas/{t} {
+      allow get: if on() && (resource.data.prof == eu() || (alunoDoc(eu()).turma == t && alunoDoc(eu()).prof == resource.data.prof));
+      allow list: if on() && resource.data.prof == eu();
+      allow create: if on() && request.resource.data.prof == eu() && agora()
+        && request.resource.data.keys().hasOnly(['prof', 'j', 'at']) && txt('j', 20000);
+      allow update: if on() && resource.data.prof == eu() && request.resource.data.prof == eu() && agora()
+        && request.resource.data.keys().hasOnly(['prof', 'j', 'at']) && txt('j', 20000);
+      allow delete: if on() && resource.data.prof == eu();
+    }
+
+    match /alunos/{u} {
+      function n() { return request.resource.data; }
+      function campos() {
+        return n().keys().hasOnly(['prof', 'turma', 'grupo', 'conv', 'p', 'x', 'ok', 'conf', 'at']) && agora()
+          && n().prof is string && n().turma is string && n().grupo is string && n().ok is string && n().ok.size() > 9
+          && txt('p', 2000) && txt('x', 20000) && txt('ok', 2000) && txt('conv', 20) && txt('conf', 40);
+      }
+      function solto() { return n().prof == '' && n().turma == '' && n().grupo == ''; }
+      // só entra em um professor com um convite dele, e na turma que está no convite
+      function convidado() {
+        return n().conv.matches('[A-Z2-9]{8}')
+          && get(/databases/$(db)/documents/convites/$(n().conv)).data.prof == n().prof
+          && get(/databases/$(db)/documents/convites/$(n().conv)).data.turma == n().turma
+          && get(/databases/$(db)/documents/convites/$(n().conv)).data.grupo == n().grupo;
+      }
+      function igual() { return n().prof == resource.data.prof && n().turma == resource.data.turma && n().grupo == resource.data.grupo; }
+
+      allow read: if on() && (eu() == u || resource.data.prof == eu());
+      allow create: if on() && eu() == u && campos() && !('conf' in n()) && (solto() || convidado());
+      // a confirmação do responsável é do professor: o aluno não escreve nela, e ela cai quando muda de professor
+      allow update: if on() && eu() == u && campos() && (
+          (igual() && n().get('conf', '') == resource.data.get('conf', ''))
+          || ((solto() || convidado()) && !('conf' in n())));
+      allow update: if on() && resource.data.prof == eu() && campos()
+        && n().diff(resource.data).affectedKeys().hasOnly(['p', 'turma', 'grupo', 'conf', 'at']);
+      // o professor pode tirar o aluno da lista dele
+      allow update: if on() && resource.data.prof == eu() && campos() && solto()
+        && n().diff(resource.data).affectedKeys().hasOnly(['prof', 'turma', 'grupo', 'at']);
+      allow delete: if on() && eu() == u;
+
+      // resultados: do aluno, ou medidos pelo professor dele. Apagado = j vazio, para sumir também no outro celular
+      match /res/{r} {
+        allow read: if on() && (eu() == u || profDe(u));
+        function bom() { return request.resource.data.keys().hasOnly(['j', 'por', 'at']) && agora() && txt('j', 12000) && request.resource.data.por == eu(); }
+        allow create: if on() && bom() && (eu() == u || profDe(u));
+        allow update: if on() && bom() && (eu() == u || (resource.data.por == eu() && profDe(u)));
+        allow delete: if on() && eu() == u;
+      }
+      match /{tipo}/{d} {
+        allow read: if on() && tipo in ['log', 'dia'] && (eu() == u || profDe(u));
+        allow create, update: if on() && tipo in ['log', 'dia'] && eu() == u && agora()
+          && request.resource.data.keys().hasOnly(['j', 'at']) && txt('j', 4000);
+        allow delete: if on() && tipo in ['log', 'dia'] && eu() == u;
+      }
+      match /tr/{d} {
+        allow read: if on() && (eu() == u || profDe(u));
+        allow create, update: if on() && d == 'atual' && profDe(u) && agora()
+          && request.resource.data.keys().hasOnly(['j', 'at']) && txt('j', 200000);
+        allow delete: if on() && (eu() == u || profDe(u));
+      }
+    }
+  }
+}
