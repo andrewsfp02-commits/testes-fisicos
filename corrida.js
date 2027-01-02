@@ -166,12 +166,17 @@ function pinta(){const g=E.modo==='gps';$$('#kMode button').forEach(b=>b.setAttr
   else{const a=E.acc,ok=a<=12,md=a<=25;B.disabled=!md;B.textContent=md?'Começar':'Aguarde';S.textContent=!md?(E.sat&&E.sat[1]?`Procurando sinal: ${E.sat[1]} satélite${E.sat[1]>1?'s':''} à vista`:'Procurando satélites…'):ok?'Sinal bom':'Sinal médio: espere mais um pouco';L.textContent=md?'A corrida larga 10 s depois do toque':'GPS';N.innerHTML=Number.isFinite(a)?`±${Math.round(a)}<small>m</small>`:'···'}
   $('#kOff').hidden=!(g&&E.st==='sinal');dica();limite();total()}
 const FALHA={negado:'Localização não permitida',aproximada:'Falta a localização precisa',desligado:'Localização do celular desligada'};
-function dica(){const D=$('#kDica'),t=E.modo!=='gps'?'':E.st==='sinal'?(!(E.acc<=25)&&Date.now()-E.desde>12e3?'Fique parado num lugar aberto, longe de prédios. Sem internet, a primeira busca pode levar alguns minutos.':E.eco?'A economia de bateria do celular está ligada e pode parar o GPS com a tela apagada. Desligue a economia ou corra com a tela acesa.':E.voz?'':'Este celular não tem voz em português guardada: cada minuto será marcado por um apito.')
+function dica(){const D=$('#kDica'),t=E.modo!=='gps'?'':E.st==='sinal'?(!(E.acc<=25)&&Date.now()-E.desde>12e3?'Fique parado num lugar aberto, longe de prédios. Sem internet, a primeira busca pode levar alguns minutos.':E.eco&&!energia()?'A economia de energia do celular está ligada e pode parar o GPS com a tela apagada. Desligue antes de correr.':E.voz?'':'Este celular não tem voz em português guardada: cada minuto será marcado por um apito.')
     :E.falha==='negado'?'O app só usa a localização durante o teste, para medir a corrida. Se o pedido não aparecer, abra os ajustes: Permissões, Localização, Durante o uso do app.':E.falha==='aproximada'?'Com a localização aproximada não dá para medir a corrida. Toque de novo e escolha Precisa.':E.falha==='desligado'?'Ligue a localização nos ajustes do celular e volte: o GPS liga sozinho.':'';
   D.hidden=!t;D.textContent=t}
-/* o Android limita a bateria dos apps e pode cortar o GPS com a tela apagada: pede para deixar o Kinetra de fora, no máximo 3 vezes */
+/* economia de energia ligada: o app Android avisa (E.eco) quando ela corta o GPS com a tela apagada. Num Samsung vale sempre: a ajuda da
+   Samsung diz que ela pode limitar a localização, seja qual for o modo que o Android informa */
+const econ=()=>{if(E.eco)return true;const e=energia();return!!e&&!!e.eco&&/samsung/i.test(e.marca)};
+/* um pedido por vez antes de correr: desligar a economia de energia ou, sem ela, deixar o Kinetra fora do limite de bateria do Android, que
+   também pode cortar o GPS com a tela apagada (no máximo 3 vezes) */
 const energia=()=>{try{return NG&&NG.energia?JSON.parse(NG.energia()):null}catch(e){return null}};
-function limite(){const e=E.modo==='gps'&&E.st==='sinal'?energia():null;$('#kBat').hidden=!(e&&!e.livre&&(ler(BAT)||0)<3)}
+function limite(){const B=$('#kBat'),e=E.modo==='gps'&&E.st==='sinal'?energia():null,q=!e?'':econ()?'economia':!e.livre&&(ler(BAT)||0)<3?'bateria':'';B.hidden=!q;if(!q||q===B.dataset.q)return;B.dataset.q=q;
+  $('p',B).innerHTML=q==='economia'?'<b>A economia de energia do celular está ligada.</b> Ela pode parar o GPS quando a tela apaga. Desligue antes de correr.':'<b>Falta um ajuste para correr com a tela apagada.</b> Deixe o Android não limitar a bateria do Kinetra. Sem isso, ele pode cortar o GPS no meio do teste.';$('#kBatGo').textContent=q==='economia'?'Abrir ajustes':'Permitir'}
 function total(){const L=+$('#kTam').value||0,m=(+$('#kVol').value||0)*L+(+$('#kMais').value||0),ok=m>=300&&m<=5200;$('#kTot').textContent=m>0?`${mil(m)} m${ok?`, VO₂máx ${m>506?f1(vo2(m)):'—'}`:''}`:'—';$('#kSave').disabled=!ok;return ok?m:0}
 
 /* --- pontos --- */
@@ -205,7 +210,7 @@ function abre(){const R=$('#kRun');R.hidden=false;R.dataset.m=E.modo;$('#rL').te
    Android 16 ou mais novo (relatos na comunidade da Samsung) ou, nos últimos 60 dias, o GPS só voltou quando o app acendeu a tela.
    Aí a tela não apaga: fica preta sozinha depois de 25 s sem toque */
 const S24=(()=>{const e=energia();return!!e&&/samsung/i.test(e.marca)&&/^SM-S92\d/i.test(e.modelo)&&e.android>=36})();
-const semApagar=()=>!!NG&&E.modo==='gps'&&(E.eco||NV<10||S24||Date.now()-(+ler(TRAVA)||0)<60*864e5);
+const semApagar=()=>!!NG&&E.modo==='gps'&&(econ()||NV<10||S24||Date.now()-(+ler(TRAVA)||0)<60*864e5);
 function rodape(){const g=E.modo==='gps',s=semApagar();$('#rDica').textContent=!g?'Toque a cada volta completa.':!NG?'Deixe a tela acesa até o fim.':(s?'Guarde o celular sem apagar a tela: ela fica preta sozinha e o GPS não para.':'Pode apagar a tela e guardar o celular.')+' Aos 12 minutos o teste encerra sozinho.';if(g&&NG)NG.tela(s||E.preta)}
 /* tela preta: o celular fica aceso (o GPS não para), mas escuro e sem aceitar toque. Para guardar no bolso */
 function calma(){const P=$('#kPreta');P.classList.remove('calma');clearTimeout(E.calma);E.calma=setTimeout(()=>P.classList.add('calma'),7000)}
@@ -223,7 +228,7 @@ function passo(){if(E.st!=='conta'&&E.st!=='corre')return;E.ant=E.t;E.t=agora()-
   $('#rTop').textContent=t>=DUR?'Fim':'Faltam '+ms(DUR-T);$('#rBig').innerHTML=g?`${mil(Math.floor(m/10)*10)}<small>m</small>`:`${E.voltas}<small>${E.voltas===1?'volta':'voltas'}</small>`;$('#rT').textContent=ms(T);
   const rec=g&&E.med.acum&&T>20?E.med.acum(T)-E.med.acum(T-20):0;$('#rR').textContent=g?rec>8?porKm(rec/20):'—':m?mil(m)+' m':'—';
   if(g){const md=m>30&&T>15?porKm(m/T):'—';$('#rM').textContent=md;mapa(E.med.xy);
-    if(NV>=9&&Math.floor(t/3)!==E.av){E.av=Math.floor(t/3);NG.aviso(sem&&!pes?'Sem sinal do GPS. Continue correndo.':`${mil(Math.floor(m/10)*10)} m${md!=='—'?` · ${md} por km`:''}`)}}
+    if(NV>=9&&Math.floor(t/3)!==E.av){E.av=Math.floor(t/3);const x=econ();if(x!==E.ecoU){E.ecoU=x;rodape()}NG.aviso(sem&&!pes?'Sem sinal do GPS. Continue correndo.':`${mil(Math.floor(m/10)*10)} m${md!=='—'?` · ${md} por km`:''}`)}}
   $('#pT').textContent=ms(T);$('#pM').textContent=g?mil(Math.floor(m/10)*10)+' m':'';
   $('#rSub').textContent=pes?'O GPS parou. A distância segue pelos seus passos.':sem?'Sem sinal do GPS. Continue correndo.':t>60&&m>100?`Neste ritmo: ${mil(Math.round(m/T*DUR/10)*10)} m`:'Encontre um ritmo que dê para segurar';barras(P,T);
   for(let k=1;k<12;k++)if(passou(k*60)){const x=!g?'':sem&&!pes?E.tela===false||doc.hidden?'O GPS parou. Acenda a tela do celular. ':'Sem sinal do GPS. ':`${cerca?'Cerca de ':''}${mil(Math.round(m/10)*10).replace('.','')} metros. `;bipe(880,.12);
@@ -304,7 +309,7 @@ function monta(){if(!root.KN||!$('#cooper'))return;const s=doc.createElement('st
   $('#kSave').onclick=()=>{const m=total();if(!m)return;if(!KN.curA())return toast('Escolha ou cadastre o atleta antes de salvar');const r=salva(Math.round(m),'pista',KN.curA().id);$('#kVol').value=$('#kMais').value='';total();KN.verRes(r)};
   $('#rVolta').onclick=()=>{if(E.st!=='corre'||E.t-(E.uv||-9)<8&&E.voltas)return;E.uv=E.t;E.voltas++;bipe(660,.1);passo()};segura($('#rStop'),cancela);
   $('#rPreta').onclick=()=>preta(true);desliza($('#pDes'),()=>preta(false));$('#kPreta').addEventListener('pointerdown',calma);$('#kRun').addEventListener('pointerdown',()=>{E.toque=performance.now()});
-  $('#kBatGo').onclick=()=>{grava(BAT,(ler(BAT)||0)+1);NG.ajustes('bateria')};
+  $('#kBatGo').onclick=()=>{const q=$('#kBat').dataset.q;if(q==='bateria')grava(BAT,(ler(BAT)||0)+1);NG.ajustes(q)};
   const vz=$('#kVoz');vz.checked=comVoz();vz.onchange=()=>{grava(VOZ,vz.checked?null:false);if(NV>=9)NG.comVoz(vz.checked)};
   const cor=()=>E.st==='conta'||E.st==='corre';
   root.addEventListener('hashchange',()=>{if(cor()){if(KN.tela()!=='cooper')location.hash='cooper';return}if(KN.tela()!=='cooper'){if(E.st==='sinal')desliga()}else{ath();pinta();entra()}});// correndo, a tela não sai do teste

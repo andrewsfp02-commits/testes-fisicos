@@ -8,7 +8,7 @@
 (function(){
 'use strict';
 const REPO='andrewsfp02-commits/testes-fisicos';
-const EKEY='ftlab.assist.err',SEEN='ftlab.assist.seen',SND='ftlab.assist.som';
+const EKEY='ftlab.assist.err',EVIS='ftlab.assist.errv',SEEN='ftlab.assist.seen',SND='ftlab.assist.som';
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -20,8 +20,9 @@ const IGN=/^(INFO:|W0000|I0000)|XNNPACK|ResizeObserver loop|fonts\.g(oogleapis|s
 function logErr(kind,msg,extra={}){
   msg=String(msg||'Erro sem mensagem').slice(0,500);if(IGN.test(msg)||IGN.test(extra.src||''))return;
   const k=kind+'|'+msg,old=ERR.find(e=>e.k===k);
-  if(old){old.n++;old.t=Date.now();old.screen=screen()}
-  else{ERR.push({k,kind,msg,src:extra.src||'',line:extra.line||'',stack:String(extra.stack||'').slice(0,800),screen:screen(),t:Date.now(),n:1,ok:false});while(ERR.length>30)ERR.shift()}
+  const v=((document.getElementById('ver')||{}).textContent||'').match(/\((\d+)\)/);
+  if(old){old.n++;old.t=Date.now();old.screen=screen();if(v)old.v=+v[1]}
+  else{ERR.push({k,kind,msg,src:extra.src||'',line:extra.line||'',stack:String(extra.stack||'').slice(0,800),screen:screen(),t:Date.now(),n:1,ok:false,...(v?{v:+v[1]}:{})});while(ERR.length>30)ERR.shift()}
   ls.set(EKEY,ERR);if(kind!=='aviso'&&onNewErr)onNewErr();
 }
 window.addEventListener('error',e=>{
@@ -53,7 +54,7 @@ const KB=[
  {id:'reacao',k:['reacao','reage','conta','inclui','bipe','saida','largada','partida'],q:'O tempo do sprint inclui a reação?',a:'Sim. O cronômetro parte no bipe agudo, então inclui o tempo de reação. Para comparar atletas, use o mesmo celular e a mesma posição.'},
  {id:'cooper',k:['cooper','corrida','correr','rua','doze','12','minutos','vo2','vo2max','aerobio','resistencia','folego','gps','distancia'],q:'Como fazer o teste de Cooper?',a:'Escolha um lugar plano e aberto, aqueça e abra o teste: o GPS liga sozinho e, na primeira vez, o celular pergunta se pode usar a localização (escolha <b>Precisa</b> e <b>Durante o uso do app</b>). Com o sinal bom, toque em <b>Começar</b>, toque em <b>Tela preta para o bolso</b> e guarde o celular. A largada é 10 segundos depois do Começar: corra o mais longe que conseguir em 12 minutos. A voz avisa cada minuto. No fim, o app salva e abre o resultado: distância, VO₂máx, ritmo de cada minuto, percurso e ritmos de treino. Sem GPS, use o modo <b>Pista, por voltas</b>.',demo:'cooper',go:'cooper'},
  {id:'gps',k:['gps','sinal','localizacao','satelite','distancia','errada','errado','precisao','certo','internet'],q:'O GPS mede certo?',a:'Em lugar aberto o erro costuma ser de poucos por cento. Prédio alto, árvore fechada e túnel atrapalham; quando o sinal falha por muito tempo, o resultado avisa. Não precisa de internet: o GPS vem dos satélites. Sem internet, a primeira busca pode levar alguns minutos; fique parado num lugar aberto.',go:'cooper'},
- {id:'bolso',k:['tela','apagar','apago','apagada','apaga','bolso','preta','escura','bateria','economia','gps','parou','para','voz','repete','mesma','distancia','passos'],q:'Posso apagar a tela durante a corrida?',a:'Em alguns celulares, como o Galaxy S24, o GPS para quando a tela apaga. O jeito mais seguro é tocar em <b>Tela preta para o bolso</b> depois da largada: o celular fica aceso, mas escuro e sem aceitar toque. Com o Kinetra 10 instalado, também dá para apagar a tela: se o GPS parar, o app religa e segue contando pelos seus passos; se ele não voltar, o app acende a tela. Se o celular fechar o app no meio da corrida, ele abre de novo sozinho e continua. Com o Kinetra 9 ou mais antigo, não apague a tela. No navegador, ela precisa ficar acesa.',go:'cooper'},
+ {id:'bolso',k:['tela','apagar','apago','apagada','apaga','bolso','preta','escura','bateria','economia','gps','parou','para','voz','repete','mesma','distancia','passos'],q:'Posso apagar a tela durante a corrida?',a:'Em alguns celulares, como o Galaxy S24, o GPS para quando a tela apaga. O jeito mais seguro é tocar em <b>Tela preta para o bolso</b> depois da largada: o celular fica aceso, mas escuro e sem aceitar toque. Com o Kinetra 10 ou mais novo, também dá para apagar a tela: se o GPS parar, o app religa e segue contando pelos seus passos; se ele não voltar, o app acende a tela. Se o celular fechar o app no meio da corrida, ele abre de novo sozinho e continua. Com o Kinetra 9 ou mais antigo, não apague a tela. No navegador, ela precisa ficar acesa. Antes de correr, desligue a <b>economia de energia</b> do celular: ela pode parar o GPS.',go:'cooper'},
  {id:'shuttle',k:['shuttle','beep','vai','vem','leger','20'],q:'Como fazer o shuttle run 20 m?',a:'Marque duas linhas a 20 m. Escolha o protocolo e os atletas e toque em <b>Iniciar</b>. Os atletas vão e voltam no ritmo dos bipes; três bipes seguidos = novo nível (+0,5 km/h). Na 1ª vez que não chegar à linha, toque em <b>Advertir</b>; na 2ª, em <b>Parou</b>. No fim, <b>Salvar e ver o resultado</b> (nível, distância e VO₂máx).',demo:'shuttle',go:'intermitente'},
  {id:'yoyo',k:['yoyo','yo-yo','ir1','ir2','intermitente','recuperacao'],q:'Como fazer o Yo-Yo IR1 e IR2?',a:'A cada bipe, 2×20 m (ida e volta), depois 10 s de recuperação trotando 5 m e voltando. IR1 começa a 10 km/h e IR2 a 13 km/h. Advertência na 1ª falha, para na 2ª.',demo:'yoyo',go:'intermitente'},
  {id:'advertir',k:['advertir','advertencia','parou','falha','falhou','eliminar'],q:'Quando toco em Advertir e em Parou?',a:'Advertir na 1ª vez que o atleta não chega à linha no bipe. Parou na 2ª falha (ou se ele desistir). O percurso da 2ª falha não conta.'},
@@ -238,7 +239,7 @@ let ui=null,tab='duvidas',demo=null;
 function mount(){
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const hd=document.querySelector('header'),sel=document.getElementById('athSel');
-  const b=document.createElement('button');b.id='axBtn';b.setAttribute('aria-label','Assistente');b.innerHTML=ICON+'<i></i>';hd.insertBefore(b,sel);b.onclick=()=>open();
+  const b=document.createElement('button');b.id='axBtn';b.setAttribute('aria-label','Assistente');b.innerHTML=ICON+'<i></i>';hd.insertBefore(b,sel);b.onclick=()=>open(ERR.some(e=>!e.ok&&e.kind!=='aviso'&&e.t>ls.get(EVIS,0))?'diag':undefined);// ponto vermelho novo: abre direto no erro
   const al=document.createElement('button');al.id='axAlert';document.body.appendChild(al);al.onclick=()=>{al.style.display='none';open('diag')};
   onNewErr=()=>{badge();if(ui&&!ui.hidden&&tab==='diag'){renderTab();return}al.textContent='O assistente encontrou um erro. Toque para ver.';al.style.display='block';clearTimeout(al.h);al.h=setTimeout(()=>al.style.display='none',7000)};badge();
   for(const id of['salto','sprint','intermitente','cooper','medidas']){const s=document.getElementById(id);if(!s||s.querySelector('.capa'))continue;const h=document.createElement('div');h.className='axhow';h.innerHTML='<span>Primeira vez? Veja o passo a passo.</span><button>▶ Como fazer</button>';h.querySelector('button').onclick=()=>open('videos',demoFor(id));s.insertBefore(h,s.firstChild)}
@@ -326,16 +327,17 @@ async function checks(){const R=[],add=(ok,n,d,x='')=>R.push({ok,n,d,x});
   for(const f of['mp/vision_bundle.mjs','mp/pose_landmarker_lite.task']){try{const c=new AbortController(),r=await Promise.race([fetch(f,{signal:c.signal,cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('demorou demais')),8000))]);c.abort();add(r.ok,'Arquivo '+f.split('/').pop(),r.ok?'OK.':'Faltando (HTTP '+r.status+').')}catch(e){if(e.name!=='AbortError')add(false,'Arquivo '+f.split('/').pop(),'Não carregou: '+e.message);else add(true,'Arquivo '+f.split('/').pop(),'OK.')}}
   add(!!(window.AudioContext||window.webkitAudioContext),'Som dos bipes',(window.AudioContext||window.webkitAudioContext)?'Disponível.':'Indisponível.');
   const ap=+((navigator.userAgent.match(/TFApp\/(\d+)/)||[])[1]||0),C=window.CORRIDA,en=C&&C.energia?C.energia():null;
-  add(window.KinetraGPS?ap>=10||null:/TFApp\//.test(navigator.userAgent)?false:null,'GPS para o teste de Cooper',!window.KinetraGPS?/TFApp\//.test(navigator.userAgent)?'Este app instalado não lê o GPS: instale o Kinetra 10.':'Pelo navegador, só com a tela acesa.':ap>=10?'Disponível. Se o GPS parar com a tela apagada, o app religa e segue pelos passos.':'Disponível, mas sem apagar a tela: o Kinetra 10 também mede com ela apagada.');
-  if(en){add(en.livre?true:null,'Bateria do Kinetra',en.livre?'Sem limite do Android.':'O Android pode limitar o app e cortar o GPS com a tela apagada. Toque em Permitir na tela do Cooper.');if(en.eco)add(null,'Economia de energia','Está ligada e pode parar o GPS com a tela apagada.')}
+  add(window.KinetraGPS?ap>=10||null:/TFApp\//.test(navigator.userAgent)?false:null,'GPS para o teste de Cooper',!window.KinetraGPS?/TFApp\//.test(navigator.userAgent)?'Este app instalado não lê o GPS: instale o Kinetra 11, pelo botão do início.':'Pelo navegador, só com a tela acesa.':ap>=10?'Disponível. Se o GPS parar com a tela apagada, o app religa e segue pelos passos.':'Disponível, mas sem apagar a tela: o Kinetra 11 também mede com ela apagada.');
+  if(en){add(en.livre?true:null,'Bateria do Kinetra',en.livre?'Sem limite do Android.':'O Android pode limitar o app e cortar o GPS com a tela apagada. Toque em Permitir na tela do Cooper.');if(en.eco)add(null,'Economia de energia',`Está ligada e pode parar o GPS com a tela apagada: desligue antes de correr. Modo de localização do Android: ${en.modo}.`)}
   const cu=S&&(S.results||[]).filter(r=>r.test==='cooper'&&r.values&&r.values.metodo==='gps').at(-1);
   if(cu){const v=cu.values,d=C&&C.diario?C.diario(cu.diario):'';add(v.conferir?null:true,'GPS no último Cooper',`${String(cu.date||'').slice(8,10)}/${String(cu.date||'').slice(5,7)}: ${v.distancia_m} m, precisão de ${v.precisao_gps_m||'?'} m por ponto.${v.conferir?` Conferir: ${v.conferir}.`:''}${v.passos_s?` ${v.passos_s} s medidos pelos passos.`:''} Metros por minuto: ${v.parciais_m||'?'}.${d?` O que aconteceu: ${d}.`:''}`)}
   add('DeviceMotionEvent'in window?true:null,'Sensor de movimento (modo Quadril)','DeviceMotionEvent'in window?'Disponível.':'Indisponível neste aparelho.');
   const cv=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1];add(cv&&+cv<90?false:true,'Navegador do sistema',cv?`Chrome/WebView ${cv}${+cv<90?': antigo, atualize o “Android System WebView” na Play Store.':'.'}`:navigator.userAgent.slice(0,80));
   return R}
 let lastChecks=null;
-function errList(){const E=ERR.filter(e=>!e.ok).slice().reverse();return E.length?E.map(e=>`<div class="er"><b>${esc(e.kind==='erro'?'Erro':e.kind==='recurso'?'Arquivo não carregou':'Aviso')}${e.n>1?` (${e.n}×)`:''}</b>: ${esc(e.msg)}<small>${esc(new Date(e.t).toLocaleString('pt-BR'))} · tela ${esc(e.screen)}${e.src?' · '+esc(e.src)+(e.line?':'+esc(e.line):''):''}</small></div>`).join(''):'<p class="note">Nenhum erro registrado. 👍</p>'}
-async function tDiag(B){B.innerHTML=`<h3 style="margin:0 0 6px">Erros registrados</h3><div id="axE">${errList()}</div>
+const quando=e=>new Date(e.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+(e.v?', versão '+e.v:'');
+function errList(){const E=ERR.filter(e=>!e.ok).slice().reverse();return E.length?E.map(e=>`<div class="er"><b>${esc(e.kind==='erro'?'Erro':e.kind==='recurso'?'Arquivo não carregou':'Aviso')}${e.n>1?` (${e.n}×)`:''}</b>: ${esc(e.msg)}<small>${esc(quando(e))} · tela ${esc(e.screen)}${e.src?' · '+esc(e.src)+(e.line?':'+esc(e.line):''):''}</small></div>`).join(''):'<p class="note">Nenhum erro registrado. 👍</p>'}
+async function tDiag(B){ls.set(EVIS,Date.now());B.innerHTML=`<h3 style="margin:0 0 6px">Erros registrados</h3><div id="axE">${errList()}</div>
   <div class="row"><button class="go" id="axSend">Mandar ao Claude</button><button id="axClr">Marcar como vistos</button></div>
   <h3 style="margin:16px 0 6px">Verificação do app</h3><div class="dg" id="axK"><span class="note">Conferindo…</span></div>
   <div class="row"><button id="axAgain">Verificar de novo</button><button id="axCopy">Copiar relatório</button></div>`;
@@ -348,7 +350,7 @@ async function tDiag(B){B.innerHTML=`<h3 style="margin:0 0 6px">Erros registrado
 async function report(full){const c=lastChecks||await checks(),E=ERR.filter(e=>!e.ok);
   return['Tela: '+screen(),'Data: '+new Date().toLocaleString('pt-BR'),'Aparelho: '+navigator.userAgent,'',
    'Verificação:',...c.map(x=>`- ${x.ok===true?'OK':x.ok===false?'PROBLEMA':'info'} · ${x.n}: ${x.d}`),'',
-   'Erros registrados ('+E.length+'):',...E.map(e=>`- [${e.kind}${e.n>1?' '+e.n+'x':''}] ${e.msg} (tela ${e.screen}${e.src?', '+e.src+':'+e.line:''})${full&&e.stack?'\n    '+e.stack.split('\n').slice(0,4).join('\n    '):''}`)].join('\n')}
+   'Erros registrados ('+E.length+'):',...E.map(e=>`- [${e.kind}${e.n>1?' '+e.n+'x':''}] ${e.msg} (${quando(e)}, tela ${e.screen}${e.src?', '+e.src+':'+e.line:''})${full&&e.stack?'\n    '+e.stack.split('\n').slice(0,4).join('\n    '):''}`)].join('\n')}
 function copy(t){const done=()=>{const x=document.getElementById('toast');if(x){x.textContent='Copiado';x.style.display='block';setTimeout(()=>x.style.display='none',2000)}};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fb());else fb();
   function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}}
